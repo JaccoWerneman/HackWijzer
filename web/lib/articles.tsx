@@ -7,6 +7,10 @@ export type Article = {
   kort: string;
   omschrijving: string;
   bijgewerkt: string;
+  /** Datum laatste inhoudelijke wijziging, JJJJ-MM-DD (voor dateModified en sitemap). */
+  iso: string;
+  /** Optionele kortere titel voor Google (max 50 tekens; " | Hackwijzer" komt erachter). Anders wordt titel gebruikt. */
+  seotitel?: string;
   inhoud: () => ReactNode;
 };
 
@@ -19,6 +23,7 @@ export const ARTICLES: Article[] = [
     kort: 'Is mijn website gehackt?',
     omschrijving: 'Herken de signalen van een gehackte website en lees stap voor stap wat je moet doen. In gewoon Nederlands, zonder vakjargon.',
     bijgewerkt: '19 december 2026',
+    iso: '2026-12-19',
     inhoud: () => (
       <>
         <p className="short"><strong>Kort antwoord:</strong> een gehackte website herken je meestal aan vreemde doorverwijzingen, een waarschuwing van Google of je browser, onbekende pagina&apos;s of gebruikers, of mail van je hostingpartij. Zie je één van die signalen, handel dan dezelfde dag: wachtwoorden wijzigen, je webbouwer of host inschakelen en een schone back-up terugzetten.</p>
@@ -74,6 +79,7 @@ export const ARTICLES: Article[] = [
     kort: 'SSL, HTTPS en het slotje',
     omschrijving: 'Wat is een SSL-certificaat, waarom staat er "Niet veilig" bij je website en hoe los je het op? Uitleg in gewone taal.',
     bijgewerkt: '19 december 2026',
+    iso: '2026-12-19',
     inhoud: () => (
       <>
         <p className="short"><strong>Kort antwoord:</strong> HTTPS zorgt dat alles tussen je bezoeker en je website versleuteld wordt verstuurd. Daarvoor heb je een SSL-certificaat nodig (tegenwoordig heet dat officieel TLS). Zonder certificaat, of met een verlopen certificaat, zet de browser &quot;Niet veilig&quot; bij je site. Een goed certificaat is bij de meeste hostingpartijen gratis.</p>
@@ -125,6 +131,7 @@ export const ARTICLES: Article[] = [
     kort: 'De 5 meest voorkomende zwakke plekken',
     omschrijving: 'Verouderde plugins, ontbrekende beveiligingsinstellingen en meer: de vijf zwakke plekken die het vaakst misgaan, in gewone taal uitgelegd.',
     bijgewerkt: '19 december 2026',
+    iso: '2026-12-19',
     inhoud: () => (
       <>
         <p className="short"><strong>Kort antwoord:</strong> de meeste websites worden niet gehackt door slimme trucs, maar door vijf bekende zwakke plekken: verouderde software, zwakke wachtwoorden, een slotje dat niet goed staat, ontbrekende beveiligingsinstellingen en software die te veel over zichzelf vertelt. Bijna allemaal zijn ze snel op te lossen.</p>
@@ -167,9 +174,11 @@ export const ARTICLES: Article[] = [
   {
     slug: 'kosten-website-beveiligen-mkb',
     titel: 'Wat kost het om je website te laten beveiligen? Zelf checken, laten monitoren of een ethische hacker',
+    seotitel: 'Kosten website beveiligen voor het mkb',
     kort: 'Wat kost website-beveiliging?',
     omschrijving: 'Van gratis zelf checken tot een pentest door een ethische hacker: wat kost website-beveiliging voor kleine ondernemers, en wat heb je echt nodig?',
     bijgewerkt: '19 december 2026',
+    iso: '2026-12-19',
     inhoud: () => (
       <>
         <p className="short"><strong>Kort antwoord:</strong> voor de meeste kleine ondernemers is een goede basis gratis of goedkoop: een gratis scan, automatische updates en een goed wachtwoordbeleid. Een pentest door een ethische hacker kost al snel honderden tot duizenden euro&apos;s en is vooral zinvol als je veel klantgegevens of betalingen verwerkt.</p>
