@@ -1,0 +1,16 @@
+# Render Blueprint voor de scanner-worker.
+services:
+  - type: web
+    name: hackwijzer-worker
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: worker
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: NODE_VERSION
+        value: "22"

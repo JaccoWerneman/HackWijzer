@@ -1,0 +1,37 @@
+# Hackwijzer
+
+Gratis website-veiligheidscheck in helder Nederlands: vul een webadres in en krijg een cijfer van A tot F.
+
+## Opbouw
+
+| Map | Wat | Draait op |
+|---|---|---|
+| `web/` | Next.js-site: startpagina, rapport, artikelen, vaste pagina's, API die scans in de wachtrij zet | Vercel |
+| `worker/` | Node-worker die scans uit de wachtrij pakt en de passieve scan uitvoert | Render (gratis webdienst) |
+| `db/` | SQL voor het schema `hackwijzer` in Supabase | Supabase-project *Verbonden* |
+
+De website scant zelf nooit. Hij zet een rij in `hackwijzer.scans` (status `wacht`) en roept `WORKER_URL/wake` aan. De worker pakt taken via `hackwijzer.claim_scan()` (`FOR UPDATE SKIP LOCKED`) en schrijft cijfer en bevindingen terug. Het rapport op `/rapport/<id>` ververst tot de scan klaar is.
+
+## Database
+
+Hackwijzer staat in een eigen schema `hackwijzer` met een eigen databaserol `hackwijzer_app`, die alleen bij dat schema kan. Beide apps gebruiken alleen `DATABASE_URL`; verhuizen naar een eigen Supabase-project is dus: `db/001_init.sql` daar draaien, wachtwoord zetten, andere URL invullen.
+
+## Lokaal draaien
+
+```bash
+# Postgres met db/001_init.sql, dan:
+cd worker && npm ci && DATABASE_URL=... PORT=8099 npm start
+cd web && npm ci && DATABASE_URL=... WORKER_URL=http://localhost:8099 npm run dev
+# Eén scan zonder database:
+cd worker && node src/cli.js voorbeeld.nl
+# Tests
+cd worker && npm test
+```
+
+## Grenzen van de gratis scan
+
+Alleen poort 80/443, hooguit ~10 verzoeken, geen interne IP-adressen (ook niet na doorverwijzingen), max 10 scans per IP per uur, 1 nieuwe scan per domein per uur, blocklist voor domeinen die bezwaar maken, rapporten 90 dagen bewaard en `noindex`.
+
+## Teksten
+
+Uitleg en oplossing per bevinding staan in `worker/src/catalog.js`. Artikelen staan in `web/lib/articles.tsx`.

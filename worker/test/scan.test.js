@@ -1,0 +1,37 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { isBlockedIp, normalizeHost } from '../src/safety.js';
+import { grade } from '../src/grade.js';
+import { detectSoftware } from '../src/scan.js';
+
+test('interne adressen worden geweigerd', () => {
+  for (const ip of ['10.1.2.3', '127.0.0.1', '192.168.1.1', '172.20.0.1', '169.254.169.254', '::1', 'fd00::1', '::ffff:10.0.0.1', '100.64.1.1', '0.0.0.0'])
+    assert.equal(isBlockedIp(ip), true, ip);
+  for (const ip of ['8.8.8.8', '185.199.108.153', '2606:4700::1111'])
+    assert.equal(isBlockedIp(ip), false, ip);
+});
+
+test('hostnamen worden netjes gemaakt', () => {
+  assert.equal(normalizeHost('  Https://WWW.Voorbeeld.nl/pagina?x=1 '), 'www.voorbeeld.nl');
+  assert.equal(normalizeHost('voorbeeld.nl'), 'voorbeeld.nl');
+  for (const bad of ['', 'localhost', '127.0.0.1', 'ftp://a.nl', 'a.nl:8080', 'printer.local', 'hackwijzer.nl', 'x'])
+    assert.throws(() => normalizeHost(bad), bad);
+});
+
+test('cijfer met plafonds', () => {
+  assert.deepEqual(grade([]), { punten: 100, cijfer: 'A' });
+  assert.equal(grade([{ aftrek: 15 }]).cijfer, 'B');
+  assert.equal(grade([{ aftrek: 5, plafond: 'F' }]).cijfer, 'F');
+  assert.equal(grade([{ aftrek: 10, plafond: 'C' }]).cijfer, 'C');
+  assert.equal(grade([{ aftrek: 60 }]).cijfer, 'F');
+});
+
+test('verouderde software wordt herkend', async () => {
+  const r = await detectSoftware({ 'x-powered-by': 'PHP/7.4.33', server: 'Apache/2.4.41 (Ubuntu)' },
+    '<script src="/js/jquery-1.12.4.min.js"></script>');
+  assert.equal(r.outdated.length, 2);
+  assert.equal(r.versionVisible, true);
+  const ok = await detectSoftware({ server: 'nginx' }, '<script src="/js/jquery-3.7.1.min.js"></script>');
+  assert.equal(ok.outdated.length, 0);
+  assert.equal(ok.versionVisible, false);
+});

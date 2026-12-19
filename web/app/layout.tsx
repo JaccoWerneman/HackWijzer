@@ -1,0 +1,68 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Inter, Outfit } from 'next/font/google';
+import { Logo } from '@/components/Logo';
+import { SITE } from '@/lib/site';
+import { ARTICLES } from '@/lib/articles';
+import './globals.css';
+
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit', weight: ['500', '600', '700'], display: 'swap' });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE.url),
+  title: { default: 'Hackwijzer: is mijn website veilig? Gratis check van A tot F', template: '%s | Hackwijzer' },
+  description: SITE.omschrijving,
+  openGraph: { siteName: 'Hackwijzer', locale: 'nl_NL', type: 'website' },
+  alternates: { canonical: '/' },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="nl" className={`${inter.variable} ${outfit.variable}`}>
+      <body>
+        <header className="site-head">
+          <div className="wrap">
+            <Link href="/" className="logo" aria-label="Hackwijzer, naar de startpagina"><Logo /></Link>
+            <nav className="nav" aria-label="Hoofdmenu">
+              <Link href="/">Gratis scan</Link>
+              <Link href="/artikelen">Artikelen</Link>
+              <Link href="/over" className="hide-sm">Over</Link>
+              <Link href="/contact" className="hide-sm">Contact</Link>
+            </nav>
+          </div>
+        </header>
+        <main>{children}</main>
+        <footer className="site-foot">
+          <div className="wrap">
+            <div className="foot-grid">
+              <div>
+                <div className="logo-word" style={{ color: '#fff' }}>Hackwijzer</div>
+                <p>{SITE.slogan} Een gratis veiligheidscheck voor je website, in helder Nederlands.</p>
+              </div>
+              <div>
+                <h3>Lezen</h3>
+                <ul>
+                  {ARTICLES.map((a) => <li key={a.slug}><Link href={`/artikelen/${a.slug}`}>{a.kort}</Link></li>)}
+                </ul>
+              </div>
+              <div>
+                <h3>Hackwijzer</h3>
+                <ul>
+                  <li><Link href="/over">Over Hackwijzer</Link></li>
+                  <li><Link href="/scanner">Hoe we scannen</Link></li>
+                  <li><Link href="/contact">Contact</Link></li>
+                  <li><Link href="/privacy">Privacyverklaring</Link></li>
+                  <li><Link href="/voorwaarden">Voorwaarden en disclaimer</Link></li>
+                </ul>
+              </div>
+            </div>
+            <div className="foot-small">
+              © {new Date().getFullYear()} Hackwijzer. Een scan is een momentopname en geen garantie dat je website veilig is.
+            </div>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,70 @@
+import type { Metadata } from 'next';
+import { SITE } from '@/lib/site';
+
+export const metadata: Metadata = {
+  title: 'Hoe we scannen: wat de Hackwijzer-scanner wel en niet doet',
+  description: 'De Hackwijzer-scanner kijkt alleen naar wat iedere bezoeker ziet. Lees wat we controleren, hoe we het cijfer berekenen en hoe je je domein laat uitsluiten.',
+  alternates: { canonical: '/scanner' },
+};
+
+const rows: [string, string][] = [
+  ['Certificaat', 'Is het geldig, past het bij het adres en verloopt het niet binnen 3 weken?'],
+  ['Versleuteling', 'Biedt de server nog verouderde versies aan (TLS 1.0 of 1.1) en staat TLS 1.3 aan?'],
+  ['Doorsturen naar https', 'Gaat http:// netjes naar https://, en staat HSTS aan?'],
+  ['Beveiligingsinstellingen', 'Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy en Permissions-Policy'],
+  ['Cookies', 'Hebben de cookies van de homepage de vlaggen Secure, HttpOnly en SameSite?'],
+  ['Verouderde software', 'Versies van server, PHP, WordPress en jQuery die zichtbaar zijn, vergeleken met bekende versielijsten'],
+  ['Gemengde inhoud', 'Laadt de beveiligde homepage nog onderdelen via http://?'],
+  ['E-mail en domein', 'Openbare DNS-gegevens: SPF, DMARC, DNSSEC en CAA'],
+  ['Contactpunt', 'Is er een security.txt-bestand?'],
+];
+
+export default function Page() {
+  return (
+    <div className="wrap narrow page article">
+      <h1>Hoe we scannen</h1>
+      <p className="short">De gratis scan van Hackwijzer doet niets meer dan een gewone bezoeker: hij opent je homepage, leest wat je server meestuurt en bekijkt openbare DNS-gegevens. We breken nergens in, proberen geen wachtwoorden en vullen geen formulieren in.</p>
+
+      <h2>Herken je ons in je logboek?</h2>
+      <p>Onze scanner stelt zich voor als:</p>
+      <p><code>Mozilla/5.0 (compatible; HackWijzer-scanner/1.0; +https://hackwijzer.nl/scanner)</code></p>
+      <p>Iemand heeft via hackwijzer.nl een gratis scan van je site gestart. Per scan doen we hooguit ongeveer tien gewone verzoeken, alleen op poort 80 en 443.</p>
+
+      <h2>Wat we controleren</h2>
+      <table>
+        <thead><tr><th>Onderdeel</th><th>Wat we bekijken</th></tr></thead>
+        <tbody>{rows.map(([a, b]) => <tr key={a}><td>{a}</td><td>{b}</td></tr>)}</tbody>
+      </table>
+
+      <h2>Hoe het cijfer werkt</h2>
+      <p>Elke scan begint met 100 punten. Elke bevinding trekt punten af, naar ernst. Een paar zware problemen zetten een plafond, zodat een site met één groot gat nooit een goed cijfer kan halen:</p>
+      <ul>
+        <li>Geen werkende https, of een verlopen of ongeldig certificaat: altijd een <strong>F</strong>.</li>
+        <li>Verouderde software met bekende lekken: hoogstens een <strong>D</strong>.</li>
+        <li>Nog TLS 1.0 of 1.1 aan: hoogstens een <strong>C</strong>.</li>
+      </ul>
+      <table>
+        <thead><tr><th>Cijfer</th><th>Punten</th><th>Betekenis</th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td>90 tot 100</td><td>Goed op orde</td></tr>
+          <tr><td>B</td><td>80 tot 89</td><td>Kleine verbeterpunten</td></tr>
+          <tr><td>C</td><td>70 tot 79</td><td>Een paar dingen om aan te pakken</td></tr>
+          <tr><td>D</td><td>60 tot 69</td><td>Duidelijke zwakke plekken</td></tr>
+          <tr><td>E</td><td>50 tot 59</td><td>Serieuze problemen</td></tr>
+          <tr><td>F</td><td>onder 50</td><td>Direct actie nodig</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Grenzen die we onszelf opleggen</h2>
+      <ul>
+        <li>We scannen nooit interne netwerkadressen.</li>
+        <li>Per domein hooguit één nieuwe scan per uur; daarna tonen we de laatste uitslag.</li>
+        <li>Per bezoeker hooguit tien scans per uur.</li>
+        <li>Rapporten zijn privé, staan niet in zoekmachines en verdwijnen na 90 dagen.</li>
+      </ul>
+
+      <h2>Je domein laten uitsluiten</h2>
+      <p>Wil je niet dat Hackwijzer jouw domein scant? Mail ons via <a href={`mailto:${SITE.email}`}>{SITE.email}</a>, bij voorkeur vanaf een adres op dat domein. We zetten het dan op een lijst die we nooit meer scannen.</p>
+    </div>
+  );
+}

@@ -1,0 +1,296 @@
+// De gratis passieve scan: alleen wat elke browser ook ziet, hooguit ~10 verzoeken.
+import tls from 'node:tls';
+import { Resolver } from 'node:dns/promises';
+import { CATALOG, GROUPS } from './catalog.js';
+import { fetchFollow, requestOnce, USER_AGENT } from './http.js';
+import { resolvePublic, pinnedLookup } from './safety.js';
+import { grade } from './grade.js';
+
+const resolver = new Resolver({ timeout: 4000, tries: 2 });
+resolver.setServers(['1.1.1.1', '8.8.8.8']);
+
+const dev = () => process.env.SCANNER_DEV_SKIP_DNS === '1';
+
+function tlsProbe(host, addrs, opts = {}) {
+  return new Promise((resolve) => {
+    const sock = tls.connect({
+      host, port: 443, servername: host,
+      lookup: dev() ? undefined : pinnedLookup(addrs),
+      rejectUnauthorized: false,
+      timeout: 8000,
+      ...opts,
+    }, () => {
+      const cert = sock.getPeerCertificate();
+      const out = { ok: true, protocol: sock.getProtocol(), authorized: sock.authorized, authError: sock.authorizationError ? String(sock.authorizationError) : null, cert };
+      sock.end();
+      resolve(out);
+    });
+    sock.on('timeout', () => { sock.destroy(); resolve({ ok: false, error: 'timeout' }); });
+    sock.on('error', (e) => resolve({ ok: false, error: e.code || e.message }));
+  });
+}
+
+function baseDomain(host) {
+  return host.replace(/^www\./, '');
+}
+
+// Geeft [] als er echt geen record is, en null als de DNS-opvraging zelf mislukte.
+async function txt(name, { nxIsEmpty = false } = {}) {
+  try { return (await resolver.resolveTxt(name)).map((r) => r.join('')); } catch (e) {
+    if (e.code === 'ENODATA' || (nxIsEmpty && e.code === 'ENOTFOUND')) return [];
+    return null;
+  }
+}
+
+async function dnssecEnabled(domain) {
+  try {
+    const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=SOA&do=1`, {
+      headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(5000),
+    });
+    const j = await r.json();
+    return j.AD === true;
+  } catch { return null; }
+}
+
+async function caaPresent(domain) {
+  // CAA geldt ook via bovenliggende domeinen, maar we kijken naar het domein zelf.
+  try { return (await resolver.resolveCaa(domain)).length > 0; } catch (e) { return e.code === 'ENODATA' ? false : null; }
+}
+
+let wpLatest = { at: 0, version: null };
+async function latestWordPress() {
+  if (Date.now() - wpLatest.at < 6 * 3600e3 && wpLatest.version) return wpLatest.version;
+  try {
+    const r = await fetch('https://api.wordpress.org/core/version-check/1.7/', { signal: AbortSignal.timeout(5000) });
+    const j = await r.json();
+    wpLatest = { at: Date.now(), version: j.offers?.[0]?.current || null };
+  } catch { /* geen internet naar wordpress.org: sla de vergelijking over */ }
+  return wpLatest.version;
+}
+
+function cmpVersion(a, b) {
+  const pa = a.split('.').map((x) => parseInt(x, 10) || 0);
+  const pb = b.split('.').map((x) => parseInt(x, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d) return d;
+  }
+  return 0;
+}
+
+// Herkent software en versies uit headers en HTML.
+export async function detectSoftware(headers, html) {
+  const found = [];
+  const outdated = [];
+  const server = String(headers.server || '');
+  const powered = String(headers['x-powered-by'] || '');
+
+  const sv = server.match(/(apache|nginx|microsoft-iis|litespeed|openresty)\/([\d.]+)/i);
+  if (sv) found.push({ naam: sv[1], versie: sv[2], bron: 'Server-header' });
+  const php = (powered + ' ' + server).match(/php\/([\d.]+)/i);
+  if (php) {
+    found.push({ naam: 'PHP', versie: php[1], bron: 'X-Powered-By-header' });
+    // PHP 8.1 en ouder krijgen geen beveiligingsupdates meer (8.1: sinds eind 2025).
+    if (cmpVersion(php[1], '8.2') < 0) outdated.push(`PHP ${php[1]} (krijgt geen beveiligingsupdates meer)`);
+  }
+  const asp = powered.match(/asp\.net/i) && headers['x-aspnet-version'];
+  if (asp) found.push({ naam: 'ASP.NET', versie: String(headers['x-aspnet-version']), bron: 'X-AspNet-Version-header' });
+
+  const gen = html.match(/<meta[^>]+name=["']generator["'][^>]+content=["']([^"']+)["']/i)
+    || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']generator["']/i);
+  if (gen) {
+    const g = gen[1];
+    const wp = g.match(/wordpress\s*([\d.]+)/i);
+    if (wp) {
+      found.push({ naam: 'WordPress', versie: wp[1], bron: 'generator-tag' });
+      const latest = await latestWordPress();
+      if (latest) {
+        const [lMaj, lMin] = latest.split('.');
+        const [maj, min] = wp[1].split('.');
+        // Ouder dan de huidige hoofdreeks (bijv. 6.6 terwijl 6.8 actueel is) telt als verouderd.
+        if (cmpVersion(`${maj}.${min || 0}`, `${lMaj}.${lMin || 0}`) < 0) outdated.push(`WordPress ${wp[1]} (nieuwste is ${latest})`);
+      }
+    } else {
+      const other = g.match(/(joomla!?|drupal|typo3|wix|squarespace|shopify|magento|prestashop)[^\d]*([\d.]+)?/i);
+      if (other) found.push({ naam: other[1], versie: other[2] || null, bron: 'generator-tag' });
+    }
+  }
+  // jQuery onder 3.5.0 heeft bekende lekken.
+  const jq = html.match(/jquery[.-]?(\d+\.\d+\.\d+)(?:\.min)?\.js/i) || html.match(/jquery\.js\?ver=(\d+\.\d+\.\d+)/i);
+  if (jq) {
+    found.push({ naam: 'jQuery', versie: jq[1], bron: 'scriptnaam' });
+    if (cmpVersion(jq[1], '3.5.0') < 0) outdated.push(`jQuery ${jq[1]} (versies onder 3.5.0 hebben bekende lekken)`);
+  }
+  const versionVisible = found.some((f) => f.versie && f.bron !== 'scriptnaam');
+  return { found, outdated, versionVisible };
+}
+
+function checkCookies(setCookies) {
+  const bad = [];
+  for (const c of setCookies) {
+    const name = c.split('=')[0].trim();
+    const l = c.toLowerCase();
+    const missing = [];
+    if (!/;\s*secure/.test(l)) missing.push('Secure');
+    if (!/;\s*samesite=/.test(l)) missing.push('SameSite');
+    // HttpOnly alleen verwachten bij cookies die op een sessie lijken.
+    if (/sess|auth|token|login|sid|wordpress_logged/i.test(name) && !/;\s*httponly/.test(l)) missing.push('HttpOnly');
+    if (missing.length) bad.push(`${name} (mist ${missing.join(', ')})`);
+  }
+  return bad;
+}
+
+function mixedContent(html) {
+  const hits = new Set();
+  const re = /<(script|img|iframe|link|source|video|audio|embed)\b[^>]*?\s(?:src|href)=["'](http:\/\/[^"']+)["']/gi;
+  let m;
+  while ((m = re.exec(html)) && hits.size < 5) {
+    const tag = m[1].toLowerCase();
+    if (tag === 'link' && !/rel=["']?(stylesheet|icon|preload)/i.test(m[0])) continue;
+    hits.add(m[2]);
+  }
+  return [...hits];
+}
+
+export async function runPassiveScan(host, { onStep = () => {} } = {}) {
+  const results = []; // { sleutel, detail }
+  const add = (sleutel, detail = null) => results.push({ sleutel, detail });
+  const meta = { host, gescand_op: new Date().toISOString(), user_agent: USER_AGENT };
+
+  const addrs = await resolvePublic(host);
+  meta.ip = dev() ? null : addrs.map((a) => a.address);
+
+  // 1. Certificaat en versleuteling
+  onStep('Het slotje bekijken');
+  const main = await tlsProbe(host, addrs);
+  let httpsWorks = main.ok;
+  if (!main.ok) {
+    add('https.geen', 'Er kon geen beveiligde verbinding worden gemaakt op poort 443.');
+  } else {
+    const c = main.cert || {};
+    const validTo = c.valid_to ? new Date(c.valid_to) : null;
+    const days = validTo ? Math.floor((validTo - Date.now()) / 86400e3) : null;
+    meta.certificaat = {
+      uitgever: c.issuer?.O || c.issuer?.CN || null,
+      geldig_tot: validTo ? validTo.toISOString() : null,
+      dagen_geldig: days,
+      protocol: main.protocol,
+    };
+    if (days !== null && days < 0) add('cert.verlopen', `Verlopen op ${validTo.toLocaleDateString('nl-NL')}.`);
+    else if (!main.authorized) add('cert.ongeldig', main.authError);
+    else if (days !== null && days < 21) add('cert.bijna-verlopen', `Nog ${days} dagen geldig (tot ${validTo.toLocaleDateString('nl-NL')}).`);
+    else add('cert.ok', days !== null ? `Geldig tot ${validTo.toLocaleDateString('nl-NL')}, uitgegeven door ${meta.certificaat.uitgever}.` : null);
+
+    onStep('Versleuteling controleren');
+    const legacyOpts = { ciphers: 'DEFAULT:@SECLEVEL=0', minVersion: 'TLSv1' };
+    const [t10, t11, t13] = await Promise.all([
+      tlsProbe(host, addrs, { ...legacyOpts, maxVersion: 'TLSv1' }),
+      tlsProbe(host, addrs, { ...legacyOpts, maxVersion: 'TLSv1.1' }),
+      tlsProbe(host, addrs, { minVersion: 'TLSv1.3' }),
+    ]);
+    const old = [t10.ok && t10.protocol === 'TLSv1' && 'TLS 1.0', t11.ok && t11.protocol === 'TLSv1.1' && 'TLS 1.1'].filter(Boolean);
+    if (old.length) add('tls.oud', `Nog aangeboden: ${old.join(' en ')}.`);
+    if (!t13.ok) add('tls.geen-13');
+    if (!old.length && t13.ok) add('tls.ok', 'Alleen moderne versies (TLS 1.2/1.3).');
+  }
+
+  // 2. Doorsturen naar https
+  onStep('Doorsturen naar https bekijken');
+  let page = null;
+  try {
+    const plain = await fetchFollow(`http://${host}/`);
+    const endsHttps = plain.chain.some((s) => s.location && /^https:/i.test(new URL(s.location, s.url).toString()));
+    if (httpsWorks) add(endsHttps ? 'redirect.ok' : 'redirect.geen', endsHttps ? null : 'http:// blijft op de onbeveiligde versie.');
+    if (!httpsWorks) page = plain.final;
+  } catch {
+    // Poort 80 dicht is prima als https werkt.
+    if (httpsWorks) add('redirect.ok', 'De onbeveiligde versie is helemaal niet bereikbaar.');
+  }
+
+  // 3. Homepage via https: headers, cookies, software, inhoud
+  onStep('Instellingen van de server lezen');
+  if (httpsWorks) {
+    try {
+      const r = await fetchFollow(`https://${host}/`);
+      page = r.final;
+      meta.eind_url = page.url;
+      meta.status = page.status;
+    } catch (e) {
+      if (!page) throw new Error('De website reageerde niet.');
+    }
+  }
+  if (!page) throw new Error('De website reageerde niet.');
+  const h = page.headers;
+  const onHttps = page.url.startsWith('https:');
+
+  if (onHttps) {
+    const hsts = String(h['strict-transport-security'] || '');
+    if (!hsts) add('hsts.ontbreekt');
+    else {
+      const age = parseInt((hsts.match(/max-age=(\d+)/i) || [])[1] || '0', 10);
+      add(age < 15552000 ? 'hsts.kort' : 'hsts.ok', `max-age=${age}`);
+    }
+  }
+  const csp = String(h['content-security-policy'] || '');
+  add(csp ? 'header.csp.ok' : 'header.csp');
+  const xfo = String(h['x-frame-options'] || '');
+  add(xfo || /frame-ancestors/i.test(csp) ? 'header.frame.ok' : 'header.frame');
+  add(/nosniff/i.test(String(h['x-content-type-options'] || '')) ? 'header.xcto.ok' : 'header.xcto');
+  add(h['referrer-policy'] ? 'header.referrer.ok' : 'header.referrer');
+  add(h['permissions-policy'] ? 'header.permissions.ok' : 'header.permissions');
+  const badCookies = checkCookies(page.setCookies);
+  if (page.setCookies.length) add(badCookies.length ? 'cookies.onveilig' : 'cookies.ok', badCookies.length ? badCookies.slice(0, 5).join('; ') : null);
+
+  onStep('Software herkennen');
+  const sw = await detectSoftware(h, page.body || '');
+  meta.software = sw.found;
+  if (sw.outdated.length) add('software.verouderd', sw.outdated.join('; '));
+  if (sw.versionVisible) add('software.versie-zichtbaar', sw.found.filter((f) => f.versie).map((f) => `${f.naam} ${f.versie}`).join(', '));
+  if (!sw.outdated.length) add('software.ok');
+
+  if (onHttps) {
+    const mixed = mixedContent(page.body || '');
+    add(mixed.length ? 'inhoud.gemengd' : 'inhoud.ok', mixed.length ? mixed.join(', ') : null);
+  }
+
+  // 4. E-mail en DNS (openbare gegevens)
+  onStep('E-mail en domein controleren');
+  const domain = baseDomain(host);
+  const [spfTxt, dmarcTxt, dnssec, caa] = await Promise.all([
+    txt(domain), txt(`_dmarc.${domain}`, { nxIsEmpty: true }), dnssecEnabled(domain), caaPresent(domain),
+  ]);
+  if (spfTxt) {
+    const spf = spfTxt.find((t) => /^v=spf1/i.test(t));
+    add(spf ? 'mail.spf.ok' : 'mail.spf', spf || null);
+  }
+  const dmarc = dmarcTxt?.find((t) => /^v=dmarc1/i.test(t));
+  if (!dmarcTxt || !spfTxt) { /* DNS niet bereikbaar: niets oordelen */ }
+  else if (!dmarc) add('mail.dmarc');
+  else {
+    const p = (dmarc.match(/;\s*p=(\w+)/i) || [])[1]?.toLowerCase();
+    add(p === 'none' || !p ? 'mail.dmarc-zwak' : 'mail.dmarc.ok', dmarc);
+  }
+  if (dnssec !== null) add(dnssec ? 'dns.dnssec.ok' : 'dns.dnssec');
+  if (caa !== null) add(caa ? 'dns.caa.ok' : 'dns.caa');
+
+  // 5. security.txt
+  onStep('Contactpunt zoeken');
+  if (httpsWorks) {
+    try {
+      const st = await requestOnce(`https://${host}/.well-known/security.txt`, { maxBody: 20000, timeout: 6000 });
+      const okTxt = st.status === 200 && /^\s*contact:/im.test(st.body) && !/<html/i.test(st.body);
+      add(okTxt ? 'securitytxt.ok' : 'securitytxt');
+    } catch { add('securitytxt'); }
+  }
+
+  const findings = results.map(({ sleutel, detail }) => {
+    const c = CATALOG[sleutel];
+    return {
+      sleutel, detail, groep: c.groep, groep_titel: GROUPS[c.groep], ok: !!c.ok,
+      ernst: c.ok ? 'ok' : c.ernst, titel: c.titel, uitleg: c.uitleg || null, oplossing: c.oplossing || null,
+      aftrek: c.aftrek || 0, plafond: c.plafond || null,
+    };
+  });
+  const { punten, cijfer } = grade(findings);
+  return { cijfer, punten, findings, meta };
+}

@@ -1,0 +1,35 @@
+import type { Metadata } from 'next';
+import { SITE } from '@/lib/site';
+
+export const metadata: Metadata = {
+  title: 'Privacyverklaring',
+  description: 'Hoe Hackwijzer omgaat met je gegevens: geen accounts, geen tracking-cookies en zo min mogelijk opslag.',
+  alternates: { canonical: '/privacy' },
+};
+
+export default function Page() {
+  return (
+    <div className="wrap narrow page">
+      <h1>Privacyverklaring</h1>
+      <h2>Kort samengevat</h2>
+      <p>We houden het graag netjes en simpel. Hackwijzer heeft <strong>geen accounts</strong> en gebruikt <strong>geen tracking-cookies</strong> of advertentienetwerken. We verzamelen alleen wat technisch nodig is om de website te laten werken en je scan uit te voeren.</p>
+      <h2>Wie is verantwoordelijk?</h2>
+      <p>Hackwijzer is een initiatief van {SITE.eigenaar}. Je bereikt ons via <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+      <h2>Welke gegevens verwerken we?</h2>
+      <ul>
+        <li><strong>Het webadres dat je invult.</strong> Om de veiligheidscheck uit te voeren, stuurt onze server een gewoon bezoekverzoek naar dat adres. Het rapport slaan we op zodat je het via een persoonlijke link kunt bekijken en doorsturen. We bewaren rapporten <strong>90 dagen</strong>.</li>
+        <li><strong>Een versleutelde code van je IP-adres.</strong> Om misbruik te voorkomen (bijvoorbeeld iemand die duizenden sites tegelijk wil scannen) bewaren we niet je IP-adres zelf, maar een onomkeerbare code ervan (een hash). Daarmee tellen we hoeveel scans er per uur vanaf één adres komen. Deze code bewaren we hooguit <strong>12 maanden</strong> in ons logboek.</li>
+        <li><strong>Technische serverlogs.</strong> Zoals vrijwel elke website houdt onze hostingpartij kortstondig technische gegevens bij (zoals je IP-adres en tijdstip van bezoek) om misbruik, overbelasting en storingen te voorkomen.</li>
+        <li><strong>Als je ons mailt.</strong> Stuur je een e-mail, dan gebruiken we je naam en e-mailadres alleen om je vraag te beantwoorden.</li>
+      </ul>
+      <p>De grondslag hiervoor is ons gerechtvaardigd belang: een werkende, veilige dienst leveren en misbruik voorkomen.</p>
+      <h2>Cookies</h2>
+      <p>Hackwijzer plaatst <strong>geen</strong> tracking-cookies, advertentiecookies of socialmedia-cookies. Je hebt daarom ook geen vervelende cookiebanner nodig om ons te bezoeken.</p>
+      <h2>Delen met derden</h2>
+      <p>We verkopen nooit gegevens aan anderen. Voor het draaien van de website en de scanner maken we gebruik van betrouwbare hosting- en databasepartijen: Vercel (website), Render (scanner) en Supabase (database, servers in de EU). Zij verwerken gegevens alleen om Hackwijzer technisch te laten draaien.</p>
+      <h2>Jouw rechten</h2>
+      <p>Wil je weten of we gegevens van jou hebben, of wil je iets laten aanpassen of verwijderen? Mail ons dan via <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. Ben je het niet eens met hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens.</p>
+      <p className="form-note">Laatst bijgewerkt: {SITE.bijgewerkt}</p>
+    </div>
+  );
+}
