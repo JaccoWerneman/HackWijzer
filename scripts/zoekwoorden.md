@@ -33,13 +33,13 @@ Elk thema heeft een doelpagina (pijler). Artikelen staan onder /artikelen/<slug>
 24. gratis ssl certificaat veilig genoeg
 
 ## Thema 4: Serverinstellingen, headers en verouderde software — doelpagina: /artikelen/meest-voorkomende-website-lekken
-25. security headers testen nederlands
+25. security headers testen nederlands → security-headers-uitleg
 26. wat zijn http security headers simpel uitgelegd → meest-voorkomende-website-lekken (kort)
 27. wordpress website controleren op kwetsbaarheden
 28. verouderde plugins risico website
 29. hoe zien hackers welke software mijn website gebruikt
 30. website server beveiliging checken
-31. content security policy uitleg nederlands
+31. content security policy uitleg nederlands → security-headers-uitleg
 32. website beveiligen zonder technische kennis
 
 ## Thema 5: Kosten, MKB en professionele hulp — doelpagina: /pakketten of /artikelen/kosten-website-beveiligen-mkb

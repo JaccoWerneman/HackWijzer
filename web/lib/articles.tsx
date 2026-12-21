@@ -348,7 +348,7 @@ export const ARTICLES: Article[] = [
         <h2 id="oude-versleuteling">Wat is oude versleuteling (TLS 1.0 en 1.1)?</h2>
         <p>Versleuteling werkt met versies, net als software. TLS 1.0 en 1.1 zijn zo oud dat ze bekende zwaktes hebben. De internationale standaardenorganisatie IETF heeft ze in maart 2021 officieel afgeschreven in <a href="https://datatracker.ietf.org/doc/html/rfc8996" rel="noopener">RFC 8996</a>: software mag ze niet meer gebruiken. Moderne browsers doen dat ook niet meer.</p>
         <p>Waarom het er dan toch toe doet: staat je server ze nog toe, dan kan een aanvaller in sommige gevallen proberen een verbinding naar die zwakke versie te dwingen. Bovendien is het een teken dat de serverinstellingen al lang niet zijn nagekeken. In de <Scan /> van Hackwijzer kun je daarom met oude versleuteling niet hoger dan een C halen. De oplossing is simpel: vraag je hostingpartij om alleen TLS 1.2 en 1.3 toe te staan.</p>
-        <p>Wil je weten waar we nog meer op letten? Op de pagina <Link href="/scanner">hoe we scannen</Link> staat de volledige lijst.</p>
+        <p>Met een CAA-record leg je bovendien vast wie er certificaten voor jouw domein mag uitgeven; zie <Link href="/artikelen/dnssec-en-caa-uitleg">DNSSEC en CAA in gewone taal</Link>. Wil je weten waar we nog meer op letten? Op de pagina <Link href="/scanner">hoe we scannen</Link> staat de volledige lijst.</p>
       </>
     ),
   },
@@ -399,7 +399,7 @@ export const ARTICLES: Article[] = [
           <li><strong>Kijk wie er beheerder is.</strong> Oude accounts van een vorige webbouwer of stagiair kun je beter verwijderen.</li>
           <li><strong>Doe een <Scan /></strong> van Hackwijzer. Die ziet van buitenaf of je WordPress- en PHP-versie verouderd zijn en of er instellingen ontbreken. Een verouderde versie houdt je cijfer op maximaal een D, omdat dit de meest gebruikte ingang is.</li>
         </ol>
-        <p>Waarom de gratis scan niet alles ziet: welke plugins je precies gebruikt, en of die bekende lekken hebben, vereist een diepere controle. Die zit in de volledige check van Hackwijzer, die binnenkort start en alleen draait nadat je hebt laten zien dat de site van jou is. Vermoed je dat er al iets mis is? Lees dan <Link href="/artikelen/website-gehackt-controleren">hoe je controleert of je website gehackt is</Link>.</p>
+        <p>Waarom de gratis scan niet alles ziet: welke plugins je precies gebruikt, en of die bekende lekken hebben, vereist een diepere controle. Die zit in de volledige check van Hackwijzer, die binnenkort start en alleen draait nadat je hebt laten zien dat de site van jou is. Alle stappen om je WordPress-site dicht te zetten, staan in <Link href="/artikelen/wordpress-website-beveiligen">WordPress-website beveiligen in 10 stappen</Link>. Vermoed je dat er al iets mis is? Lees dan <Link href="/artikelen/website-gehackt-controleren">hoe je controleert of je website gehackt is</Link>.</p>
 
         <h2 id="wachtwoorden">2. Waarom zijn zwakke wachtwoorden nog steeds een probleem?</h2>
         <p><strong>Waarom is dit belangrijk?</strong> Wachtwoorden uit datalekken bij andere sites worden massaal uitgeprobeerd op inlogpagina&apos;s. Gebruik je hetzelfde wachtwoord voor je webshop als voor een oud forumaccount, dan is dat een open deur. Ook een wachtwoord als &quot;Welkom2026&quot; is binnen korte tijd geraden.</p>
@@ -425,7 +425,7 @@ export const ARTICLES: Article[] = [
           </tbody>
         </table>
         <p>Zie je ergens nog het advies om <code>X-XSS-Protection</code> aan te zetten? Dat is achterhaald: OWASP raadt aan die header niet te gebruiken, of expliciet uit te zetten.</p>
-        <p><strong>Wat kun je nu doen?</strong> Security headers testen kan met een <Scan />: je ziet per header of hij aanstaat en wat hij doet. Stuur het rapport naar je webbouwer. Voor de meeste headers is het één regel in de serverinstellingen of een instelling in een beveiligingsplugin. Op de pagina <Link href="/scanner">hoe we scannen</Link> zie je precies welke headers we controleren.</p>
+        <p><strong>Wat kun je nu doen?</strong> Security headers testen kan met een <Scan />: je ziet per header of hij aanstaat en wat hij doet. Stuur het rapport naar je webbouwer. Voor de meeste headers is het één regel in de serverinstellingen of een instelling in een beveiligingsplugin. Hoe je ze aanzet in Apache, Nginx, WordPress of Cloudflare, lees je in <Link href="/artikelen/security-headers-uitleg">security headers instellen</Link>.</p>
 
         <h2 id="csp">Wat is een Content Security Policy?</h2>
         <p>De Content Security Policy (CSP) is de krachtigste, maar ook de lastigste header. Je geeft er een lijst mee van plekken waar je site scripts, lettertypes en plaatjes vandaan mag halen, bijvoorbeeld je eigen domein en je betaalprovider. Probeert iemand stiekem code van een andere plek te laden, bijvoorbeeld via een gehackte plugin, dan weigert de browser die.</p>
@@ -532,7 +532,7 @@ export const ARTICLES: Article[] = [
             <tr><td>Unieke wachtwoorden en tweestapsverificatie</td><td>Een gestolen wachtwoord is dan niet genoeg</td><td>Jij, voor elke beheerder</td></tr>
             <tr><td>Back-ups op een andere plek dan je website</td><td>Na een hack of fout zet je een schone versie terug</td><td>Hostingpartij of webbouwer</td></tr>
             <tr><td>Beveiligingsinstellingen (security headers: instructies van je site aan de browser van bezoekers) aan</td><td>Ze maken veelvoorkomende aanvallen via de browser lastiger</td><td>Webbouwer</td></tr>
-            <tr><td>SPF en DMARC voor je maildomein (instellingen waarmee ontvangers controleren of een mail echt van jou komt)</td><td>Ze maken het moeilijker om nepmail uit jouw naam te sturen</td><td>Hostingpartij of mailprovider</td></tr>
+            <tr><td>SPF en DMARC voor je maildomein (instellingen waarmee ontvangers controleren of een mail echt van jou komt)</td><td>Ze maken het moeilijker om nepmail uit jouw naam te sturen (<Link href="/artikelen/spf-dkim-dmarc-uitleg">uitleg</Link>)</td><td>Hostingpartij of mailprovider</td></tr>
             <tr><td>Elke maand een controle</td><td>Een certificaat verloopt of een plugin raakt verouderd zonder dat je het merkt</td><td>Jij, met een <Scan /> (<Link href="/scanner">zo werkt onze scanner</Link>)</td></tr>
           </tbody>
         </table>
@@ -560,6 +560,335 @@ export const ARTICLES: Article[] = [
 
         <h2 id="hackwijzer">Wat biedt Hackwijzer?</h2>
         <p>Begin met de <Scan />. Die is gratis, je hebt geen account nodig en je krijgt binnen een minuut een cijfer van A tot F met uitleg per punt die je zo naar je webbouwer kunt sturen. Binnenkort komt daar een volledige check bij van € 39 eenmalig, die ook achter de voordeur kijkt, zoals bekende lekken in je plugins (uitbreidingen van je website) en bestanden die per ongeluk openstaan. Die check is er nog niet, maar na je gratis scan kun je je alvast aanmelden. Dat kan ook voor maandelijkse bewaking of hulp bij het oplossen; daarvan hoor je de prijs zodra ze starten. Vragen? <Link href="/contact">Laat het ons weten</Link>.</p>
+      </>
+    ),
+  },
+  {
+    slug: 'wordpress-website-beveiligen',
+    titel: 'WordPress-website beveiligen: 10 stappen in gewone taal',
+    seotitel: 'WordPress-website beveiligen in 10 stappen',
+    kort: 'WordPress beveiligen',
+    omschrijving: 'Zo beveilig je je WordPress-website: updates, plugins, wachtwoorden, back-ups en meer. Tien stappen in gewone taal, met een bericht voor je webbouwer.',
+    bijgewerkt: '21 december 2026',
+    iso: '2026-12-21',
+    gepubliceerd: '2026-12-21',
+    inhoud: () => (
+      <>
+        <p className="short"><strong>Kort antwoord:</strong> een WordPress-site beveilig je vooral met onderhoud: alles automatisch laten bijwerken, plugins die je niet gebruikt verwijderen, sterke wachtwoorden met tweestapsverificatie, regelmatig een back-up op een andere plek en een paar instellingen die je webbouwer in een uur regelt. Dure beveiligingssoftware is meestal niet het eerste wat je nodig hebt.</p>
+
+        <p>WordPress zelf is goed beveiligd. De meeste problemen ontstaan in wat eromheen zit: plugins, thema&apos;s, oude PHP-versies en wachtwoorden. Hieronder staan tien stappen, van belangrijk naar handig. Bij elke stap lees je wat het is, waarom het ertoe doet en wat je doet. Onderaan staat een bericht dat je zo naar je webbouwer kunt sturen.</p>
+
+        <nav className="toc" aria-label="Inhoud van dit artikel">
+          <p>In dit artikel</p>
+          <ol>
+            <li><a href="#waarom">Waarom worden WordPress-sites zo vaak aangevallen?</a></li>
+            <li><a href="#updates">Hoe zet je automatische updates aan?</a></li>
+            <li><a href="#plugins">Welke plugins moet je weghalen?</a></li>
+            <li><a href="#inloggen">Hoe beveilig je het inloggen?</a></li>
+            <li><a href="#backups">Hoe maak je een goede back-up?</a></li>
+            <li><a href="#instellingen">Welke instellingen regelt je webbouwer?</a></li>
+            <li><a href="#beveiligingsplugin">Heb je een beveiligingsplugin nodig?</a></li>
+            <li><a href="#controleren">Hoe controleer je of het gelukt is?</a></li>
+          </ol>
+        </nav>
+
+        <h2 id="waarom">Waarom worden WordPress-sites zo vaak aangevallen?</h2>
+        <p>Omdat er zoveel van zijn, en omdat ze op elkaar lijken. Vindt iemand een lek in een populaire plugin, dan kan een programma in korte tijd duizenden sites met die plugin opzoeken. Jij hoeft dus geen doelwit te zijn: je site wordt automatisch gevonden.</p>
+        <p>Hoe groot dat is, laat beveiligingsbedrijf Patchstack zien. In <a href="https://patchstack.com/whitepaper/state-of-wordpress-security-in-2026/" rel="noopener">zijn rapport over 2025</a> telde het 11.334 nieuwe lekken rond WordPress. 91 procent zat in plugins, 9 procent in thema&apos;s, en maar 6 lekken in WordPress zelf. Ongeveer de helft van de ernstige lekken werd binnen 24 uur misbruikt. Snel bijwerken is daarom de belangrijkste stap van allemaal.</p>
+
+        <h2 id="updates">Hoe zet je automatische updates aan?</h2>
+        <p><strong>1. WordPress zelf.</strong> Kleine beveiligingsupdates gaan standaard vanzelf. Kijk in je dashboard bij &quot;Updates&quot; of ook grote updates automatisch mogen. De <a href="https://developer.wordpress.org/advanced-administration/security/hardening/" rel="noopener">officiële beveiligingshandleiding van WordPress</a> zegt het duidelijk: oudere versies krijgen geen beveiligingsupdates, dus houd je site op de nieuwste versie.</p>
+        <p><strong>2. Plugins en thema&apos;s.</strong> Ga naar &quot;Plugins&quot; en klik bij elke plugin op &quot;Automatische updates inschakelen&quot;. Doe hetzelfde bij &quot;Weergave&quot; &gt; &quot;Thema&apos;s&quot;.</p>
+        <p><strong>3. PHP.</strong> PHP is de programmeertaal waarin WordPress draait. Die update je niet in WordPress, maar bij je hostingpartij. PHP 8.1 en ouder krijgen geen beveiligingsupdates meer, en vanaf 1 januari 2027 geldt dat ook voor PHP 8.2. Kies dus PHP 8.3 of nieuwer. Bij de meeste hostingpartijen is dat een keuzelijst in het klantpaneel.</p>
+        <p>Bang dat een update je site breekt? Dat kan, maar het is zeldzaam, en met een goede back-up (stap 5) zet je het zo terug. Een site die niet bijwerkt, loopt een veel groter risico.</p>
+
+        <h2 id="plugins">Welke plugins moet je weghalen?</h2>
+        <p><strong>4. Opruimen.</strong> Elke plugin is extra code waar een lek in kan zitten. Loop je lijst na en verwijder:</p>
+        <ul>
+          <li>plugins die uitstaan. Uitzetten is niet genoeg: de bestanden staan dan nog op je server.</li>
+          <li>plugins die je niet meer gebruikt, bijvoorbeeld van een oude actie of een vorige webbouwer.</li>
+          <li>plugins die al lang geen update meer krijgen. In de WordPress-bibliotheek staat bij elke plugin wanneer hij voor het laatst is bijgewerkt.</li>
+          <li>thema&apos;s die je niet gebruikt. Houd één standaardthema over als reserve.</li>
+        </ul>
+        <p>Installeer nieuwe plugins en thema&apos;s alleen uit de WordPress-bibliotheek of van bekende bedrijven, zoals de officiële handleiding adviseert. Gebruik nooit &quot;gratis&quot; versies van betaalde plugins van andere sites: daar zit vaak kwaadaardige code in.</p>
+
+        <h2 id="inloggen">Hoe beveilig je het inloggen?</h2>
+        <p><strong>5. Sterke wachtwoorden en tweestapsverificatie.</strong> Gebruik voor elke beheerder een uniek, lang wachtwoord uit een wachtwoordmanager, en zet tweestapsverificatie aan: naast je wachtwoord vul je dan een code van je telefoon in. Daarvoor heb je een plugin nodig; er zijn betrouwbare gratis varianten. Gebruik geen gebruikersnaam als &quot;admin&quot;.</p>
+        <p><strong>6. Beheerders nalopen.</strong> Ga naar &quot;Gebruikers&quot; en kijk wie de rol &quot;Beheerder&quot; heeft. Oud-medewerkers, een vorige webbouwer of een stagiair? Verwijder ze, of geef ze een lichtere rol. Iemand die alleen blogs schrijft, heeft genoeg aan &quot;Auteur&quot; of &quot;Redacteur&quot;.</p>
+        <p>Waarom dit belangrijk is: wachtwoorden uit datalekken bij andere sites worden massaal uitgeprobeerd op inlogpagina&apos;s van WordPress. Met tweestapsverificatie is een gestolen wachtwoord alleen niet genoeg.</p>
+
+        <h2 id="backups">Hoe maak je een goede back-up?</h2>
+        <p><strong>7. Back-ups op een andere plek.</strong> Een goede back-up bevat zowel je bestanden als je database (daar staan je pagina&apos;s en bestellingen in). Belangrijk is waar hij staat: een back-up op dezelfde server als je site kan bij een hack ook besmet raken of verdwijnen. Kies dus een back-up bij je hostingpartij die los van je site wordt bewaard, of een plugin die naar externe opslag kopieert.</p>
+        <p>Test af en toe of terugzetten werkt. Een back-up die je niet kunt terugzetten, is geen back-up. Gaat het toch mis? Lees dan <Link href="/artikelen/website-gehackt-controleren">hoe je controleert of je website gehackt is en wat je meteen doet</Link>.</p>
+
+        <h2 id="instellingen">Welke instellingen regelt je webbouwer?</h2>
+        <p>Deze punten vragen toegang tot de server. Laat ze regelen door je webbouwer of hostingpartij:</p>
+        <ul>
+          <li><strong>8. Bestanden bewerken in het dashboard uitzetten.</strong> Met de regel <code>define( &apos;DISALLOW_FILE_EDIT&apos;, true );</code> in wp-config.php kan niemand meer via het dashboard code aanpassen. Volgens de officiële handleiding houdt dat niet alles tegen, maar het maakt misbruik van een overgenomen account een stuk lastiger.</li>
+          <li><strong>9. Bestandsrechten en wp-config.php.</strong> Alleen de mappen waar WordPress echt in moet schrijven, zoals /wp-content/, horen schrijfbaar te zijn. Het bestand wp-config.php, met je databasewachtwoord, moet extra goed zijn afgeschermd.</li>
+          <li><strong>10. Beveiligingsinstellingen en https.</strong> Een geldig certificaat, alle bezoekers naar https en de belangrijkste security headers aan. Hoe dat werkt, lees je in <Link href="/artikelen/security-headers-uitleg">security headers instellen</Link> en <Link href="/artikelen/ssl-certificaat-en-https-uitleg">SSL, HTTPS en het slotje</Link>. Laat ook het WordPress-versienummer verbergen, zodat niet iedereen kan aflezen welke versie je draait.</li>
+        </ul>
+
+        <h2 id="beveiligingsplugin">Heb je een beveiligingsplugin nodig?</h2>
+        <p>Een beveiligingsplugin kan helpen, bijvoorbeeld met tweestapsverificatie, het blokkeren van te veel inlogpogingen of een melding als er bestanden veranderen. Maar het is geen vervanging voor de stappen hierboven. Een site met verouderde plugins blijft kwetsbaar, ook met een beveiligingsplugin erop. Kies er hooguit één, uit de officiële bibliotheek, en houd ook die bijgewerkt. Twee beveiligingsplugins naast elkaar zitten elkaar vaak in de weg.</p>
+
+        <h2 id="controleren">Hoe controleer je of het gelukt is?</h2>
+        <p>Doe een <Scan /> van Hackwijzer. Die ziet van buitenaf of je WordPress- en PHP-versie verouderd zijn, of het slotje goed staat en welke beveiligingsinstellingen ontbreken. Verouderde software houdt je cijfer op maximaal een D, omdat het de meest gebruikte ingang is. Welke plugins je precies gebruikt en of daar bekende lekken in zitten, valt onder de volledige check, die binnenkort start en alleen draait nadat je hebt laten zien dat de site van jou is.</p>
+        <p>Laat je het liever doen? Stuur dan dit bericht naar je webbouwer:</p>
+        <div className="notice"><p>&quot;Kun je de beveiliging van mijn WordPress-site [jouwdomein.nl] nalopen? Ik wil graag: automatische updates voor WordPress, plugins en thema&apos;s; ongebruikte plugins en thema&apos;s verwijderd; PHP 8.3 of nieuwer; tweestapsverificatie voor alle beheerders en oude accounts weg; dagelijkse back-ups buiten de server; DISALLOW_FILE_EDIT aan; en de punten uit het Hackwijzer-rapport opgelost. Laat je me vooraf weten hoeveel tijd dat kost?&quot;</p></div>
+        <p>Meer over de zwakke plekken die het vaakst misgaan, lees je in <Link href="/artikelen/meest-voorkomende-website-lekken">de 5 meest voorkomende zwakke plekken in websites</Link>. Wat professionele hulp kost, staat in <Link href="/artikelen/kosten-website-beveiligen-mkb">wat website-beveiliging kost</Link>.</p>
+      </>
+    ),
+  },
+  {
+    slug: 'spf-dkim-dmarc-uitleg',
+    titel: 'SPF, DKIM en DMARC: zo voorkom je nepmail uit jouw naam',
+    seotitel: 'SPF, DKIM en DMARC uitgelegd',
+    kort: 'SPF, DKIM en DMARC',
+    omschrijving: 'Wat zijn SPF, DKIM en DMARC, waarom heb je ze nodig en hoe stel je ze in? Uitleg in gewone taal, met voorbeelden en een bericht voor je mailprovider.',
+    bijgewerkt: '21 december 2026',
+    iso: '2026-12-21',
+    gepubliceerd: '2026-12-21',
+    inhoud: () => (
+      <>
+        <p className="short"><strong>Kort antwoord:</strong> SPF, DKIM en DMARC zijn drie instellingen in de DNS van je domeinnaam. Samen laten ze andere mailservers controleren of een mail met jouw afzender echt van jou komt. Zonder deze instellingen kan iedereen makkelijk nepmail uit jouw naam sturen, bijvoorbeeld een valse factuur aan je klanten. En je eigen mail belandt vaker in de spam.</p>
+
+        <p>Een mail versturen met een ander adres als afzender is verrassend makkelijk. Het is alsof je een brief stuurt met een willekeurig adres op de achterkant. SPF, DKIM en DMARC zijn de manier om dat te controleren. In dit artikel lees je wat elk van de drie doet, waarom het ertoe doet en hoe je het instelt, ook als je zelf geen techneut bent.</p>
+
+        <nav className="toc" aria-label="Inhoud van dit artikel">
+          <p>In dit artikel</p>
+          <ol>
+            <li><a href="#waarom">Waarom heb je SPF, DKIM en DMARC nodig?</a></li>
+            <li><a href="#spf">Wat is SPF?</a></li>
+            <li><a href="#dkim">Wat is DKIM?</a></li>
+            <li><a href="#dmarc">Wat is DMARC?</a></li>
+            <li><a href="#instellen">Hoe stel je DMARC stap voor stap in?</a></li>
+            <li><a href="#niet-mailen">Wat als je vanaf je domein helemaal niet mailt?</a></li>
+            <li><a href="#controleren">Hoe controleer je of het goed staat?</a></li>
+          </ol>
+        </nav>
+
+        <h2 id="waarom">Waarom heb je SPF, DKIM en DMARC nodig?</h2>
+        <p>Om twee redenen:</p>
+        <ul>
+          <li><strong>Nepmail tegenhouden.</strong> Oplichters sturen graag mail die van een echt bedrijf lijkt te komen, met een betaalverzoek of een link naar een nepsite. Met de juiste instellingen kunnen mailservers zulke mail herkennen en weigeren. Dat beschermt je klanten, en je naam.</li>
+          <li><strong>Je eigen mail komt beter aan.</strong> Grote mailproviders kijken steeds strenger. Google eist sinds 1 februari 2024 dat <a href="https://support.google.com/mail/answer/81126?hl=en" rel="noopener">iedereen die naar Gmail mailt</a> in elk geval SPF of DKIM heeft. Wie meer dan 5.000 mails per dag stuurt, moet SPF, DKIM én DMARC hebben.</li>
+        </ul>
+        <p>Veel Nederlandse bedrijven zijn al op weg, maar niet klaar. Bij een meting in januari 2025 had volgens het <a href="https://www.cbs.nl/nl-nl/longread/aanvullende-statistische-diensten/2025/toepassing-van-internetstandaarden-voor-websites-van-bedrijven-2024/4-resultaten-e-mailscans" rel="noopener">CBS</a> 89,5 procent van de bedrijven met een website een SPF-record en 81,7 procent DKIM. DMARC had 58 procent, en maar 17,2 procent had een DMARC-beleid dat streng genoeg was om nepmail echt tegen te houden.</p>
+
+        <h2 id="spf">Wat is SPF?</h2>
+        <p><strong>Wat het is:</strong> SPF (Sender Policy Framework) is een lijst van mailservers die namens jouw domein mogen mailen. Je zet hem als TXT-record in de DNS van je domein. Een voorbeeld:</p>
+        <p><code>v=spf1 include:_spf.jouwmailprovider.nl -all</code></p>
+        <p>In gewone taal: &quot;mail van mijn domein komt alleen van de servers van mijn mailprovider; al het andere is niet van mij&quot;.</p>
+        <p><strong>Waar je op let:</strong></p>
+        <ul>
+          <li>Je mag maar <strong>één</strong> SPF-record hebben. Gebruik je meerdere diensten (je mailprovider, een nieuwsbriefdienst, je webshop), dan komen die allemaal in hetzelfde record.</li>
+          <li>Het einde telt: <code>-all</code> betekent &quot;weigeren&quot;, <code>~all</code> betekent &quot;verdacht, maar doorlaten&quot;. Met <code>~all</code> heeft DMARC het laatste woord, en dat is ook prima.</li>
+          <li>Je mailprovider geeft je de juiste tekst. Verzin hem niet zelf.</li>
+        </ul>
+
+        <h2 id="dkim">Wat is DKIM?</h2>
+        <p><strong>Wat het is:</strong> DKIM (DomainKeys Identified Mail) zet een digitale handtekening op elke mail die je verstuurt. De ontvanger haalt de bijbehorende sleutel op uit jouw DNS en controleert of de handtekening klopt. Zo ziet hij dat de mail echt van jouw domein komt en onderweg niet is veranderd.</p>
+        <p><strong>Wat je doet:</strong> DKIM zet je aan bij je mailprovider. Die geeft je een of meer records om in je DNS te zetten (meestal een TXT- of CNAME-record met een naam als <code>selector._domainkey.jouwdomein.nl</code>). Bij veel providers is het een knop &quot;DKIM inschakelen&quot; plus een record kopiëren en plakken. Doe het ook voor diensten die namens jou mailen, zoals je nieuwsbriefdienst.</p>
+
+        <h2 id="dmarc">Wat is DMARC?</h2>
+        <p><strong>Wat het is:</strong> DMARC verbindt SPF en DKIM met het adres dat je klant ziet als afzender. En het vertelt ontvangers wat ze moeten doen als een mail niet door de controle komt. Je zet het als TXT-record op <code>_dmarc.jouwdomein.nl</code>, bijvoorbeeld:</p>
+        <p><code>v=DMARC1; p=quarantine; rua=mailto:dmarc@jouwdomein.nl</code></p>
+        <p>Het belangrijkste deel is <code>p=</code>, het beleid:</p>
+        <table>
+          <thead><tr><th>Beleid</th><th>Wat er met nepmail gebeurt</th></tr></thead>
+          <tbody>
+            <tr><td><code>p=none</code></td><td>Niets. Je krijgt alleen rapporten. Goed om mee te beginnen, maar het beschermt nog niet.</td></tr>
+            <tr><td><code>p=quarantine</code></td><td>Nepmail gaat naar de spammap.</td></tr>
+            <tr><td><code>p=reject</code></td><td>Nepmail wordt geweigerd en komt nergens aan.</td></tr>
+          </tbody>
+        </table>
+        <p>Met <code>rua=</code> geef je een adres op waar mailproviders rapporten naartoe sturen. Daarin zie je wie er allemaal namens jouw domein mailt. Die rapporten zijn technisch, maar er zijn gratis diensten die ze leesbaar maken.</p>
+
+        <h2 id="instellen">Hoe stel je DMARC stap voor stap in?</h2>
+        <p>Begin rustig, zodat je eigen mail niet per ongeluk wordt tegengehouden. Ook <a href="https://knowledge.workspace.google.com/admin/security/set-up-dmarc?hl=nl" rel="noopener">Google raadt aan</a> te beginnen met <code>p=none</code> en het beleid in de loop van de tijd strenger te maken:</p>
+        <ol>
+          <li><strong>Zorg eerst dat SPF en DKIM kloppen</strong> voor alles wat namens jou mailt: je gewone mail, je nieuwsbrief, je webshop, je boekhoudpakket dat facturen verstuurt.</li>
+          <li><strong>Zet DMARC op <code>p=none</code></strong> met een <code>rua</code>-adres, en kijk een paar weken mee in de rapporten.</li>
+          <li><strong>Ontbreekt er een dienst?</strong> Voeg die toe aan SPF of zet DKIM aan bij die dienst.</li>
+          <li><strong>Ga naar <code>p=quarantine</code></strong> als alle eigen mail goed door de controle komt.</li>
+          <li><strong>Ga daarna naar <code>p=reject</code></strong>. Dan is nepmail uit jouw naam zo goed als kansloos.</li>
+        </ol>
+        <p>Laat je het liever regelen? Stuur dan dit bericht naar je mailprovider of hostingpartij:</p>
+        <div className="notice"><p>&quot;Kunnen jullie voor mijn domein [jouwdomein.nl] SPF, DKIM en DMARC goed instellen? Ik wil dat al mijn mail (ook via [nieuwsbriefdienst / webshop / boekhoudpakket]) door de controle komt, en dat DMARC na een paar weken met p=none naar p=quarantine en daarna p=reject gaat. Willen jullie de DMARC-rapporten naar [adres] laten sturen?&quot;</p></div>
+
+        <h2 id="niet-mailen">Wat als je vanaf je domein helemaal niet mailt?</h2>
+        <p>Ook dan zijn deze instellingen nuttig, juist omdat niemand er mail vanaf hoort te sturen. Met deze twee records zeg je dat in één keer:</p>
+        <ul>
+          <li>SPF: <code>v=spf1 -all</code> (&quot;geen enkele server mag namens dit domein mailen&quot;)</li>
+          <li>DMARC op <code>_dmarc.jouwdomein.nl</code>: <code>v=DMARC1; p=reject</code></li>
+        </ul>
+        <p>Dat geldt ook voor extra domeinnamen die je alleen hebt vastgelegd, zoals de .com-versie van je naam. Zo kan niemand die gebruiken om je klanten te misleiden.</p>
+
+        <h2 id="controleren">Hoe controleer je of het goed staat?</h2>
+        <p>Doe een <Scan /> van Hackwijzer. Die controleert of je domein een SPF-record en een DMARC-record heeft, en of DMARC nepmail ook echt tegenhoudt of alleen meldt. De volledige check, die binnenkort start, kijkt ook naar DKIM. Wil je je mailinstellingen nog grondiger laten testen? <a href="https://internet.nl/" rel="noopener">Internet.nl</a> heeft een gratis mailtest, een initiatief van de internetgemeenschap en de Nederlandse overheid.</p>
+        <p>Je domein kan nog op een andere manier worden beschermd: met DNSSEC en een CAA-record. Lees daarover in <Link href="/artikelen/dnssec-en-caa-uitleg">DNSSEC en CAA in gewone taal</Link>. Wat je doet als er al nepmail uit jouw naam rondgaat of je site is gehackt, lees je in <Link href="/artikelen/website-gehackt-controleren">website gehackt: zo controleer je het</Link>.</p>
+      </>
+    ),
+  },
+  {
+    slug: 'security-headers-uitleg',
+    titel: 'Security headers instellen: uitleg en voorbeelden',
+    seotitel: 'Security headers instellen en testen',
+    kort: 'Security headers instellen',
+    omschrijving: 'Wat zijn security headers, welke heb je nodig en hoe zet je ze aan in Apache, Nginx, WordPress of Cloudflare? Met voorbeelden die je zo kunt kopiëren.',
+    bijgewerkt: '21 december 2026',
+    iso: '2026-12-21',
+    gepubliceerd: '2026-12-21',
+    inhoud: () => (
+      <>
+        <p className="short"><strong>Kort antwoord:</strong> security headers zijn korte instructies die je server bij elke pagina meestuurt naar de browser van je bezoeker, zoals &quot;laad deze site niet in een andere site&quot;. Ze kosten niets en maken veelvoorkomende aanvallen lastiger. De meeste zet je met één regel per header aan in je serverinstellingen, een plugin of bij Cloudflare. Alleen de Content Security Policy vraagt maatwerk.</p>
+
+        <p>Op de meeste kleine websites staan security headers niet aan, gewoon omdat ze niet standaard meekomen. Bij een meting in januari 2025 had volgens het <a href="https://www.cbs.nl/nl-nl/longread/aanvullende-statistische-diensten/2025/toepassing-van-internetstandaarden-voor-websites-van-bedrijven-2024/3-resultaten-websitescans" rel="noopener">CBS</a> bijvoorbeeld maar 13,7 procent van de kleine bedrijven (2 tot 10 werkzame personen) de header X-Frame-Options goed staan. In dit artikel lees je per header wat hij doet, en hoe je hem aanzet.</p>
+
+        <nav className="toc" aria-label="Inhoud van dit artikel">
+          <p>In dit artikel</p>
+          <ol>
+            <li><a href="#wat">Wat zijn security headers precies?</a></li>
+            <li><a href="#welke">Welke security headers heb je nodig?</a></li>
+            <li><a href="#csp">Hoe stel je een Content Security Policy in?</a></li>
+            <li><a href="#cookies">Wat zijn Secure, HttpOnly en SameSite bij cookies?</a></li>
+            <li><a href="#aanzetten">Hoe zet je security headers aan?</a></li>
+            <li><a href="#niet-doen">Welke headers kun je beter niet gebruiken?</a></li>
+            <li><a href="#testen">Hoe test je je security headers?</a></li>
+          </ol>
+        </nav>
+
+        <h2 id="wat">Wat zijn security headers precies?</h2>
+        <p>Elke keer dat iemand een pagina van je site opent, stuurt je server eerst een stukje onzichtbare informatie mee: de headers. Daarin staat bijvoorbeeld wat voor bestand er komt. Security headers zijn extra regels daarin, met instructies voor de browser over veiligheid.</p>
+        <p>Waarom dat werkt: de browser van je bezoeker is de plek waar veel aanvallen gebeuren. Denk aan een nepsite die jouw site onzichtbaar laadt en je bezoeker op een verborgen knop laat klikken, of kwaadaardige code die via een gehackte plugin meeloopt. Met de juiste headers weigert de browser zulke dingen, ook als er ergens anders iets misgaat.</p>
+
+        <h2 id="welke">Welke security headers heb je nodig?</h2>
+        <p>Dit zijn de belangrijkste, met de waarde die het <a href="https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html" rel="noopener">OWASP</a> aanraadt, een open community voor webbeveiliging. De meeste kun je zo overnemen:</p>
+        <table>
+          <thead><tr><th>Header</th><th>Wat het doet</th><th>Waarde om mee te beginnen</th></tr></thead>
+          <tbody>
+            <tr><td>Strict-Transport-Security (HSTS)</td><td>De browser komt alleen nog via https binnen.</td><td><code>max-age=31536000</code></td></tr>
+            <tr><td>X-Content-Type-Options</td><td>De browser gaat niet raden wat voor bestand iets is, zodat een plaatje geen script kan worden.</td><td><code>nosniff</code></td></tr>
+            <tr><td>X-Frame-Options</td><td>Je site kan niet in een andere site worden geladen (tegen &quot;clickjacking&quot;).</td><td><code>DENY</code>, of <code>SAMEORIGIN</code> als je je eigen pagina&apos;s in elkaar laadt</td></tr>
+            <tr><td>Referrer-Policy</td><td>Bij een klik naar een andere site gaat alleen je domeinnaam mee, niet het hele adres.</td><td><code>strict-origin-when-cross-origin</code></td></tr>
+            <tr><td>Permissions-Policy</td><td>Zet browserfuncties uit die je site niet gebruikt, zoals camera, microfoon en locatie.</td><td><code>camera=(), microphone=(), geolocation=()</code></td></tr>
+            <tr><td>Content-Security-Policy (CSP)</td><td>Een lijst van plekken waar je site scripts, plaatjes en lettertypes vandaan mag halen.</td><td>Maatwerk, zie hieronder</td></tr>
+          </tbody>
+        </table>
+        <p>Zet HSTS pas aan als je hele site goed via https werkt, want de browser onthoudt het een jaar. Meer daarover in <Link href="/artikelen/ssl-certificaat-en-https-uitleg">SSL, HTTPS en het slotje</Link>.</p>
+
+        <h2 id="csp">Hoe stel je een Content Security Policy in?</h2>
+        <p>De CSP is de krachtigste header, maar ook de enige waar je even voor moet gaan zitten. Je geeft een lijst van toegestane bronnen. Een eenvoudig begin:</p>
+        <p><code>default-src &apos;self&apos;; img-src &apos;self&apos; data:; frame-ancestors &apos;none&apos;</code></p>
+        <p>In gewone taal: &quot;laad alles alleen van mijn eigen domein, plaatjes mogen ook ingebakken zijn, en niemand mag mijn site in een frame laden&quot;. Dat laatste deel doet hetzelfde als X-Frame-Options; OWASP raadt aan het via de CSP te regelen waar dat kan.</p>
+        <p>Waarom maatwerk nodig is: bijna elke site laadt ook dingen van elders, zoals statistieken, een chatwidget, een kaart, lettertypes of een betaalknop. Staat die bron niet in de lijst, dan werkt dat onderdeel niet meer. Daarom gaat het in drie stappen:</p>
+        <ol>
+          <li>Zet de regel eerst als <code>Content-Security-Policy-Report-Only</code>. Dan blokkeert de browser niets, maar meldt hij wel wat hij zou blokkeren (te zien in de ontwikkelaarstools van je browser).</li>
+          <li>Voeg de bronnen die je echt gebruikt toe aan de lijst.</li>
+          <li>Werkt alles? Zet dan dezelfde regel als <code>Content-Security-Policy</code>.</li>
+        </ol>
+        <p>Lukt een volledige CSP nog niet, bijvoorbeeld door een ingewikkeld thema? Begin dan met alleen <code>frame-ancestors &apos;self&apos;</code>. Dat is een kleine stap die niets breekt.</p>
+
+        <h2 id="cookies">Wat zijn Secure, HttpOnly en SameSite bij cookies?</h2>
+        <p>Cookies worden ook via headers gezet, en hebben hun eigen veiligheidsvlaggen. Bij een inlogcookie zijn die belangrijk: wie dat cookie steelt, is ingelogd als jij.</p>
+        <ul>
+          <li><strong>Secure:</strong> het cookie gaat alleen mee over https.</li>
+          <li><strong>HttpOnly:</strong> scripts op de pagina kunnen het cookie niet lezen. Zo kan kwaadaardige code het niet stelen.</li>
+          <li><strong>SameSite=Lax:</strong> het cookie gaat niet mee bij verzoeken die vanaf een andere site worden gestart.</li>
+        </ul>
+        <p>Bij WordPress en de meeste webwinkelsoftware regelt je webbouwer dit in de instellingen of de serverconfiguratie.</p>
+
+        <h2 id="aanzetten">Hoe zet je security headers aan?</h2>
+        <p>Dat hangt af van waar je site draait. Kies wat bij jou past, of stuur deze paragraaf naar je webbouwer.</p>
+        <p><strong>Apache (vaak bij gedeelde hosting, via het bestand .htaccess):</strong></p>
+        <pre><code>{`Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"`}</code></pre>
+        <p><strong>Nginx:</strong></p>
+        <pre><code>{`add_header X-Content-Type-Options "nosniff" always;
+add_header X-Frame-Options "SAMEORIGIN" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;`}</code></pre>
+        <p><strong>WordPress zonder servertoegang:</strong> er zijn plugins waarmee je headers instelt. Kies er een uit de officiële bibliotheek die goed wordt bijgehouden. Meer over WordPress in <Link href="/artikelen/wordpress-website-beveiligen">WordPress-website beveiligen in 10 stappen</Link>.</p>
+        <p><strong>Cloudflare:</strong> staat je domein bij Cloudflare, dan kun je headers toevoegen met een regel bij &quot;Rules&quot; voor het aanpassen van response headers. Dat werkt voor elke site erachter, welke software die ook gebruikt.</p>
+        <p>Geen idee waar je site draait? Stuur dan dit bericht naar je webbouwer of hostingpartij:</p>
+        <div className="notice"><p>&quot;Kun je op [jouwdomein.nl] deze security headers aanzetten: X-Content-Type-Options: nosniff, X-Frame-Options: SAMEORIGIN, Referrer-Policy: strict-origin-when-cross-origin, Permissions-Policy: camera=(), microphone=(), geolocation=(), en Strict-Transport-Security: max-age=31536000 als de hele site via https werkt? En kun je een Content-Security-Policy opstellen, eerst in Report-Only-stand? Laat je me vooraf weten hoeveel tijd dat kost?&quot;</p></div>
+
+        <h2 id="niet-doen">Welke headers kun je beter niet gebruiken?</h2>
+        <p>Op oudere lijstjes zie je soms <code>X-XSS-Protection</code>. Die is achterhaald: OWASP raadt aan hem niet te gebruiken, of expliciet uit te zetten. Moderne browsers doen er niets meer mee, en oude browsers konden er zelfs nieuwe problemen door krijgen.</p>
+        <p>Haal daarnaast headers weg die te veel vertellen. OWASP adviseert <code>X-Powered-By</code> te verwijderen en de <code>Server</code>-header weg te halen of nietszeggend te maken. Daarin staat vaak precies welke software en versie je gebruikt, en daarmee kan een aanvaller gericht zoeken. Meer daarover in <Link href="/artikelen/meest-voorkomende-website-lekken">de 5 meest voorkomende zwakke plekken</Link>.</p>
+
+        <h2 id="testen">Hoe test je je security headers?</h2>
+        <p>Doe een <Scan /> van Hackwijzer. Die laat per header zien of hij aanstaat, wat hij doet en wat je kunt doen, en controleert ook je cookies. Ontbrekende headers kosten in ons cijfer samen hooguit 12 punten: belangrijk, maar alleen daardoor zak je niet voor een onvoldoende. Na een aanpassing scan je gewoon opnieuw om te zien of het gelukt is. Op de pagina <Link href="/scanner">hoe we scannen</Link> zie je precies wat we controleren.</p>
+      </>
+    ),
+  },
+  {
+    slug: 'dnssec-en-caa-uitleg',
+    titel: 'DNSSEC en CAA: je domeinnaam beveiligen in gewone taal',
+    seotitel: 'DNSSEC en CAA in gewone taal',
+    kort: 'DNSSEC en CAA',
+    omschrijving: 'Wat zijn DNSSEC en een CAA-record, waarom beschermen ze je domeinnaam en hoe zet je ze aan? Uitleg in gewone taal, met een bericht voor je domeinprovider.',
+    bijgewerkt: '21 december 2026',
+    iso: '2026-12-21',
+    gepubliceerd: '2026-12-21',
+    inhoud: () => (
+      <>
+        <p className="short"><strong>Kort antwoord:</strong> DNSSEC zorgt dat bezoekers die jouw domeinnaam intypen niet ongemerkt naar een vals adres kunnen worden gestuurd. Een CAA-record legt vast welke partijen een certificaat (het slotje) voor jouw domein mogen uitgeven. Allebei zijn ze gratis. DNSSEC is bij de meeste Nederlandse domeinproviders één knop, en een CAA-record is één regel in je DNS.</p>
+
+        <p>Je website kan nog zo goed beveiligd zijn: als iemand de weg ernaartoe kan omleiden, helpt dat weinig. DNSSEC en CAA beschermen die weg. Ze zijn minder bekend dan het slotje, maar ook minder werk dan je denkt. In dit artikel lees je wat ze doen, waarom ze ertoe doen en hoe je ze aanzet. Onderaan staat ook security.txt, een klein bestand dat goedwillende onderzoekers helpt.</p>
+
+        <nav className="toc" aria-label="Inhoud van dit artikel">
+          <p>In dit artikel</p>
+          <ol>
+            <li><a href="#dns">Wat is DNS, en waarom moet dat beveiligd worden?</a></li>
+            <li><a href="#dnssec">Wat doet DNSSEC?</a></li>
+            <li><a href="#dnssec-aanzetten">Hoe zet je DNSSEC aan?</a></li>
+            <li><a href="#caa">Wat is een CAA-record?</a></li>
+            <li><a href="#caa-instellen">Hoe stel je een CAA-record in?</a></li>
+            <li><a href="#securitytxt">Wat is security.txt?</a></li>
+            <li><a href="#controleren">Hoe controleer je of het goed staat?</a></li>
+          </ol>
+        </nav>
+
+        <h2 id="dns">Wat is DNS, en waarom moet dat beveiligd worden?</h2>
+        <p>DNS is het telefoonboek van het internet. Als iemand jouwdomein.nl intypt, zoekt zijn computer in de DNS op bij welk serveradres die naam hoort. Pas daarna wordt je site geladen. Ook voor e-mail wordt in de DNS opgezocht waar de mail naartoe moet.</p>
+        <p>Het probleem: het gewone DNS is ooit bedacht zonder controle op echtheid. Een aanvaller die een vals antwoord weet in te schuiven, kan bezoekers naar een nagemaakte site sturen, terwijl in de adresbalk gewoon jouw domeinnaam staat. Dat heet DNS-spoofing. Het gebeurt niet dagelijks, maar als het gebeurt, merk je het als bezoeker bijna niet.</p>
+
+        <h2 id="dnssec">Wat doet DNSSEC?</h2>
+        <p>DNSSEC zet een digitale handtekening op de gegevens in je DNS. Een computer die jouw domein opzoekt, kan dan controleren of het antwoord echt van jouw domein komt en onderweg niet is veranderd. Is de handtekening niet in orde, dan wordt het antwoord geweigerd.</p>
+        <p>Volgens <a href="https://www.sidn.nl/en/modern-internet-standards/dnssec" rel="noopener">SIDN</a>, de organisatie achter .nl, beschermt DNSSEC tegen DNS-spoofing. Het controleert alleen of DNS-gegevens echt zijn: het versleutelt niets, en het beveiligt niet de computer van je bezoeker.</p>
+        <p>Nederland doet het internationaal goed. Eind 2022 had volgens SIDN bijna 60 procent van alle .nl-domeinen DNSSEC. Bij de websites van kleine bedrijven (2 tot 10 werkzame personen) slaagde in januari 2025 volgens het <a href="https://www.cbs.nl/nl-nl/longread/aanvullende-statistische-diensten/2025/toepassing-van-internetstandaarden-voor-websites-van-bedrijven-2024/3-resultaten-websitescans" rel="noopener">CBS</a> 54,6 procent voor de DNSSEC-test. Bijna de helft dus nog niet.</p>
+
+        <h2 id="dnssec-aanzetten">Hoe zet je DNSSEC aan?</h2>
+        <p>Dat hangt af van wie je DNS beheert. Meestal is dat de partij waar je je domeinnaam hebt geregistreerd, of je hostingpartij.</p>
+        <ul>
+          <li><strong>Beheert je domeinprovider je DNS?</strong> Dan zet die DNSSEC aan en regelt de rest met SIDN. Bij veel Nederlandse providers is het een knop in het klantpaneel, soms staat het al standaard aan.</li>
+          <li><strong>Staat je DNS ergens anders, bijvoorbeeld bij Cloudflare?</strong> Dan zijn het twee stappen: DNSSEC aanzetten waar je DNS staat, en de gegevens die je daar krijgt invoeren bij de partij waar je domeinnaam is geregistreerd. Doe die twee stappen kort na elkaar, en schakel nooit tussendoor van DNS-partij zonder DNSSEC eerst uit te zetten. Anders kan je site een tijd onbereikbaar zijn.</li>
+        </ul>
+        <p>Weet je het niet zeker? Stuur dan dit bericht naar je domeinprovider:</p>
+        <div className="notice"><p>&quot;Staat DNSSEC aan voor mijn domein [jouwdomein.nl]? Zo niet, kunnen jullie het aanzetten? En kunnen jullie een CAA-record toevoegen voor de partij die mijn certificaat uitgeeft ([bijvoorbeeld letsencrypt.org])? Laat je me weten als ik zelf iets moet doen?&quot;</p></div>
+
+        <h2 id="caa">Wat is een CAA-record?</h2>
+        <p>Een certificaat zorgt voor het slotje en de versleuteling van je site. Er zijn tientallen erkende partijen die certificaten mogen uitgeven. Zonder CAA-record mag volgens <a href="https://letsencrypt.org/docs/caa/" rel="noopener">Let&apos;s Encrypt</a> elk van die partijen een certificaat voor jouw domein uitgeven, zolang de aanvrager kan aantonen dat hij het domein beheert. Een fout bij één van die partijen kan dus elk domein raken.</p>
+        <p>Met een CAA-record zeg je: &quot;alleen deze partij mag certificaten voor mijn domein uitgeven&quot;. Erkende partijen moeten dat controleren voordat ze een certificaat uitgeven; dat is vastgelegd in de internetstandaard <a href="https://datatracker.ietf.org/doc/html/rfc8659.html" rel="noopener">RFC 8659</a>. Het is geen ijzeren slot, maar het maakt misbruik een stuk lastiger.</p>
+
+        <h2 id="caa-instellen">Hoe stel je een CAA-record in?</h2>
+        <ol>
+          <li><strong>Zoek uit wie je certificaat uitgeeft.</strong> Klik op het slotje in je browser en kijk bij &quot;Certificaat&quot; naar de uitgever. Bij veel hostingpartijen is dat Let&apos;s Encrypt.</li>
+          <li><strong>Voeg het record toe in je DNS.</strong> Voor Let&apos;s Encrypt is dat: <code>jouwdomein.nl CAA 0 issue &quot;letsencrypt.org&quot;</code>. Gebruik je meerdere partijen, bijvoorbeeld omdat je DNS bij Cloudflare staat en die zelf certificaten regelt, dan zet je voor elke partij een regel.</li>
+          <li><strong>Controleer daarna of je certificaat nog vernieuwt.</strong> Vergeet je een partij die je wel gebruikt, dan kan die geen nieuw certificaat meer uitgeven en verloopt je slotje. Vraag bij twijfel je hostingpartij welke regels nodig zijn.</li>
+        </ol>
+        <p>Meer over certificaten en hoe vaak ze vernieuwd moeten worden, lees je in <Link href="/artikelen/ssl-certificaat-en-https-uitleg">SSL, HTTPS en het slotje</Link>.</p>
+
+        <h2 id="securitytxt">Wat is security.txt?</h2>
+        <p>Stel dat iemand een probleem op je site ontdekt en je wil waarschuwen. Bij wie moet die persoon zijn? Een security.txt-bestand geeft daar antwoord op. Het is een klein tekstbestand op <code>/.well-known/security.txt</code> met een contactadres voor beveiligingsmeldingen en een datum tot wanneer de gegevens kloppen. Op <a href="https://securitytxt.org/" rel="noopener">securitytxt.org</a> maak je er gratis een.</p>
+        <p>Waarom het nuttig is: goedwillende onderzoekers melden problemen liever dan dat ze ze laten liggen, maar haken af als ze geen contact kunnen vinden. Het bestand kost je vijf minuten.</p>
+
+        <h2 id="controleren">Hoe controleer je of het goed staat?</h2>
+        <p>Doe een <Scan /> van Hackwijzer. Die controleert of DNSSEC aanstaat, of er een CAA-record is en of je een security.txt hebt, naast het slotje, de beveiligingsinstellingen en je mail. Bij elk punt staat wat je kunt doen. Mailinstellingen zoals SPF en DMARC horen er ook bij: lees daarover in <Link href="/artikelen/spf-dkim-dmarc-uitleg">SPF, DKIM en DMARC uitgelegd</Link>. Wil je weten welke zwakke plekken het vaakst misgaan? Lees dan <Link href="/artikelen/meest-voorkomende-website-lekken">de 5 meest voorkomende zwakke plekken</Link>.</p>
       </>
     ),
   },

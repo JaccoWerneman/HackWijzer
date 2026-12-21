@@ -19,6 +19,23 @@ const BETEKENIS: Record<string, string> = {
   D: 'Duidelijke zwakke plekken', E: 'Serieuze problemen', F: 'Direct actie nodig',
 };
 const ERNST_LABEL: Record<string, string> = { kritiek: 'Kritiek', hoog: 'Belangrijk', middel: 'Aanpakken', laag: 'Klein punt', info: 'Tip', ok: 'In orde' };
+// Uitlegartikel per bevinding (op sleutel-voorvoegsel; langste match eerst).
+const LEES_MEER: [string, string, string][] = [
+  ['software', '/artikelen/wordpress-website-beveiligen', 'WordPress en andere software bijwerken'],
+  ['header', '/artikelen/security-headers-uitleg', 'Security headers instellen'],
+  ['cookies', '/artikelen/security-headers-uitleg#cookies', 'Cookies goed afschermen'],
+  ['mail', '/artikelen/spf-dkim-dmarc-uitleg', 'SPF, DKIM en DMARC uitgelegd'],
+  ['dns', '/artikelen/dnssec-en-caa-uitleg', 'DNSSEC en CAA in gewone taal'],
+  ['securitytxt', '/artikelen/dnssec-en-caa-uitleg#securitytxt', 'Wat is security.txt?'],
+  ['hsts', '/artikelen/ssl-certificaat-en-https-uitleg#hsts', 'Wat is HSTS?'],
+  ['tls', '/artikelen/ssl-certificaat-en-https-uitleg#oude-versleuteling', 'Oude versleuteling uitzetten'],
+  ['cert', '/artikelen/ssl-certificaat-en-https-uitleg#niet-veilig', 'Het slotje in orde maken'],
+  ['https', '/artikelen/ssl-certificaat-en-https-uitleg', 'SSL, HTTPS en het slotje'],
+  ['redirect', '/artikelen/ssl-certificaat-en-https-uitleg#niet-veilig', 'Bezoekers naar https sturen'],
+  ['inhoud', '/artikelen/ssl-certificaat-en-https-uitleg#niet-veilig', 'Gemengde inhoud oplossen'],
+];
+const leesMeer = (sleutel: string) => LEES_MEER.find(([v]) => sleutel === v || sleutel.startsWith(v + '.') || sleutel.startsWith(v + '-'));
+
 const ICO: Record<string, string> = { ok: '✓', info: 'i', laag: '!', middel: '!', hoog: '!', kritiek: '!' };
 
 const BEZIG = (s: Scan | null) => !s || s.status === 'wacht' || s.status === 'bezig';
@@ -151,6 +168,7 @@ export function Report({ id, initial = null }: { id: string; initial?: Scan | nu
                 <p>{f.uitleg}</p>
                 <h4>Wat kun je doen?</h4>
                 <p>{f.oplossing}</p>
+                {(() => { const l = leesMeer(f.sleutel); return l ? <p><Link href={l[1]}>Lees meer: {l[2]}</Link></p> : null; })()}
                 {f.detail && <div className="detail">{f.detail}</div>}
               </div>
             </details>
