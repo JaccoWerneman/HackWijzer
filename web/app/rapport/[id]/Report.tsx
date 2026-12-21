@@ -8,7 +8,7 @@ type Finding = {
   sleutel: string; detail: string | null; groep: string; groep_titel: string; ok: boolean;
   ernst: 'ok' | 'info' | 'laag' | 'middel' | 'hoog' | 'kritiek'; titel: string; uitleg: string | null; oplossing: string | null; aftrek: number;
 };
-type Scan = {
+export type Scan = {
   id: string; hostnaam: string; status: 'wacht' | 'bezig' | 'klaar' | 'mislukt' | 'geannuleerd'; huidige_stap: string | null;
   cijfer: string | null; punten: number | null; fout: string | null; klaar_op: string | null; voor_jou: number;
   resultaat: { findings: Finding[]; meta: { gescand_op: string; eind_url?: string; certificaat?: { geldig_tot: string | null; uitgever: string | null } } } | null;
@@ -21,8 +21,10 @@ const BETEKENIS: Record<string, string> = {
 const ERNST_LABEL: Record<string, string> = { kritiek: 'Kritiek', hoog: 'Belangrijk', middel: 'Aanpakken', laag: 'Klein punt', info: 'Tip', ok: 'In orde' };
 const ICO: Record<string, string> = { ok: '✓', info: 'i', laag: '!', middel: '!', hoog: '!', kritiek: '!' };
 
-export function Report({ id }: { id: string }) {
-  const [scan, setScan] = useState<Scan | null>(null);
+const BEZIG = (s: Scan | null) => !s || s.status === 'wacht' || s.status === 'bezig';
+
+export function Report({ id, initial = null }: { id: string; initial?: Scan | null }) {
+  const [scan, setScan] = useState<Scan | null>(initial);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -45,9 +47,10 @@ export function Report({ id }: { id: string }) {
         if (!stop) setError((e as Error).message);
       }
     }
-    load();
+    // Afgeronde rapporten komen al kant-en-klaar van de server; alleen lopende scans verversen.
+    if (BEZIG(initial)) timer = setTimeout(load, initial ? 1500 : 0);
     return () => { stop = true; clearTimeout(timer); };
-  }, [id]);
+  }, [id, initial]);
 
   if (error) return <div className="wrap narrow page"><h1>Rapport niet gevonden</h1><p>{error}</p><ScanForm /></div>;
   if (!scan) return <div className="wrap progress"><div className="spinner" /><p>Rapport laden…</p></div>;
