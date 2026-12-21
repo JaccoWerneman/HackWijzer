@@ -25,10 +25,10 @@ export function VoorbeeldRapport() {
       <div className="sample-bar"><span /><span /><span /><em>hackwijzer.nl/rapport/…</em></div>
       <div className="sample-body">
         <div className="sample-head">
-          <div className="big-grade g-C small">C</div>
+          <div className="big-grade g-D small">D</div>
           <div>
             <strong className="sample-host">bakkerijvoorbeeld.nl</strong>
-            <p>Een paar dingen om aan te pakken · 74 van de 100 punten</p>
+            <p>Duidelijke zwakke plekken · 66 van de 100 punten</p>
           </div>
         </div>
         {VOORBEELD.map((f) => (
