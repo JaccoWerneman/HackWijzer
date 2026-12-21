@@ -136,24 +136,51 @@ export const ARTICLES: Article[] = [
     titel: 'SSL, HTTPS en het slotje in gewone taal',
     seotitel: 'SSL-certificaat testen en "Niet veilig" oplossen',
     kort: 'SSL, HTTPS en het slotje',
-    omschrijving: 'Wat is een SSL-certificaat, waarom staat er "Niet veilig" bij je website en hoe los je het op? Uitleg in gewone taal.',
-    bijgewerkt: '19 december 2026',
-    iso: '2026-12-19',
+    omschrijving: 'Wat is een SSL-certificaat, waarom staat er "Niet veilig" bij je website en hoe los je het op? Gratis testen, foutmeldingen en HSTS in gewone taal.',
+    bijgewerkt: '21 december 2026',
+    iso: '2026-12-21',
     inhoud: () => (
       <>
-        <p className="short"><strong>Kort antwoord:</strong> HTTPS zorgt dat alles tussen je bezoeker en je website versleuteld wordt verstuurd. Daarvoor heb je een SSL-certificaat nodig (tegenwoordig heet dat officieel TLS). Zonder certificaat, of met een verlopen certificaat, zet de browser &quot;Niet veilig&quot; bij je site. Een goed certificaat is bij de meeste hostingpartijen gratis.</p>
+        <p className="short"><strong>Kort antwoord:</strong> HTTPS zorgt dat alles tussen je bezoeker en je website versleuteld wordt verstuurd. Daarvoor heb je een SSL-certificaat nodig (tegenwoordig heet dat officieel TLS). Zonder certificaat, of met een verlopen certificaat, zet de browser &quot;Niet veilig&quot; bij je site. Een goed certificaat is bij de meeste hostingpartijen gratis, zolang het automatisch verlengt.</p>
 
-        <h2>Wat is het verschil tussen http en https?</h2>
-        <p>Bij <strong>http</strong> gaat alles wat een bezoeker invult als leesbare tekst over het internet. Iedereen die tussen de bezoeker en jouw server zit, bijvoorbeeld op een openbaar wifinetwerk, kan meelezen. Bij <strong>https</strong> wordt dat versleuteld: een meelezer ziet alleen onleesbare tekens.</p>
+        <p>Het slotje in de adresbalk is vaak het eerste waar bezoekers op letten. In dit artikel lees je wat https precies doet, waarom er &quot;Niet veilig&quot; bij je site kan staan, hoe je gratis test of alles goed staat en wat je doet bij een foutmelding. Bij elke stap staat waarom het belangrijk is, en waar het kan een bericht dat je zo naar je hostingpartij kunt sturen.</p>
+
+        <nav className="toc" aria-label="Inhoud van dit artikel">
+          <p>In dit artikel</p>
+          <ol>
+            <li><a href="#http-https">Wat is het verschil tussen http en https voor mijn bedrijf?</a></li>
+            <li><a href="#hoe-werkt">Hoe werkt https, in het kort?</a></li>
+            <li><a href="#niet-veilig">Waarom staat er &quot;Niet veilig&quot; bij mijn website?</a></li>
+            <li><a href="#testen">Hoe test je gratis of je SSL-certificaat goed is?</a></li>
+            <li><a href="#foutmelding">Welke SSL-foutmelding zie je, en wat betekent die?</a></li>
+            <li><a href="#verlopen">Verlopen SSL-certificaat oplossen in 3 stappen</a></li>
+            <li><a href="#gratis">Is een gratis SSL-certificaat veilig genoeg?</a></li>
+            <li><a href="#hsts">Wat is HSTS en moet ik het instellen?</a></li>
+            <li><a href="#oude-versleuteling">Wat is oude versleuteling (TLS 1.0 en 1.1)?</a></li>
+          </ol>
+        </nav>
+
+        <h2 id="http-https">Wat is het verschil tussen http en https voor mijn bedrijf?</h2>
+        <p>Bij <strong>http</strong> gaat alles wat een bezoeker invult als leesbare tekst over het internet. Iedereen die tussen de bezoeker en jouw server zit, bijvoorbeeld op een openbaar wifinetwerk, kan meelezen en zelfs iets aan de pagina veranderen. Bij <strong>https</strong> wordt dat versleuteld: een meelezer ziet alleen onleesbare tekens.</p>
         <p>Voor je bedrijf betekent dat:</p>
         <ul>
-          <li>Contactformulieren, inloggegevens en bestellingen zijn beschermd.</li>
+          <li>Contactformulieren, inloggegevens en bestellingen zijn beschermd onderweg.</li>
           <li>Bezoekers zien geen waarschuwing, en vertrouwen je site meer.</li>
-          <li>Google geeft de voorkeur aan sites met https.</li>
           <li>Veel moderne browserfuncties werken alleen nog via https.</li>
+          <li>Verwerk je persoonsgegevens, zoals namen en mailadressen? Dan is versleuteling onderdeel van de basis die je op orde moet hebben. Meer daarover in <Link href="/artikelen/kosten-website-beveiligen-mkb">wat website-beveiliging kost</Link>.</li>
         </ul>
+        <p>Let op: https beschermt het transport, niet de website zelf. Een site met een keurig slotje kan nog steeds verouderde plugins hebben of gehackt zijn. Het slotje is dus een begin, geen eindcijfer.</p>
 
-        <h2>Waarom staat er &quot;Niet veilig&quot; bij mijn website?</h2>
+        <h2 id="hoe-werkt">Hoe werkt https, in het kort?</h2>
+        <p>Als een bezoeker je site opent, laat je server een certificaat zien. Dat is een soort digitaal paspoort, uitgegeven door een erkende partij (bijvoorbeeld Let&apos;s Encrypt). De browser controleert drie dingen:</p>
+        <ol>
+          <li><strong>Is het certificaat nog geldig?</strong> Elk certificaat heeft een einddatum.</li>
+          <li><strong>Hoort het bij dit adres?</strong> Een certificaat voor jouwdomein.nl geldt niet vanzelf voor www.jouwdomein.nl of shop.jouwdomein.nl.</li>
+          <li><strong>Is het uitgegeven door een partij die de browser vertrouwt?</strong> Een zelfgemaakt certificaat wordt niet vertrouwd.</li>
+        </ol>
+        <p>Klopt alles, dan spreken browser en server een geheime sleutel af en gaat de rest van het gesprek versleuteld. Klopt één van de drie niet, dan krijgt de bezoeker een waarschuwing.</p>
+
+        <h2 id="niet-veilig">Waarom staat er &quot;Niet veilig&quot; bij mijn website?</h2>
         <p>Dat heeft bijna altijd één van deze oorzaken:</p>
         <table>
           <thead><tr><th>Oorzaak</th><th>Wat je kunt doen</th></tr></thead>
@@ -166,22 +193,52 @@ export const ARTICLES: Article[] = [
           </tbody>
         </table>
         <p>Zie je geen grijze melding in de adresbalk, maar een rood scherm met &quot;Misleidende website&quot; of &quot;Gevaarlijke website&quot;? Dat gaat niet over het slotje: dan heeft Google iets verdachts op je site gevonden. Lees dan <Link href="/artikelen/website-gehackt-controleren">hoe je controleert of je website gehackt is</Link>.</p>
-        <p>Met de <Scan /> van Hackwijzer zie je in één keer welke van deze punten bij jouw site spelen.</p>
 
-        <h2>Is een gratis SSL-certificaat veilig genoeg?</h2>
-        <p>Ja. Een gratis certificaat van Let&apos;s Encrypt versleutelt precies even sterk als een betaald certificaat. Betaalde certificaten geven soms extra controle op de identiteit van je bedrijf of een verzekering, maar browsers tonen dat verschil al jaren niet meer. Voor bijna elke kleine ondernemer of particulier is gratis prima. Let wel op één ding: gratis certificaten zijn 90 dagen geldig of korter. Automatisch verlengen moet dus aanstaan.</p>
+        <h2 id="testen">Hoe test je gratis of je SSL-certificaat goed is?</h2>
+        <p>Dat kan op drie manieren, van snel naar grondig:</p>
+        <ol>
+          <li><strong>Klik op het slotje</strong> (of het pictogram links van het adres) in je browser. Daar zie je of de verbinding beveiligd is, en via &quot;Certificaat&quot; tot wanneer het geldig is.</li>
+          <li><strong>Doe een <Scan /></strong> van Hackwijzer. Die controleert in één keer of het certificaat geldig is en bij je adres hoort, hoe lang het nog geldig is, of bezoekers naar https worden doorgestuurd, of HSTS aanstaat en of je server nog oude versleuteling toestaat. Je krijgt per punt uitleg in gewone taal.</li>
+          <li><strong>Test ook je mail en andere standaarden</strong> met <a href="https://internet.nl/" rel="noopener">Internet.nl</a>, een initiatief van de internetgemeenschap en de Nederlandse overheid.</li>
+        </ol>
+        <p>Waarom niet alleen naar het slotje kijken? Omdat het slotje alleen vertelt hoe het nú is. Het zegt niet dat het certificaat over een week verloopt, of dat de versie zonder www geen certificaat heeft.</p>
 
-        <h2>Wat is HSTS en moet ik het instellen?</h2>
-        <p>HSTS is een instructie die je website aan de browser geeft: &quot;kom hier voortaan alleen nog via https binnen&quot;. De browser onthoudt dat, en weigert daarna een onbeveiligde verbinding. Dat beschermt bezoekers tegen een aanvaller die probeert ze naar de onbeveiligde versie te lokken.</p>
-        <p>Het is één regel die je webbouwer of hostingpartij toevoegt: <code>Strict-Transport-Security: max-age=31536000</code>. Zet het pas aan als je hele site goed via https werkt, want de browser onthoudt het een jaar. Voeg <code>includeSubDomains</code> alleen toe als ook al je subdomeinen (zoals mail.jouwdomein.nl of shop.jouwdomein.nl) via https werken. HSTS is één van de beveiligingsinstellingen uit <Link href="/artikelen/meest-voorkomende-website-lekken">de 5 meest voorkomende zwakke plekken</Link>.</p>
+        <h2 id="foutmelding">Welke SSL-foutmelding zie je, en wat betekent die?</h2>
+        <p>Krijgen bezoekers een volledig scherm met &quot;Je verbinding is niet privé&quot;? Onderaan staat dan vaak een code. Die vertelt je wat er mis is:</p>
+        <table>
+          <thead><tr><th>Melding (Chrome)</th><th>Wat het betekent</th><th>Wat je doet</th></tr></thead>
+          <tbody>
+            <tr><td><code>NET::ERR_CERT_DATE_INVALID</code></td><td>Het certificaat is verlopen (of de klok van de bezoeker staat verkeerd).</td><td>Vernieuwen en automatisch verlengen aanzetten.</td></tr>
+            <tr><td><code>NET::ERR_CERT_COMMON_NAME_INVALID</code></td><td>Het certificaat hoort bij een ander adres.</td><td>Een certificaat aanvragen dat ook dit adres dekt, bijvoorbeeld met en zonder www.</td></tr>
+            <tr><td><code>NET::ERR_CERT_AUTHORITY_INVALID</code></td><td>Het certificaat komt niet van een vertrouwde partij, bijvoorbeeld zelf gemaakt.</td><td>Een certificaat van een erkende partij gebruiken, zoals Let&apos;s Encrypt.</td></tr>
+            <tr><td><code>ERR_SSL_VERSION_OR_CIPHER_MISMATCH</code></td><td>Server en browser hebben geen gezamenlijke, veilige versleuteling.</td><td>Hostingpartij vragen de TLS-instellingen bij te werken.</td></tr>
+          </tbody>
+        </table>
+        <p>Firefox en Safari gebruiken andere woorden, maar de oorzaken zijn dezelfde. Zie je zo&apos;n melding alleen op één apparaat, kijk dan eerst of de datum en tijd daarop kloppen.</p>
 
-        <h2>Verlopen SSL-certificaat oplossen in 3 stappen</h2>
+        <h2 id="verlopen">Verlopen SSL-certificaat oplossen in 3 stappen</h2>
         <ol>
           <li>Log in bij je hostingpartij en zoek naar &quot;SSL&quot;, &quot;certificaat&quot; of &quot;Let&apos;s Encrypt&quot;.</li>
           <li>Vernieuw het certificaat of zet het opnieuw aan. Bij de meeste partijen duurt dat een paar minuten.</li>
           <li>Zet automatisch verlengen aan, en controleer met een <Scan /> of alles weer in orde is.</li>
         </ol>
-        <p>Lukt het niet? Vraag je hostingpartij om hulp. Dit is een van de meest gestelde vragen bij hun helpdesk, dus ze weten precies wat ze moeten doen.</p>
+        <p>Lukt het niet, of wil je het liever laten doen? Stuur dan dit bericht naar je hostingpartij:</p>
+        <div className="notice"><p>&quot;Het SSL-certificaat van [jouwdomein.nl] is verlopen of geeft een foutmelding. Kunnen jullie een geldig certificaat plaatsen dat zowel jouwdomein.nl als www.jouwdomein.nl dekt, automatisch verlengen aanzetten en alle bezoekers van http naar https doorsturen? Graag hoor ik wanneer het geregeld is.&quot;</p></div>
+        <p>Dit is een van de meest gestelde vragen bij hun helpdesk, dus ze weten precies wat ze moeten doen.</p>
+
+        <h2 id="gratis">Is een gratis SSL-certificaat veilig genoeg?</h2>
+        <p>Ja. Een gratis certificaat van Let&apos;s Encrypt versleutelt precies even sterk als een betaald certificaat. Betaalde certificaten geven soms extra controle op de identiteit van je bedrijf of een verzekering, maar browsers tonen dat verschil al jaren niet meer. Voor bijna elke kleine ondernemer of particulier is gratis prima.</p>
+        <p>Wel één belangrijk punt: <strong>automatisch verlengen moet aanstaan</strong>. Certificaten van Let&apos;s Encrypt zijn nu standaard 90 dagen geldig. Volgens <a href="https://letsencrypt.org/2025/12/02/from-90-to-45.html" rel="noopener">Let&apos;s Encrypt</a> worden dat standaard 64 dagen vanaf 10 februari 2027, en 45 dagen vanaf 16 februari 2028. Wie zijn certificaat nog met de hand vernieuwt, moet dat dus steeds vaker doen, en vergeet het vroeg of laat. Let&apos;s Encrypt noemt automatisch vernieuwen daarom <a href="https://letsencrypt.org/docs/cert-lifetimes/" rel="noopener">absoluut noodzakelijk</a>. Bij de meeste hostingpartijen gaat dat vanzelf; vraag het na als je het niet zeker weet.</p>
+
+        <h2 id="hsts">Wat is HSTS en moet ik het instellen?</h2>
+        <p>HSTS is een instructie die je website aan de browser geeft: &quot;kom hier voortaan alleen nog via https binnen&quot;. De browser onthoudt dat, en weigert daarna een onbeveiligde verbinding. Dat beschermt bezoekers tegen een aanvaller die probeert ze naar de onbeveiligde versie te lokken, bijvoorbeeld op openbare wifi.</p>
+        <p>Het is één regel die je webbouwer of hostingpartij toevoegt: <code>Strict-Transport-Security: max-age=31536000</code>. Zet het pas aan als je hele site goed via https werkt, want de browser onthoudt het een jaar. Voeg <code>includeSubDomains</code> alleen toe als ook al je subdomeinen (zoals mail.jouwdomein.nl of shop.jouwdomein.nl) via https werken. Het <a href="https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html" rel="noopener">OWASP</a>, een bekende open community voor webbeveiliging, raadt uiteindelijk twee jaar met subdomeinen aan; begin gerust voorzichtig en bouw op.</p>
+        <p>HSTS is één van de beveiligingsinstellingen uit <Link href="/artikelen/meest-voorkomende-website-lekken">de 5 meest voorkomende zwakke plekken</Link>.</p>
+
+        <h2 id="oude-versleuteling">Wat is oude versleuteling (TLS 1.0 en 1.1)?</h2>
+        <p>Versleuteling werkt met versies, net als software. TLS 1.0 en 1.1 zijn zo oud dat ze bekende zwaktes hebben. De internationale standaardenorganisatie IETF heeft ze in maart 2021 officieel afgeschreven in <a href="https://datatracker.ietf.org/doc/html/rfc8996" rel="noopener">RFC 8996</a>: software mag ze niet meer gebruiken. Moderne browsers doen dat ook niet meer.</p>
+        <p>Waarom het er dan toch toe doet: staat je server ze nog toe, dan kan een aanvaller in sommige gevallen proberen een verbinding naar die zwakke versie te dwingen. Bovendien is het een teken dat de serverinstellingen al lang niet zijn nagekeken. In de <Scan /> van Hackwijzer kun je daarom met oude versleuteling niet hoger dan een C halen. De oplossing is simpel: vraag je hostingpartij om alleen TLS 1.2 en 1.3 toe te staan.</p>
+        <p>Wil je weten waar we nog meer op letten? Op de pagina <Link href="/scanner">hoe we scannen</Link> staat de volledige lijst.</p>
       </>
     ),
   },
@@ -190,45 +247,89 @@ export const ARTICLES: Article[] = [
     titel: 'De 5 meest voorkomende zwakke plekken in websites',
     seotitel: 'De 5 meest voorkomende website-lekken',
     kort: 'De 5 meest voorkomende zwakke plekken',
-    omschrijving: 'Verouderde plugins, ontbrekende beveiligingsinstellingen en meer: de vijf zwakke plekken die het vaakst misgaan, in gewone taal uitgelegd.',
-    bijgewerkt: '19 december 2026',
-    iso: '2026-12-19',
+    omschrijving: 'Verouderde plugins, ontbrekende security headers en meer: de vijf zwakke plekken die het vaakst misgaan, met per punt wat je doet. In gewone taal.',
+    bijgewerkt: '21 december 2026',
+    iso: '2026-12-21',
     inhoud: () => (
       <>
-        <p className="short"><strong>Kort antwoord:</strong> de meeste websites worden niet gehackt door slimme trucs, maar door vijf bekende zwakke plekken: verouderde software, zwakke wachtwoorden, een slotje dat niet goed staat, ontbrekende beveiligingsinstellingen en software die te veel over zichzelf vertelt. Bijna allemaal zijn ze snel op te lossen.</p>
+        <p className="short"><strong>Kort antwoord:</strong> de meeste websites worden niet gehackt door slimme trucs, maar door vijf bekende zwakke plekken: verouderde software, zwakke wachtwoorden, een slotje dat niet goed staat, ontbrekende beveiligingsinstellingen en software die te veel over zichzelf vertelt. Bijna allemaal zijn ze snel op te lossen, vaak zonder kosten.</p>
 
-        <h2>1. Verouderde software en plugins</h2>
-        <p><strong>Waarom is dit belangrijk?</strong> Elke keer dat er een lek in WordPress, een plugin of PHP wordt gevonden, komt er een update. Tegelijk wordt het lek openbaar. Hackers laten daarna programma&apos;s het hele internet afzoeken naar sites die die update nog niet hebben. Jij hoeft dus geen doelwit te zijn: je bent gewoon één van de vele sites die toevallig nog openstaat.</p>
-        <p><strong>Wat kun je nu doen?</strong> Zet automatische updates aan voor je CMS en plugins. Verwijder plugins die je niet gebruikt. Vraag je hostingpartij welke PHP-versie je site draait: PHP 8.1 en ouder krijgen geen beveiligingsupdates meer, en vanaf 1 januari 2027 geldt dat ook voor PHP 8.2. Vraag dus om PHP 8.3 of nieuwer. Lees ook <Link href="/artikelen/website-gehackt-controleren">hoe je controleert of je website gehackt is</Link>.</p>
+        <p>Je bent niet de enige als hier iets van op jouw site speelt. Toen het CBS in 2020 de websites van zo&apos;n 12.000 Nederlandse bedrijven liet testen op moderne beveiligingsstandaarden, scoorden die <a href="https://www.cbs.nl/nl-nl/longread/aanvullende-statistische-diensten/2022/veiligheid-van-websites-van-bedrijven-2020/4-conclusies" rel="noopener">gemiddeld ongeveer 60 procent</a>. Hieronder lees je per zwakke plek waarom die ertoe doet en wat je nu kunt doen. Onderaan staat een bericht dat je zo naar je webbouwer kunt sturen.</p>
 
-        <h2>2. Zwakke of hergebruikte wachtwoorden</h2>
-        <p><strong>Waarom is dit belangrijk?</strong> Wachtwoorden van datalekken bij andere sites worden massaal uitgeprobeerd op inlogpagina&apos;s. Gebruik je hetzelfde wachtwoord voor je webshop als voor een oude forumaccount, dan is dat een open deur.</p>
-        <p><strong>Wat kun je nu doen?</strong> Gebruik een wachtwoordmanager, een uniek wachtwoord per account en zet tweestapsverificatie aan voor je CMS en je hostingaccount. Op <a href="https://haveibeenpwned.com/" rel="noopener">haveibeenpwned.com</a> kun je controleren of je mailadres in een bekend datalek zit.</p>
+        <nav className="toc" aria-label="Inhoud van dit artikel">
+          <p>In dit artikel</p>
+          <ol>
+            <li><a href="#verouderd">Waarom zijn verouderde plugins zo&apos;n groot risico?</a></li>
+            <li><a href="#wordpress-controleren">Hoe controleer je je WordPress-site op kwetsbaarheden?</a></li>
+            <li><a href="#wachtwoorden">Waarom zijn zwakke wachtwoorden nog steeds een probleem?</a></li>
+            <li><a href="#slotje">Wat als het slotje niet goed staat?</a></li>
+            <li><a href="#headers">Wat zijn security headers, simpel uitgelegd?</a></li>
+            <li><a href="#csp">Wat is een Content Security Policy?</a></li>
+            <li><a href="#software-zichtbaar">Hoe zien hackers welke software mijn website gebruikt?</a></li>
+            <li><a href="#zonder-kennis">Website beveiligen zonder technische kennis</a></li>
+          </ol>
+        </nav>
 
-        <h2>3. Het slotje staat niet goed</h2>
+        <h2 id="verouderd">1. Waarom zijn verouderde plugins zo&apos;n groot risico?</h2>
+        <p><strong>Wat is het?</strong> Software zoals WordPress, plugins, thema&apos;s en PHP (de programmeertaal waarin veel sites draaien) krijgt regelmatig updates. Een deel daarvan dicht een beveiligingslek.</p>
+        <p><strong>Waarom is dit belangrijk?</strong> Zodra een update uitkomt, wordt het lek openbaar. Hackers laten daarna programma&apos;s het hele internet afzoeken naar sites die die update nog niet hebben. Jij hoeft dus geen doelwit te zijn: je bent gewoon één van de vele sites die toevallig nog openstaat. Dat gaat snel. Beveiligingsbedrijf Patchstack telde in <a href="https://patchstack.com/whitepaper/state-of-wordpress-security-in-2026/" rel="noopener">zijn rapport over 2025</a> 11.334 nieuwe lekken rond WordPress, 42 procent meer dan een jaar eerder. 91 procent zat in plugins, 9 procent in thema&apos;s en maar 6 in WordPress zelf. Ongeveer de helft van de ernstige lekken werd binnen 24 uur al misbruikt.</p>
+        <p><strong>Wat kun je nu doen?</strong></p>
+        <ul>
+          <li>Zet automatische updates aan voor je CMS (het systeem waarmee je de site beheert), plugins en thema&apos;s.</li>
+          <li>Verwijder plugins en thema&apos;s die je niet gebruikt. Uitzetten is niet genoeg: de bestanden staan dan nog op de server.</li>
+          <li>Vervang plugins die al lang geen update meer krijgen.</li>
+          <li>Vraag je hostingpartij welke PHP-versie je site draait. PHP 8.1 en ouder krijgen geen beveiligingsupdates meer, en vanaf 1 januari 2027 geldt dat ook voor PHP 8.2. Vraag dus om PHP 8.3 of nieuwer.</li>
+        </ul>
+
+        <h2 id="wordpress-controleren">Hoe controleer je je WordPress-site op kwetsbaarheden?</h2>
+        <p>Je hoeft geen programmeur te zijn om een eerste check te doen:</p>
+        <ol>
+          <li><strong>Kijk in je dashboard</strong> bij &quot;Updates&quot;. Staat daar iets open, dan is dat je eerste klus.</li>
+          <li><strong>Loop je lijst met plugins na.</strong> Gebruik je ze allemaal? Wanneer kregen ze hun laatste update? In de WordPress-pluginbibliotheek staat dat bij elke plugin.</li>
+          <li><strong>Kijk wie er beheerder is.</strong> Oude accounts van een vorige webbouwer of stagiair kun je beter verwijderen.</li>
+          <li><strong>Doe een <Scan /></strong> van Hackwijzer. Die ziet van buitenaf of je WordPress- en PHP-versie verouderd zijn en of er instellingen ontbreken. Een verouderde versie houdt je cijfer op maximaal een D, omdat dit de meest gebruikte ingang is.</li>
+        </ol>
+        <p>Waarom de gratis scan niet alles ziet: welke plugins je precies gebruikt, en of die bekende lekken hebben, vereist een diepere controle. Die zit in de volledige check van Hackwijzer, die binnenkort start en alleen draait nadat je hebt laten zien dat de site van jou is. Vermoed je dat er al iets mis is? Lees dan <Link href="/artikelen/website-gehackt-controleren">hoe je controleert of je website gehackt is</Link>.</p>
+
+        <h2 id="wachtwoorden">2. Waarom zijn zwakke wachtwoorden nog steeds een probleem?</h2>
+        <p><strong>Waarom is dit belangrijk?</strong> Wachtwoorden uit datalekken bij andere sites worden massaal uitgeprobeerd op inlogpagina&apos;s. Gebruik je hetzelfde wachtwoord voor je webshop als voor een oud forumaccount, dan is dat een open deur. Ook een wachtwoord als &quot;Welkom2026&quot; is binnen korte tijd geraden.</p>
+        <p><strong>Wat kun je nu doen?</strong> Gebruik een wachtwoordmanager, een uniek wachtwoord per account en zet tweestapsverificatie aan (naast je wachtwoord een code op je telefoon) voor je CMS, je hostingaccount en je domeinregistratie. Op <a href="https://haveibeenpwned.com/" rel="noopener">haveibeenpwned.com</a> kun je controleren of je mailadres in een bekend datalek zit.</p>
+
+        <h2 id="slotje">3. Wat als het slotje niet goed staat?</h2>
         <p><strong>Waarom is dit belangrijk?</strong> Zonder goed certificaat kan wat bezoekers invullen worden meegelezen, en zet de browser &quot;Niet veilig&quot; bij je site. Ook een site die nog oude versleuteling (TLS 1.0 of 1.1) toestaat, laat een achterdeur open.</p>
         <p><strong>Wat kun je nu doen?</strong> Zorg voor een geldig certificaat met automatisch verlengen, stuur alle bezoekers door naar https en zet oude versleuteling uit. Lees meer in <Link href="/artikelen/ssl-certificaat-en-https-uitleg">SSL, HTTPS en het slotje in gewone taal</Link>.</p>
 
-        <h2>4. Ontbrekende beveiligingsinstellingen (security headers)</h2>
-        <p><strong>Waarom is dit belangrijk?</strong> Security headers zijn korte instructies die je server bij elke pagina meestuurt naar de browser. Ze zeggen bijvoorbeeld: &quot;laat deze site niet verstopt in een andere site laden&quot; of &quot;voer alleen scripts uit van deze plekken&quot;. Ze kosten niets en houden veel aanvallen tegen, maar staan op de meeste kleine sites niet aan.</p>
+        <h2 id="headers">4. Wat zijn security headers, simpel uitgelegd?</h2>
+        <p><strong>Wat is het?</strong> Security headers zijn korte instructies die je server bij elke pagina onzichtbaar meestuurt naar de browser van je bezoeker. Ze zeggen bijvoorbeeld: &quot;laat deze site niet verstopt in een andere site laden&quot; of &quot;voer alleen scripts uit van deze plekken&quot;.</p>
+        <p><strong>Waarom is dit belangrijk?</strong> Ze kosten niets en maken veelvoorkomende aanvallen via de browser een stuk lastiger, zoals een nepknop over je site heen leggen of kwaadaardige code laten meelopen. Toch staan ze op veel kleine sites niet aan, omdat ze niet standaard meekomen.</p>
+        <p>Dit zijn de belangrijkste, met de waarde die het <a href="https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html" rel="noopener">OWASP</a> (een open community voor webbeveiliging) aanraadt:</p>
         <table>
-          <thead><tr><th>Instelling</th><th>Wat het doet, in gewone taal</th></tr></thead>
+          <thead><tr><th>Instelling</th><th>Wat het doet, in gewone taal</th><th>Gangbare waarde</th></tr></thead>
           <tbody>
-            <tr><td>Strict-Transport-Security</td><td>De browser komt alleen nog beveiligd binnen.</td></tr>
-            <tr><td>Content-Security-Policy</td><td>Een lijst van plekken waar je site scripts en plaatjes vandaan mag halen. Kwaadaardige code van elders wordt geblokkeerd.</td></tr>
-            <tr><td>X-Frame-Options</td><td>Je site kan niet onzichtbaar in een andere site worden geladen.</td></tr>
-            <tr><td>X-Content-Type-Options</td><td>De browser gaat niet raden wat voor bestand iets is.</td></tr>
-            <tr><td>Referrer-Policy</td><td>Er lekt geen volledig adres mee als een bezoeker doorklikt naar een andere site.</td></tr>
+            <tr><td>Strict-Transport-Security</td><td>De browser komt alleen nog beveiligd binnen.</td><td><code>max-age=31536000</code> (begin hiermee)</td></tr>
+            <tr><td>Content-Security-Policy</td><td>Een lijst van plekken waar je site scripts en plaatjes vandaan mag halen. Code van elders wordt geblokkeerd.</td><td>Maatwerk per site, zie hieronder</td></tr>
+            <tr><td>X-Frame-Options</td><td>Je site kan niet onzichtbaar in een andere site worden geladen.</td><td><code>DENY</code> of <code>SAMEORIGIN</code></td></tr>
+            <tr><td>X-Content-Type-Options</td><td>De browser gaat niet raden wat voor bestand iets is.</td><td><code>nosniff</code></td></tr>
+            <tr><td>Referrer-Policy</td><td>Er lekt geen volledig adres mee als een bezoeker doorklikt naar een andere site.</td><td><code>strict-origin-when-cross-origin</code></td></tr>
+            <tr><td>Permissions-Policy</td><td>Zet functies uit die je site niet nodig heeft, zoals camera en locatie.</td><td><code>camera=(), microphone=(), geolocation=()</code></td></tr>
           </tbody>
         </table>
-        <p><strong>Wat kun je nu doen?</strong> Doe een <Scan /> en stuur het rapport naar je webbouwer. Voor de meeste headers is het één regel in de serverinstellingen. Op de pagina <Link href="/scanner">hoe we scannen</Link> zie je precies welke headers we controleren.</p>
+        <p>Zie je ergens nog het advies om <code>X-XSS-Protection</code> aan te zetten? Dat is achterhaald: OWASP raadt aan die header niet te gebruiken, of expliciet uit te zetten.</p>
+        <p><strong>Wat kun je nu doen?</strong> Security headers testen kan met een <Scan />: je ziet per header of hij aanstaat en wat hij doet. Stuur het rapport naar je webbouwer. Voor de meeste headers is het één regel in de serverinstellingen of een instelling in een beveiligingsplugin. Op de pagina <Link href="/scanner">hoe we scannen</Link> zie je precies welke headers we controleren.</p>
 
-        <h2>5. Software die te veel over zichzelf vertelt</h2>
-        <p><strong>Waarom is dit belangrijk?</strong> Veel servers sturen standaard mee welke software en welke versie ze gebruiken, bijvoorbeeld <code>Apache/2.4.41</code> of <code>PHP/7.4</code>. Daarmee kan iedereen, ook een hacker, zien welke van je software verouderd is. Zo zien hackers welke software je site gebruikt: ze hoeven het alleen maar te lezen.</p>
-        <p><strong>Wat kun je nu doen?</strong> Laat je hostingpartij of webbouwer de versienummers verbergen. Belangrijker nog: zorg dat de software up-to-date is, dan maakt het minder uit wat er zichtbaar is.</p>
+        <h2 id="csp">Wat is een Content Security Policy?</h2>
+        <p>De Content Security Policy (CSP) is de krachtigste, maar ook de lastigste header. Je geeft er een lijst mee van plekken waar je site scripts, lettertypes en plaatjes vandaan mag halen, bijvoorbeeld je eigen domein en je betaalprovider. Probeert iemand stiekem code van een andere plek te laden, bijvoorbeeld via een gehackte plugin, dan weigert de browser die.</p>
+        <p>Waarom het maatwerk is: elke site laadt andere dingen, zoals een chatwidget, statistieken of een kaart. Staat de lijst te streng, dan werkt een deel van je site niet meer. Laat je webbouwer de CSP daarom eerst in &quot;alleen melden&quot;-stand zetten (<code>Content-Security-Policy-Report-Only</code>), kijken wat er geblokkeerd zou worden en hem daarna pas echt aanzetten. Met de regel <code>frame-ancestors &apos;none&apos;</code> in de CSP regel je meteen hetzelfde als X-Frame-Options; OWASP raadt dat aan waar het kan.</p>
 
-        <h2>Website beveiligen zonder technische kennis</h2>
-        <p>Je hoeft dit niet allemaal zelf te kunnen. Wel helpt het als je weet wat je moet vragen. Daarvoor is Hackwijzer gemaakt: je doet een <Scan />, krijgt een cijfer van A tot F met uitleg per punt, en stuurt de link naar je webbouwer of hostingpartij. Die weet dan precies wat er moet gebeuren. Wil je weten wat professionele hulp kost? Lees <Link href="/artikelen/kosten-website-beveiligen-mkb">wat het kost om je website te beveiligen</Link>.</p>
+        <h2 id="software-zichtbaar">5. Hoe zien hackers welke software mijn website gebruikt?</h2>
+        <p><strong>Wat is het?</strong> Veel servers sturen standaard mee welke software en welke versie ze gebruiken, bijvoorbeeld in de regels <code>Server: Apache/2.4.41</code> of <code>X-Powered-By: PHP/7.4</code>. Ook in de broncode van een pagina staat vaak de WordPress-versie. Zo zien hackers welke software je site gebruikt: ze hoeven het alleen maar te lezen.</p>
+        <p><strong>Waarom is dit belangrijk?</strong> Een zichtbaar versienummer is als een bordje op je voordeur met het merk en bouwjaar van je slot. Wie weet welk slot verouderd is, weet ook welke sleutel past.</p>
+        <p><strong>Wat kun je nu doen?</strong> Laat je hostingpartij of webbouwer de versienummers verbergen. OWASP adviseert de <code>X-Powered-By</code>-regels te verwijderen en de <code>Server</code>-regel weg te halen of nietszeggend te maken. Belangrijker nog: zorg dat de software up-to-date is. Dan maakt het minder uit wat er zichtbaar is.</p>
+
+        <h2 id="zonder-kennis">Website beveiligen zonder technische kennis</h2>
+        <p>Je hoeft dit niet allemaal zelf te kunnen. Wel helpt het als je weet wat je moet vragen. Doe een <Scan />, kijk welke punten rood of oranje zijn, en stuur de link naar je webbouwer of hostingpartij met dit bericht:</p>
+        <div className="notice"><p>&quot;Ik heb [jouwdomein.nl] laten scannen op beveiliging (link naar het rapport hieronder). Kun je de punten uit het rapport oplossen? Ik wil in elk geval dat CMS, plugins, thema&apos;s en PHP up-to-date zijn en automatisch bijwerken, dat ongebruikte plugins weg zijn, dat de security headers aanstaan en dat de server geen versienummers meer laat zien. Laat je me vooraf weten hoeveel tijd dat kost?&quot;</p></div>
+        <p>Waarom zo&apos;n concreet bericht werkt: je webbouwer hoeft niet eerst uit te zoeken wat je bedoelt, dus het gaat sneller en goedkoper. Daarna scan je opnieuw om te zien of je cijfer omhoog is gegaan. Wil je weten wat professionele hulp of een pentest kost? Lees <Link href="/artikelen/kosten-website-beveiligen-mkb">wat het kost om je website te beveiligen</Link>.</p>
       </>
     ),
   },
