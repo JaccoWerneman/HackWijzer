@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const a = getArticle((await params).slug);
   if (!a) return {};
   return {
-    title: a.titel,
+    title: a.seotitel ?? a.titel,
     description: a.omschrijving,
     alternates: { canonical: `/artikelen/${a.slug}` },
     openGraph: { title: a.titel, description: a.omschrijving, type: 'article' },
@@ -25,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   if (!a) notFound();
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'Article', headline: a.titel, description: a.omschrijving,
-    inLanguage: 'nl-NL', dateModified: '2026-12-19', author: { '@type': 'Person', name: SITE.eigenaar },
+    inLanguage: 'nl-NL', dateModified: a.iso, author: { '@type': 'Person', name: SITE.eigenaar },
     publisher: { '@type': 'Organization', name: 'Hackwijzer', url: SITE.url },
   };
   return (
