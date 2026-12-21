@@ -47,6 +47,8 @@ def main():
             if h.startswith('/'):
                 pad = h.split('#')[0].split('?')[0].rstrip('/') or '/'
                 if pad not in geldig: problemen.append(f"{a['slug']}: interne link naar onbekende pagina {h}")
+            elif h.startswith('#'):
+                if f'id="{h[1:]}"' not in a['body']: problemen.append(f"{a['slug']}: anker {h} bestaat niet in het artikel")
             elif not h.startswith(('https://', 'mailto:')):
                 problemen.append(f"{a['slug']}: link {h} is geen https")
         n = len(re.findall(r'<Link href="/artikelen/', a['body']))

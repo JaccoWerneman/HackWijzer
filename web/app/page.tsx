@@ -1,8 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import { SITE } from '@/lib/site';
 import { ScanForm } from '@/components/ScanForm';
 import { Vergelijking } from '@/components/Vergelijking';
 import { Icon, VoorbeeldRapport, VoorWie } from '@/components/HomeExtras';
 import { ARTICLES } from '@/lib/articles';
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 const faq = [
   { v: 'Is de scan echt gratis?', a: 'Ja. Je hebt geen account nodig en we vragen geen betaalgegevens.' },
@@ -12,6 +16,13 @@ const faq = [
 ];
 
 export default function Home() {
+  const siteLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'Organization', '@id': `${SITE.url}/#organisatie`, name: 'Hackwijzer', url: SITE.url, logo: `${SITE.url}/icon.svg`, email: SITE.email },
+      { '@type': 'WebSite', '@id': `${SITE.url}/#website`, name: 'Hackwijzer', url: SITE.url, inLanguage: 'nl-NL', publisher: { '@id': `${SITE.url}/#organisatie` } },
+    ],
+  };
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -83,6 +94,7 @@ export default function Home() {
         <div className="notice"><p>Een goede score is geen garantie dat je website nooit gehackt kan worden. Zie Hackwijzer als een eerste gezondheidscheck. <Link href="/voorwaarden">Lees de disclaimer</Link>.</p></div>
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteLd) }} />
     </>
   );
 }

@@ -48,7 +48,7 @@ p, li { max-width: 70ch; }
 .foot-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; }
 .foot-grid ul { list-style: none; padding: 0; margin: 0; }
 .foot-grid li { margin: 6px 0; }
-.foot-grid h3 { color: #fff; font-size: 1rem; margin: 0 0 10px; }
+.foot-grid .foot-title { color: #fff; font-size: 1rem; margin: 0 0 10px; }
 .foot-small { border-top: 1px solid #1E293B; margin-top: 32px; padding-top: 18px; font-size: .85rem; color: #94A3B8; }
 @media (max-width: 720px) { .foot-grid { grid-template-columns: 1fr; } }
 
@@ -187,3 +187,12 @@ a.card .more { color: var(--green-dark); font-weight: 600; margin-top: 10px; dis
 .sample-label { position: absolute; top: 9px; right: 12px; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; background: var(--navy); color: #fff; padding: 2px 8px; border-radius: 99px; }
 .card-ico { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: #ECFDF5; color: var(--green-dark); margin-bottom: 12px; }
 .cards.four { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+
+.skip { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 8px; text-decoration: none; }
+.skip:focus { top: 12px; }
+.toc { background: var(--soft); border-radius: 12px; padding: 16px 20px; margin: 20px 0; }
+.toc p { margin: 0 0 6px; font-weight: 600; }
+.toc ol { margin: 0; padding-left: 20px; }
+.article h2 { scroll-margin-top: 20px; }
+.card h2.card-title { font-size: 1.15rem; margin: 0 0 8px; }
+.crumbs { font-size: .88rem; color: var(--muted); margin: 0 0 8px; } .crumbs a { color: var(--muted); }

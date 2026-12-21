@@ -9,6 +9,8 @@ export type Article = {
   bijgewerkt: string;
   /** Datum laatste inhoudelijke wijziging, JJJJ-MM-DD (voor dateModified en sitemap). */
   iso: string;
+  /** Datum eerste publicatie, JJJJ-MM-DD (standaard 2026-12-19, de lancering). */
+  gepubliceerd?: string;
   /** Optionele kortere titel voor Google (max 50 tekens; " | Hackwijzer" komt erachter). Anders wordt titel gebruikt. */
   seotitel?: string;
   inhoud: () => ReactNode;
@@ -20,7 +22,7 @@ export const ARTICLES: Article[] = [
   {
     slug: 'website-gehackt-controleren',
     titel: 'Website gehackt? Zo controleer je het en dit doe je meteen',
-    seotitel: 'Website gehackt? Zo check je het en wat nu',
+    seotitel: 'Website gehackt? Check het zelf en dit doe je nu',
     kort: 'Is mijn website gehackt?',
     omschrijving: 'Website gehackt of twijfel je? Herken de signalen, controleer het zelf in 10 minuten en lees wat je meteen doet. In gewoon Nederlands, zonder vakjargon.',
     bijgewerkt: '21 december 2026',
@@ -31,7 +33,21 @@ export const ARTICLES: Article[] = [
 
         <p>Een gehackte website is vervelend, maar je bent er niet de enige mee en het is bijna altijd op te lossen. In dit artikel lees je hoe je herkent of je website gehackt is, wat je zelf kunt controleren, wat je meteen doet en hoe je voorkomt dat het opnieuw gebeurt. Bij elke stap staat waarom die belangrijk is, en waar het kan een zin die je zo naar je webbouwer kunt sturen.</p>
 
-        <h2>Hoe herken je een gehackte website?</h2>
+        <nav className="toc" aria-label="Inhoud van dit artikel">
+          <p>In dit artikel</p>
+          <ol>
+            <li><a href="#herkennen">Hoe herken je een gehackte website?</a></li>
+            <li><a href="#doorsturen">Waarom stuurt mijn website door naar een vreemde site, terwijl ik niets zie?</a></li>
+            <li><a href="#google-waarschuwing">Google waarschuwt voor malware of een gevaarlijke website: wat betekent dat?</a></li>
+            <li><a href="#zelf-controleren">Website gehackt check: wat kun je zelf in 10 minuten controleren?</a></li>
+            <li><a href="#wat-nu">Website gehackt, en nu? Dit doe je meteen</a></li>
+            <li><a href="#melden">Moet ik een gehackte website melden?</a></li>
+            <li><a href="#voorkomen">Hoe voorkom je dat je website opnieuw gehackt wordt?</a></li>
+            <li><a href="#hulp">Wanneer heb je professionele hulp nodig?</a></li>
+          </ol>
+        </nav>
+
+        <h2 id="herkennen">Hoe herken je een gehackte website?</h2>
         <p>Hackers willen meestal niet dat je iets merkt. Ze gebruiken je site liever stilletjes, bijvoorbeeld om spam te versturen, bezoekers naar een andere site te sturen of zoekmachines te misleiden. Daarom zie je een hack zelden aan een grote melding op je voorpagina. Let op deze signalen:</p>
         <ol>
           <li><strong>Je site stuurt door naar een vreemde site.</strong> Bezoekers komen ineens uit op een site met loterijen, pillen of nepwinkels. Vaak gebeurt dat alleen bij bezoekers die via Google komen, waardoor jij het zelf niet ziet. Verderop lees je hoe dat kan.</li>
@@ -44,12 +60,12 @@ export const ARTICLES: Article[] = [
           <li><strong>Klanten krijgen vreemde mail uit jouw naam.</strong> Dat hoeft niet via je website te gaan (je mailbox kan ook gehackt zijn), maar het is wel een reden om alles na te lopen.</li>
         </ol>
 
-        <h2>Waarom stuurt mijn website door naar een vreemde site, terwijl ik niets zie?</h2>
+        <h2 id="doorsturen">Waarom stuurt mijn website door naar een vreemde site, terwijl ik niets zie?</h2>
         <p>Hackers verstoppen hun werk graag. Google beschrijft dat hackers hun spam soms verbergen met <em>cloaking</em>: een truc waarbij de site iets anders laat zien, afhankelijk van wie er kijkt. Een voorbeeld dat Google noemt: een stukje code dat alleen doorstuurt of extra links toont als de bezoeker via Google binnenkomt (<a href="https://support.google.com/webmasters/answer/9044101?hl=nl" rel="noopener">Google Search Console Help, rapport Beveiligingsproblemen</a>). Typ je zelf je webadres in, dan zie je je gewone site.</p>
         <p><strong>Waarom dat belangrijk is:</strong> je denkt dat er niets aan de hand is, terwijl je bezoekers uit Google weggestuurd worden en Google je site als misleidend kan gaan aanmerken.</p>
         <p><strong>Wat je doet:</strong> zoek je bedrijfsnaam in Google en klik op je eigen zoekresultaat. Doe dat ook op je telefoon via mobiele data (niet via je wifi) en in een privévenster. Kom je dan ergens anders uit, dan is je site vrijwel zeker gehackt.</p>
 
-        <h2>Google waarschuwt dat mijn website gevaarlijk is: wat betekent dat?</h2>
+        <h2 id="google-waarschuwing">Google waarschuwt voor malware of een gevaarlijke website: wat betekent dat?</h2>
         <p>Google houdt een lijst bij van sites met malware (kwaadaardige software) of misleiding. Browsers als Chrome, Firefox en Safari gebruiken die lijst en tonen dan een rood waarschuwingsscherm. Dit is iets anders dan de grijze melding &quot;Niet veilig&quot; in de adresbalk. Die laatste gaat over het slotje (HTTPS) en betekent meestal níet dat je gehackt bent. Het verschil:</p>
         <table>
           <thead>
@@ -63,7 +79,7 @@ export const ARTICLES: Article[] = [
         </table>
         <p>Wil je weten of Google je site op die lijst heeft? Vul je webadres in bij <a href="https://transparencyreport.google.com/safe-browsing/search" rel="noopener">Google Safe Browsing</a>.</p>
 
-        <h2>Website gehackt check: wat kun je zelf in 10 minuten controleren?</h2>
+        <h2 id="zelf-controleren">Website gehackt check: wat kun je zelf in 10 minuten controleren?</h2>
         <p>Je hoeft geen IT&apos;er te zijn om een eerste beeld te krijgen. Loop deze lijst langs:</p>
         <ul>
           <li><strong>Doe een <Scan /> op Hackwijzer.</strong> Die laat in gewone taal zien of je slotje in orde is, of je site verouderde software laat zien en hoe de beveiligingsinstellingen staan, met een cijfer van A tot F.</li>
@@ -75,7 +91,7 @@ export const ARTICLES: Article[] = [
         </ul>
         <div className="notice"><p><strong>Goed om te weten:</strong> een gratis buitenscan zoals die van Hackwijzer kijkt naar wat iedere bezoeker kan zien. Daarmee vind je zwakke plekken waar hackers vaak binnenkomen, maar verborgen code diep in je site vind je er niet altijd mee. Vind je niets en twijfel je nog, laat dan je hostingpartij of webbouwer meekijken. Die kan in de bestanden en de database zelf kijken.</p></div>
 
-        <h2>Website gehackt, en nu? Dit doe je meteen</h2>
+        <h2 id="wat-nu">Website gehackt, en nu? Dit doe je meteen</h2>
         <p>Weet je het zeker, of is het vermoeden sterk? Volg dan deze stappen, liefst dezelfde dag.</p>
         <ol>
           <li><strong>Blijf rustig en houd een logboek bij.</strong> Schrijf op wat je ziet, wanneer je het zag en wat je doet. Het Nationaal Cyber Security Centrum raadt zo&apos;n logboek aan: het helpt bij het vinden van de oorzaak, bij een aangifte en bij een claim bij je verzekering (<a href="https://www.ncsc.nl/incidenten-en-herstellen/wat-te-doen-bij-een-cyberincident" rel="noopener">NCSC, wat te doen bij een cyberincident</a>). Maak ook schermafbeeldingen.</li>
@@ -89,7 +105,7 @@ export const ARTICLES: Article[] = [
           <li><strong>Denk aan je klanten en bezoekers.</strong> Staan er persoonsgegevens op je site, zoals klantgegevens of formulieren? Lees dan de volgende vraag.</li>
         </ol>
 
-        <h2>Moet ik een gehackte website melden?</h2>
+        <h2 id="melden">Moet ik een gehackte website melden?</h2>
         <p>Als er bij de hack mogelijk persoonsgegevens zijn buitgemaakt (namen, adressen, mailadressen, bestellingen), is dat een datalek. De Europese privacytoezichthouders zetten de regels voor kleine bedrijven op een rij (<a href="https://edpb.europa.eu/sme-data-protection-guide/data-breaches_nl" rel="noopener">EDPB, gids voor het mkb over datalekken</a>):</p>
         <ul>
           <li>Je meldt een datalek uiterlijk binnen 72 uur nadat je het ontdekte. In Nederland doe je dat bij de <a href="https://www.autoriteitpersoonsgegevens.nl" rel="noopener">Autoriteit Persoonsgegevens</a>. Lukt 72 uur niet, dan meld je later en leg je uit waarom.</li>
@@ -98,7 +114,7 @@ export const ARTICLES: Article[] = [
         </ul>
         <p><strong>Waarom dat belangrijk is:</strong> je klanten kunnen zich dan beschermen, bijvoorbeeld door hun wachtwoord te wijzigen of alert te zijn op nepmails. Twijfel je of jouw situatie een melding nodig heeft? Vraag het dan aan een jurist of privacyadviseur; dit artikel is geen juridisch advies.</p>
 
-        <h2>Hoe voorkom je dat je website opnieuw gehackt wordt?</h2>
+        <h2 id="voorkomen">Hoe voorkom je dat je website opnieuw gehackt wordt?</h2>
         <p>De meeste websites worden niet gehackt door iemand die het op jou gemunt heeft, maar door automatische programma&apos;s die het internet afzoeken naar bekende zwakke plekken. Bij WordPress zitten die vooral in plugins: in 2025 werden 11.334 nieuwe kwetsbaarheden gevonden, waarvan 91% in plugins, 9% in thema&apos;s en maar 6 in WordPress zelf (<a href="https://www.patchstack.com/whitepaper/state-of-wordpress-security-in-2026/" rel="noopener">Patchstack, State of WordPress Security in 2026</a>). De beste bescherming is daarom saai, maar werkt:</p>
         <ul>
           <li><strong>Houd alles up-to-date.</strong> CMS, plugins en thema&apos;s, liefst met automatische updates. Een update dicht vaak precies het gat waar die programma&apos;s naar zoeken.</li>
@@ -109,7 +125,7 @@ export const ARTICLES: Article[] = [
         </ul>
         <p>Je webbouwer kun je vragen: &quot;Staan automatische updates en back-ups buiten de server aan, en heeft elke beheerder tweestapsverificatie?&quot; Wil je weten welke zwakke plekken het vaakst misgaan en hoe je ze dichtzet? Lees <Link href="/artikelen/meest-voorkomende-website-lekken">de meest voorkomende zwakke plekken in websites</Link>.</p>
 
-        <h2>Wanneer heb je professionele hulp nodig?</h2>
+        <h2 id="hulp">Wanneer heb je professionele hulp nodig?</h2>
         <p>Komt de hack na het opschonen terug, gaat het om een webshop met klantgegevens, of weet je niet wie je site gebouwd heeft? Laat het dan door een specialist uitzoeken. Wat zoiets kost en wanneer een scan genoeg is, lees je in <Link href="/artikelen/kosten-website-beveiligen-mkb">wat website-beveiliging kost voor een kleine ondernemer</Link>. Wil je hulp bij het oplossen van wat de scan vindt, <Link href="/contact">laat het ons weten</Link>.</p>
         <p>Twijfel je nu nog of er iets mis is? Begin met een <Scan /> van je eigen site. Je ziet dan waar het goed zit en wat beter kan.</p>
       </>
@@ -118,6 +134,7 @@ export const ARTICLES: Article[] = [
   {
     slug: 'ssl-certificaat-en-https-uitleg',
     titel: 'SSL, HTTPS en het slotje in gewone taal',
+    seotitel: 'SSL-certificaat testen en "Niet veilig" oplossen',
     kort: 'SSL, HTTPS en het slotje',
     omschrijving: 'Wat is een SSL-certificaat, waarom staat er "Niet veilig" bij je website en hoe los je het op? Uitleg in gewone taal.',
     bijgewerkt: '19 december 2026',
@@ -156,7 +173,7 @@ export const ARTICLES: Article[] = [
 
         <h2>Wat is HSTS en moet ik het instellen?</h2>
         <p>HSTS is een instructie die je website aan de browser geeft: &quot;kom hier voortaan alleen nog via https binnen&quot;. De browser onthoudt dat, en weigert daarna een onbeveiligde verbinding. Dat beschermt bezoekers tegen een aanvaller die probeert ze naar de onbeveiligde versie te lokken.</p>
-        <p>Het is één regel die je webbouwer of hostingpartij toevoegt: <code>Strict-Transport-Security: max-age=31536000</code>. Zet het pas aan als je hele site goed via https werkt, want de browser onthoudt het een jaar.</p>
+        <p>Het is één regel die je webbouwer of hostingpartij toevoegt: <code>Strict-Transport-Security: max-age=31536000</code>. Zet het pas aan als je hele site goed via https werkt, want de browser onthoudt het een jaar. Voeg <code>includeSubDomains</code> alleen toe als ook al je subdomeinen (zoals mail.jouwdomein.nl of shop.jouwdomein.nl) via https werken. HSTS is één van de beveiligingsinstellingen uit <Link href="/artikelen/meest-voorkomende-website-lekken">de 5 meest voorkomende zwakke plekken</Link>.</p>
 
         <h2>Verlopen SSL-certificaat oplossen in 3 stappen</h2>
         <ol>
@@ -182,7 +199,7 @@ export const ARTICLES: Article[] = [
 
         <h2>1. Verouderde software en plugins</h2>
         <p><strong>Waarom is dit belangrijk?</strong> Elke keer dat er een lek in WordPress, een plugin of PHP wordt gevonden, komt er een update. Tegelijk wordt het lek openbaar. Hackers laten daarna programma&apos;s het hele internet afzoeken naar sites die die update nog niet hebben. Jij hoeft dus geen doelwit te zijn: je bent gewoon één van de vele sites die toevallig nog openstaat.</p>
-        <p><strong>Wat kun je nu doen?</strong> Zet automatische updates aan voor je CMS en plugins. Verwijder plugins die je niet gebruikt. Vraag je hostingpartij welke PHP-versie je site draait: PHP 8.1 en ouder krijgen geen beveiligingsupdates meer.</p>
+        <p><strong>Wat kun je nu doen?</strong> Zet automatische updates aan voor je CMS en plugins. Verwijder plugins die je niet gebruikt. Vraag je hostingpartij welke PHP-versie je site draait: PHP 8.1 en ouder krijgen geen beveiligingsupdates meer, en vanaf 1 januari 2027 geldt dat ook voor PHP 8.2. Vraag dus om PHP 8.3 of nieuwer. Lees ook <Link href="/artikelen/website-gehackt-controleren">hoe je controleert of je website gehackt is</Link>.</p>
 
         <h2>2. Zwakke of hergebruikte wachtwoorden</h2>
         <p><strong>Waarom is dit belangrijk?</strong> Wachtwoorden van datalekken bij andere sites worden massaal uitgeprobeerd op inlogpagina&apos;s. Gebruik je hetzelfde wachtwoord voor je webshop als voor een oude forumaccount, dan is dat een open deur.</p>
@@ -204,20 +221,20 @@ export const ARTICLES: Article[] = [
             <tr><td>Referrer-Policy</td><td>Er lekt geen volledig adres mee als een bezoeker doorklikt naar een andere site.</td></tr>
           </tbody>
         </table>
-        <p><strong>Wat kun je nu doen?</strong> Doe een <Scan /> en stuur het rapport naar je webbouwer. Voor de meeste headers is het één regel in de serverinstellingen.</p>
+        <p><strong>Wat kun je nu doen?</strong> Doe een <Scan /> en stuur het rapport naar je webbouwer. Voor de meeste headers is het één regel in de serverinstellingen. Op de pagina <Link href="/scanner">hoe we scannen</Link> zie je precies welke headers we controleren.</p>
 
         <h2>5. Software die te veel over zichzelf vertelt</h2>
-        <p><strong>Waarom is dit belangrijk?</strong> Veel servers sturen standaard mee welke software en welke versie ze gebruiken, bijvoorbeeld <code>Apache/2.4.41</code> of <code>PHP/7.4</code>. Daarmee kan iedereen, ook een hacker, zien welke van je software verouderd is. Zo laten hackers zien welke software je site gebruikt: ze hoeven het alleen maar te lezen.</p>
+        <p><strong>Waarom is dit belangrijk?</strong> Veel servers sturen standaard mee welke software en welke versie ze gebruiken, bijvoorbeeld <code>Apache/2.4.41</code> of <code>PHP/7.4</code>. Daarmee kan iedereen, ook een hacker, zien welke van je software verouderd is. Zo zien hackers welke software je site gebruikt: ze hoeven het alleen maar te lezen.</p>
         <p><strong>Wat kun je nu doen?</strong> Laat je hostingpartij of webbouwer de versienummers verbergen. Belangrijker nog: zorg dat de software up-to-date is, dan maakt het minder uit wat er zichtbaar is.</p>
 
         <h2>Website beveiligen zonder technische kennis</h2>
-        <p>Je hoeft dit niet allemaal zelf te kunnen. Wel helpt het als je weet wat je moet vragen. Daarvoor is Hackwijzer gemaakt: je doet een <Scan />, krijgt een cijfer van A tot F met uitleg per punt, en stuurt de link naar je webbouwer of hostingpartij. Die weet dan precies wat er moet gebeuren.</p>
+        <p>Je hoeft dit niet allemaal zelf te kunnen. Wel helpt het als je weet wat je moet vragen. Daarvoor is Hackwijzer gemaakt: je doet een <Scan />, krijgt een cijfer van A tot F met uitleg per punt, en stuurt de link naar je webbouwer of hostingpartij. Die weet dan precies wat er moet gebeuren. Wil je weten wat professionele hulp kost? Lees <Link href="/artikelen/kosten-website-beveiligen-mkb">wat het kost om je website te beveiligen</Link>.</p>
       </>
     ),
   },
   {
     slug: 'kosten-website-beveiligen-mkb',
-    titel: 'Wat kost het om je website te laten beveiligen? Zelf checken, laten monitoren of een ethische hacker',
+    titel: 'Wat kost het om je website te beveiligen?',
     seotitel: 'Kosten website beveiligen voor het mkb',
     kort: 'Wat kost website-beveiliging?',
     omschrijving: 'Van gratis zelf checken tot een pentest door een ethische hacker: wat kost website-beveiliging voor kleine ondernemers, en wat heb je echt nodig?',
@@ -225,6 +242,7 @@ export const ARTICLES: Article[] = [
     iso: '2026-12-19',
     inhoud: () => (
       <>
+        <p>Zelf checken, laten monitoren of een ethische hacker inhuren: dit zijn de opties en wat ze ongeveer kosten.</p>
         <p className="short"><strong>Kort antwoord:</strong> voor de meeste kleine ondernemers is een goede basis gratis of goedkoop: een gratis scan, automatische updates en een goed wachtwoordbeleid. Een pentest door een ethische hacker kost al snel honderden tot duizenden euro&apos;s en is vooral zinvol als je veel klantgegevens of betalingen verwerkt.</p>
 
         <h2>Drie niveaus, van gratis tot maatwerk</h2>
@@ -250,15 +268,16 @@ export const ARTICLES: Article[] = [
 
         <h2>Checklist website-beveiliging voor het mkb</h2>
         <ul>
-          <li>Geldig certificaat met automatisch verlengen</li>
+          <li>Geldig certificaat met automatisch verlengen (<Link href="/artikelen/ssl-certificaat-en-https-uitleg">uitleg over SSL en het slotje</Link>)</li>
           <li>Alle bezoekers automatisch naar https</li>
-          <li>CMS, plugins en thema&apos;s automatisch bijgewerkt</li>
+          <li>CMS, plugins en thema&apos;s automatisch bijgewerkt (<Link href="/artikelen/meest-voorkomende-website-lekken">waarom dat zo belangrijk is</Link>)</li>
           <li>Ongebruikte plugins en oude beheerders verwijderd</li>
           <li>Unieke wachtwoorden en tweestapsverificatie</li>
           <li>Automatische back-ups op een andere plek dan je website</li>
           <li>Beveiligingsinstellingen (security headers) aan</li>
           <li>SPF en DMARC voor je maildomein, tegen nepmail uit jouw naam</li>
-          <li>Elke maand een controle, bijvoorbeeld met de <Scan /></li>
+          <li>Elke maand een controle, bijvoorbeeld met de <Scan /> (<Link href="/scanner">zo werkt onze scanner</Link>)</li>
+          <li>Een plan voor als het misgaat: <Link href="/artikelen/website-gehackt-controleren">wat te doen als je website gehackt is</Link></li>
         </ul>
 
         <h2>Wie kan mijn website veilig maken?</h2>

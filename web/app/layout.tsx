@@ -11,16 +11,16 @@ const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit', weight: [
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: 'Hackwijzer: is mijn website veilig? Gratis check van A tot F', template: '%s | Hackwijzer' },
+  title: { default: 'Is mijn website veilig? Gratis website check | Hackwijzer', template: '%s | Hackwijzer' },
   description: SITE.omschrijving,
   openGraph: { siteName: 'Hackwijzer', locale: 'nl_NL', type: 'website' },
-  alternates: { canonical: '/' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="nl" className={`${inter.variable} ${outfit.variable}`}>
       <body>
+        <a href="#inhoud" className="skip">Naar de inhoud</a>
         <header className="site-head">
           <div className="wrap">
             <Link href="/" className="logo" aria-label="Hackwijzer, naar de startpagina"><Logo /></Link>
@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </nav>
           </div>
         </header>
-        <main>{children}</main>
+        <main id="inhoud">{children}</main>
         <footer className="site-foot">
           <div className="wrap">
             <div className="foot-grid">
@@ -41,13 +41,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <p>{SITE.slogan} Een gratis veiligheidscheck voor je website, in helder Nederlands.</p>
               </div>
               <div>
-                <h3>Lezen</h3>
+                <p className="foot-title">Lezen</p>
                 <ul>
                   {ARTICLES.map((a) => <li key={a.slug}><Link href={`/artikelen/${a.slug}`}>{a.kort}</Link></li>)}
                 </ul>
               </div>
               <div>
-                <h3>Hackwijzer</h3>
+                <p className="foot-title">Hackwijzer</p>
                 <ul>
                   <li><Link href="/over">Over Hackwijzer</Link></li>
                   <li><Link href="/scanner">Hoe we scannen</Link></li>

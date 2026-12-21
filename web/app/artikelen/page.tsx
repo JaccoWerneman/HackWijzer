@@ -16,7 +16,7 @@ export default function Page() {
       <div className="cards">
         {ARTICLES.map((a) => (
           <Link key={a.slug} href={`/artikelen/${a.slug}`} className="card">
-            <h3>{a.titel}</h3>
+            <h2 className="card-title">{a.titel}</h2>
             <p>{a.omschrijving}</p>
             <span className="more">Lees verder →</span>
           </Link>
