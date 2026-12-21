@@ -7,5 +7,24 @@ export async function getScan(id: string) {
   const [s] = await sql`select id, hostnaam, status, huidige_stap, cijfer, punten, resultaat, fout, aangemaakt_op, klaar_op,
       (select count(*)::int from hackwijzer.scans w where w.status = 'wacht' and w.aangemaakt_op < s.aangemaakt_op) as voor_jou
     from hackwijzer.scans s where id = ${id}`;
-  return s ? JSON.parse(JSON.stringify(s)) : null;
+  if (!s) return null;
+  const scan = JSON.parse(JSON.stringify(s));
+  scan.vorige = null;
+  if (scan.status === 'klaar' && scan.resultaat) {
+    // Vorige afgeronde scan van hetzelfde domein, voor een voor-en-na. Alleen cijfer en aantallen, geen link.
+    const [v] = await sql`select cijfer, punten, resultaat, klaar_op from hackwijzer.scans
+      where hostnaam = ${scan.hostnaam} and status = 'klaar' and aangemaakt_op < ${s.aangemaakt_op}
+      order by aangemaakt_op desc limit 1`;
+    if (v?.resultaat) {
+      type F = { sleutel: string; ok: boolean; ernst: string };
+      const problemen = (r: { findings: F[] }) => new Set(r.findings.filter((f) => !f.ok && f.ernst !== 'info').map((f) => f.sleutel));
+      const oud = problemen(v.resultaat), nieuw = problemen(scan.resultaat);
+      scan.vorige = {
+        cijfer: v.cijfer, punten: v.punten, klaar_op: JSON.parse(JSON.stringify(v.klaar_op)),
+        opgelost: [...oud].filter((k) => !nieuw.has(k)).length,
+        nieuw: [...nieuw].filter((k) => !oud.has(k)).length,
+      };
+    }
+  }
+  return scan;
 }

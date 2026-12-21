@@ -1,3 +1,4 @@
+import Link from 'next/link';
 // Onderdelen voor de voorpagina: voorbeeldrapport, iconen en "voor wie".
 
 const svg = { width: 28, height: 28, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
@@ -13,9 +14,9 @@ export const Icon = {
 };
 
 const VOORBEELD = [
-  { ernst: 'hoog', ico: '!', titel: 'Je site stuurt bezoekers niet automatisch naar de veilige versie (https)', tag: 'Belangrijk' },
-  { ernst: 'middel', ico: '!', titel: 'Verouderde WordPress-versie zichtbaar (6.2), met bekende lekken', tag: 'Aanpakken' },
-  { ernst: 'laag', ico: '!', titel: 'Geen DMARC: oplichters kunnen makkelijker mail uit jouw naam sturen', tag: 'Klein punt' },
+  { ernst: 'hoog', ico: '!', titel: 'Je site stuurt bezoekers niet automatisch naar de veilige versie (https)', tag: '+15 punten' },
+  { ernst: 'hoog', ico: '!', titel: 'Verouderde WordPress-versie (6.2), met bekende lekken', tag: '+15 punten' },
+  { ernst: 'middel', ico: '!', titel: 'Geen DMARC: oplichters kunnen makkelijker mail uit jouw naam sturen', tag: '+5 punten' },
   { ernst: 'ok', ico: '✓', titel: 'Certificaat geldig tot 14 maart 2027', tag: 'In orde' },
 ];
 
@@ -28,7 +29,7 @@ export function VoorbeeldRapport() {
           <div className="big-grade g-D small">D</div>
           <div>
             <strong className="sample-host">bakkerijvoorbeeld.nl</strong>
-            <p>Duidelijke zwakke plekken · 66 van de 100 punten</p>
+            <p>Duidelijke zwakke plekken · 63 van de 100 punten</p>
           </div>
         </div>
         {VOORBEELD.map((f) => (
@@ -38,7 +39,7 @@ export function VoorbeeldRapport() {
             <span className="tag">{f.tag}</span>
           </div>
         ))}
-        <p className="sample-more">Per punt: waarom het belangrijk is en wat je eraan doet.</p>
+        <p className="sample-more">Per punt: waarom het belangrijk is, wat je eraan doet en een kant-en-klaar bericht voor je webbouwer. <Link href="/voorbeeld">Bekijk het hele voorbeeldrapport</Link></p>
       </div>
       <span className="sample-label">Voorbeeld</span>
     </div>
@@ -49,15 +50,15 @@ export function VoorWie() {
   const items = [
     { icon: Icon.persoon, titel: 'Zzp’ers en kleine bedrijven', tekst: 'Je website is je visitekaartje, maar je hebt geen IT-afdeling. Wij vertellen in gewone taal of het goed zit en wat je kunt doen.' },
     { icon: Icon.winkel, titel: 'Webwinkels', tekst: 'Klanten vullen bij jou hun gegevens in. Een slotje dat niet klopt of verouderde software kost vertrouwen en omzet.' },
-    { icon: Icon.code, titel: 'Webbouwers', tekst: 'Controleer in één minuut de sites van je klanten en stuur een helder rapport door, of gebruik het als start van een gesprek.' },
-  ];
+    { icon: Icon.code, titel: 'Webbouwers', tekst: 'Controleer in één minuut de sites van je klanten en stuur een helder rapport door, of gebruik het als start van een gesprek.', link: '/voor-webbouwers' },
+  ] as { icon: () => React.JSX.Element; titel: string; tekst: string; link?: string }[];
   return (
     <div className="cards">
-      {items.map(({ icon: I, titel, tekst }) => (
+      {items.map(({ icon: I, titel, tekst, link }) => (
         <div key={titel} className="card">
           <span className="card-ico"><I /></span>
           <h3>{titel}</h3>
-          <p>{tekst}</p>
+          <p>{tekst}{link && <> <Link href={link}>Lees hoe dat werkt</Link></>}</p>
         </div>
       ))}
     </div>

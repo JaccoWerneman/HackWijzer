@@ -23,6 +23,7 @@ export function GratisBanner({ cijfer }: { cijfer: string }) {
 
 export function Upsell({ cijfer, hostnaam, scanId, aantalProblemen }: { cijfer: string; hostnaam: string; scanId: string; aantalProblemen: number }) {
   const slecht = SLECHT.includes(cijfer);
+  const goed = cijfer === 'A' || cijfer === 'B';
   const [keuze, setKeuze] = useState<Keuze | null>(null);
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
@@ -55,7 +56,9 @@ export function Upsell({ cijfer, hostnaam, scanId, aantalProblemen }: { cijfer: 
     }
   }
 
-  const intro = slecht
+  const intro = goed
+    ? `Je basis staat goed: een ${cijfer}. Maar een website verandert: er komen updates, plugins en nieuwe lekken bij, en een certificaat of instelling kan zonder waarschuwing stoppen. Met maandelijkse bewaking scannen we je site elke maand opnieuw en krijg je een seintje zodra er iets verslechtert.`
+    : slecht
     ? `Je website kreeg een ${cijfer}. We vonden ${aantalProblemen} ${aantalProblemen === 1 ? 'punt' : 'punten'} aan de buitenkant, en dat is vaak niet alles: wie de voordeur open laat, heeft meestal ook binnen iets laten liggen. Hackers gebruiken juist wat deze gratis scan niet ziet, zoals verouderde plugins en vergeten bestanden.`
     : aantalProblemen > 0
       ? `We vonden ${aantalProblemen} ${aantalProblemen === 1 ? 'punt' : 'punten'} aan de buitenkant. Maar veel hacks bij kleine websites komen binnen via verouderde plugins, vergeten bestanden en open inlogpagina’s. Dat kan deze gratis scan niet zien.`
@@ -70,7 +73,7 @@ export function Upsell({ cijfer, hostnaam, scanId, aantalProblemen }: { cijfer: 
   return (
     <section id="volledig" className={`upsell${slecht ? ' urgent' : ''}`}>
       <p className="eyebrow">Dit was de gratis versie</p>
-      <h2>{slecht ? 'Laat zien wat er achter de voordeur gebeurt' : 'Weet ook wat er binnen aan de hand is'}</h2>
+      <h2>{goed ? 'Houd het zo: laat je site elke maand bewaken' : slecht ? 'Laat zien wat er achter de voordeur gebeurt' : 'Weet ook wat er binnen aan de hand is'}</h2>
       <p>{intro}</p>
 
       <Vergelijking />
@@ -78,8 +81,11 @@ export function Upsell({ cijfer, hostnaam, scanId, aantalProblemen }: { cijfer: 
       <p className="form-note">Omdat de volledige check dieper kijkt, vragen we eerst een simpel bewijs dat de website van jou is. Zo kan niemand andermans site onderzoeken.</p>
 
       <div className="upsell-actions">
-        <button type="button" className={`btn btn-green${keuze === 'eenmalig' ? ' active' : ''}`} onClick={() => kies('eenmalig')}>Ik wil de volledige check</button>
-        {slecht ? (
+        {goed && (
+          <button type="button" className={`btn btn-green${keuze === 'maandelijks' ? ' active' : ''}`} onClick={() => kies('maandelijks')}>Elke maand laten bewaken ({PRIJS.wachter})</button>
+        )}
+        <button type="button" className={`btn ${goed ? 'btn-light' : 'btn-green'}${keuze === 'eenmalig' ? ' active' : ''}`} onClick={() => kies('eenmalig')}>Ik wil de volledige check</button>
+        {goed ? null : slecht ? (
           <button type="button" className={`btn btn-light${keuze === 'herstel' ? ' active' : ''}`} onClick={() => kies('herstel')}>Laat het voor me oplossen</button>
         ) : (
           <button type="button" className={`btn btn-light${keuze === 'maandelijks' ? ' active' : ''}`} onClick={() => kies('maandelijks')}>Elke maand laten bewaken</button>

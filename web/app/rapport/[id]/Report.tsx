@@ -3,14 +3,17 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ScanForm } from '@/components/ScanForm';
 import { GratisBanner, Upsell } from './Upsell';
+import { Vergelijking } from '@/components/Vergelijking';
+import { winst } from '@/lib/cijfer';
 
 type Finding = {
   sleutel: string; detail: string | null; groep: string; groep_titel: string; ok: boolean;
-  ernst: 'ok' | 'info' | 'laag' | 'middel' | 'hoog' | 'kritiek'; titel: string; uitleg: string | null; oplossing: string | null; aftrek: number;
+  ernst: 'ok' | 'info' | 'laag' | 'middel' | 'hoog' | 'kritiek'; titel: string; uitleg: string | null; oplossing: string | null; aftrek: number; plafond?: string | null;
 };
 export type Scan = {
   id: string; hostnaam: string; status: 'wacht' | 'bezig' | 'klaar' | 'mislukt' | 'geannuleerd'; huidige_stap: string | null;
   cijfer: string | null; punten: number | null; fout: string | null; klaar_op: string | null; voor_jou: number;
+  vorige?: { cijfer: string; punten: number; klaar_op: string | null; opgelost: number; nieuw: number } | null;
   resultaat: { findings: Finding[]; meta: { gescand_op: string; eind_url?: string; certificaat?: { geldig_tot: string | null; uitgever: string | null } } } | null;
 };
 
@@ -40,10 +43,11 @@ const ICO: Record<string, string> = { ok: '✓', info: 'i', laag: '!', middel: '
 
 const BEZIG = (s: Scan | null) => !s || s.status === 'wacht' || s.status === 'bezig';
 
-export function Report({ id, initial = null }: { id: string; initial?: Scan | null }) {
+export function Report({ id, initial = null, voorbeeld = false }: { id: string; initial?: Scan | null; voorbeeld?: boolean }) {
   const [scan, setScan] = useState<Scan | null>(initial);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<'link' | 'bericht' | null>(null);
+  const [toonBericht, setToonBericht] = useState(false);
 
   useEffect(() => {
     let stop = false;
@@ -107,9 +111,21 @@ export function Report({ id, initial = null }: { id: string; initial?: Scan | nu
   }
   for (const g of groups) g.items.sort((a, b) => Number(a.ok) - Number(b.ok) || b.aftrek - a.aftrek);
   const date = new Date(scan.resultaat.meta.gescand_op).toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Amsterdam' });
-  const link = typeof window !== 'undefined' ? window.location.href : '';
-  const mail = `mailto:?subject=${encodeURIComponent(`Veiligheidsrapport ${scan.hostnaam}`)}&body=${encodeURIComponent(
-    `Hoi,\n\nIk heb mijn website ${scan.hostnaam} laten controleren door Hackwijzer en kreeg een ${scan.cijfer}. Kun je naar deze punten kijken?\n\n${top.map((t) => `- ${t.titel}`).join('\n')}\n\nHet volledige rapport met uitleg per punt:\n${link}\n`)}`;
+  const link = typeof window !== 'undefined' ? window.location.href.split('#')[0] : '';
+  const bericht = `Hoi,\n\nIk heb mijn website ${scan.hostnaam} laten controleren door Hackwijzer en kreeg een ${scan.cijfer} (${scan.punten} van de 100 punten). Kun je naar deze punten kijken?\n\n${
+    (top.length ? top : problems).map((t) => `- ${t.titel}${t.oplossing ? `\n  Wat er moet gebeuren: ${t.oplossing}` : ''}`).join('\n') || '- Er zijn geen belangrijke punten gevonden.'
+  }\n\nHet volledige rapport met uitleg per punt:\n${link}\n\nKun je me laten weten wat het kost en wanneer het klaar kan zijn?\n\nGroet,\n`;
+  const mail = `mailto:?subject=${encodeURIComponent(`Veiligheidsrapport ${scan.hostnaam}`)}&body=${encodeURIComponent(bericht)}`;
+  const kopieer = (tekst: string, wat: 'link' | 'bericht') => { navigator.clipboard?.writeText(tekst).then(() => setCopied(wat)).catch(() => setToonBericht(true)); };
+  const printen = () => {
+    document.querySelectorAll('details.finding').forEach((d) => d.setAttribute('open', ''));
+    window.print();
+  };
+  const Winst = ({ f }: { f: Finding }) => {
+    const w = winst(findings, f);
+    if (w.punten <= 0 && w.van === w.naar) return null;
+    return <span className="winst">+{w.punten} {w.punten === 1 ? 'punt' : 'punten'}{w.naar !== w.van ? ` → ${w.naar}` : ''}</span>;
+  };
 
   return (
     <div className="wrap narrow">
@@ -122,26 +138,62 @@ export function Report({ id, initial = null }: { id: string; initial?: Scan | nu
         </div>
       </div>
 
-      <GratisBanner cijfer={scan.cijfer} />
+      {voorbeeld ? (
+        <div className="free-banner"><span className="pill">Voorbeeld</span><span>Dit is een voorbeeldrapport van een verzonnen bakkerij. Zo ziet jouw rapport eruit na een <Link href="/">gratis scan</Link>.</span></div>
+      ) : <GratisBanner cijfer={scan.cijfer} />}
+
+      {scan.vorige && (
+        <div className="voor-na">
+          <span><span className={`mini-grade g-${scan.vorige.cijfer}`}>{scan.vorige.cijfer}</span> {scan.vorige.punten}</span>
+          <span aria-hidden="true">→</span>
+          <span><span className={`mini-grade g-${scan.cijfer}`}>{scan.cijfer}</span> {scan.punten}</span>
+          <span className="voor-na-tekst">
+            Vergeleken met je vorige scan{scan.vorige.klaar_op ? ` van ${new Date(scan.vorige.klaar_op).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', timeZone: 'Europe/Amsterdam' })}` : ''}:{' '}
+            {scan.vorige.opgelost > 0 ? `${scan.vorige.opgelost} ${scan.vorige.opgelost === 1 ? 'punt' : 'punten'} opgelost` : 'nog niets opgelost'}
+            {scan.vorige.nieuw > 0 ? `, ${scan.vorige.nieuw} nieuw` : ''}.
+          </span>
+        </div>
+      )}
 
       {top.length > 0 ? (
         <>
           <h2 style={{ marginTop: '1.4em' }}>Pak deze punten als eerste aan</h2>
-          <ol className="top3">{top.map((f) => <li key={f.sleutel}>{f.titel}</li>)}</ol>
+          <ol className="top3">{top.map((f) => <li key={f.sleutel}>{f.titel} <Winst f={f} /></li>)}</ol>
+          <p className="form-note">Achter elk punt zie je hoeveel punten het oplossen ervan oplevert, en of je cijfer dan stijgt.</p>
         </>
       ) : (
         <div className="notice"><p><strong>Netjes!</strong> We vonden geen belangrijke zwakke plekken in wat van buitenaf zichtbaar is.</p></div>
       )}
 
-      <div className="share">
-        <button className="btn btn-ghost" type="button" onClick={() => { navigator.clipboard?.writeText(link); setCopied(true); }}>
-          {copied ? 'Link gekopieerd' : 'Kopieer link naar dit rapport'}
+      <div className="share no-print">
+        <button className="btn btn-green" type="button" onClick={() => { setToonBericht(true); kopieer(bericht, 'bericht'); }}>
+          {copied === 'bericht' ? 'Bericht gekopieerd' : 'Kopieer bericht voor je webbouwer'}
         </button>
-        <a className="btn btn-ghost" href={mail}>Stuur naar je webbouwer</a>
+        <button className="btn btn-ghost" type="button" onClick={() => kopieer(link, 'link')}>
+          {copied === 'link' ? 'Link gekopieerd' : 'Kopieer link'}
+        </button>
+        <a className="btn btn-ghost" href={mail}>Open in je mail</a>
+        <button className="btn btn-ghost" type="button" onClick={printen}>Bewaar als pdf</button>
       </div>
-      <p className="form-note">Dit rapport is privé: alleen wie de link heeft, kan het zien. We bewaren het 90 dagen.</p>
+      {toonBericht && (
+        <div className="bericht no-print">
+          <label htmlFor="bericht-tekst"><strong>Je bericht</strong> (al gekopieerd; plak het in je mail, WhatsApp of e-mailprogramma)</label>
+          <textarea id="bericht-tekst" readOnly rows={10} value={bericht} onFocus={(e) => e.currentTarget.select()} />
+        </div>
+      )}
+      <p className="form-note no-print">{voorbeeld ? 'Bij je eigen rapport kun je met deze knoppen het rapport delen, een kant-en-klaar bericht kopiëren of een pdf bewaren.' : 'Dit rapport is privé: alleen wie de link heeft, kan het zien. We bewaren het 90 dagen.'}</p>
 
-      <Upsell cijfer={scan.cijfer} hostnaam={scan.hostnaam} scanId={scan.id} aantalProblemen={problems.filter((f) => f.ernst !== 'info').length} />
+      {voorbeeld ? (
+        <section className="upsell no-print">
+          <p className="eyebrow">Dit was de gratis versie</p>
+          <h2>Gratis scan of volledige check?</h2>
+          <Vergelijking binnenkort />
+          <h2>Bekijk nu je eigen website</h2>
+          <ScanForm />
+        </section>
+      ) : (
+        <Upsell cijfer={scan.cijfer} hostnaam={scan.hostnaam} scanId={scan.id} aantalProblemen={problems.filter((f) => f.ernst !== 'info').length} />
+      )}
 
       <h2 style={{ marginTop: '1.6em' }}>Alle resultaten van de gratis scan</h2>
 
@@ -161,6 +213,7 @@ export function Report({ id, initial = null }: { id: string; initial?: Scan | nu
               <summary>
                 <span className={`ico ico-${f.ernst}`} aria-hidden="true">{ICO[f.ernst]}</span>
                 <span className="ttl">{f.titel}</span>
+                <Winst f={f} />
                 <span className="tag">{ERNST_LABEL[f.ernst]}</span>
               </summary>
               <div className="body">
@@ -177,14 +230,16 @@ export function Report({ id, initial = null }: { id: string; initial?: Scan | nu
       ))}
 
 
-      <div className="notice"><p><strong>Dit was de gratis basisscan.</strong> Wil je ook weten wat er achter de voordeur zit? <a href="#volledig">Bekijk de volledige check</a>.</p></div>
+      <div className="notice no-print"><p><strong>Dit was de gratis basisscan.</strong> Wil je ook weten wat er achter de voordeur zit? <a href="#volledig">Bekijk de volledige check</a>.</p></div>
 
       <div className="notice warn">
         <p><strong>Geen garantie.</strong> Deze scan kijkt alleen naar wat van buitenaf zichtbaar is, op één moment. Een goede score betekent niet dat je site niet gehackt kan worden. Zie de <Link href="/voorwaarden">voorwaarden en disclaimer</Link>.</p>
       </div>
 
-      <h2>Nog een website controleren?</h2>
-      <ScanForm label="Controleer" />
+      <div className="no-print">
+        <h2>Nog een website controleren?</h2>
+        <ScanForm label="Controleer" />
+      </div>
     </div>
   );
 }
