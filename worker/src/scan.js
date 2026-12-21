@@ -163,13 +163,16 @@ export function wwwVariant(host) {
 // Oordeel over de andere variant. altTls: uitkomst van tlsProbe (of null), eindHost: waar de
 // andere variant uiteindelijk uitkomt (of null als die niet te laden was), hoofdHost: waar het
 // gescande adres zelf uitkomt.
-export function oordeelWww({ alt, altTls, eindHost, hoofdHost }) {
+export function oordeelWww({ host, alt, altTls, eindHost, hoofdHost }) {
   if (altTls && altTls.ok && !altTls.authorized) {
     return ['www.cert', `${alt} geeft een certificaatfout (${altTls.authError || 'ongeldig'}).`];
   }
   if (altTls && !altTls.ok) return ['www.cert', `${alt} heeft geen werkende beveiligde verbinding.`];
   if (!eindHost) return null; // niet te laden: geen oordeel
-  if (eindHost === hoofdHost) return ['www.ok', `${alt} stuurt door naar ${hoofdHost}.`];
+  if (eindHost === hoofdHost) {
+    // Woont de site op de andere variant, dan is het gescande adres juist degene die doorstuurt.
+    return ['www.ok', alt === hoofdHost && host ? `${host} stuurt door naar ${alt}.` : `${alt} stuurt door naar ${hoofdHost}.`];
+  }
   if (eindHost === alt && hoofdHost !== alt) return ['www.dubbel', `${alt} en ${hoofdHost} tonen allebei de site, zonder door te sturen.`];
   return null; // komt ergens anders uit: geen oordeel
 }
@@ -308,7 +311,7 @@ export async function runPassiveScan(host, { onStep = () => {} } = {}) {
         const r = await fetchFollow(`${altTls.ok ? 'https' : 'http'}://${alt}/`, { maxBody: 50000, timeout: 8000 });
         eindHost = new URL(r.final.url).hostname;
       } catch { /* niet te laden */ }
-      const o = oordeelWww({ alt, altTls, eindHost, hoofdHost: new URL(page.url).hostname });
+      const o = oordeelWww({ host, alt, altTls, eindHost, hoofdHost: new URL(page.url).hostname });
       if (o) add(o[0], o[1]);
     }
   }

@@ -47,6 +47,7 @@ test('met en zonder www', () => {
   const goed = { ok: true, authorized: true };
   assert.equal(oordeelWww({ alt: 'www.a.nl', altTls: goed, eindHost: 'a.nl', hoofdHost: 'a.nl' })[0], 'www.ok');
   assert.equal(oordeelWww({ alt: 'a.nl', altTls: goed, eindHost: 'www.a.nl', hoofdHost: 'www.a.nl' })[0], 'www.ok');
+  assert.equal(oordeelWww({ host: 'www.a.nl', alt: 'a.nl', altTls: goed, eindHost: 'a.nl', hoofdHost: 'a.nl' })[1], 'www.a.nl stuurt door naar a.nl.');
   // gescand zonder www, maar de site woont op www: de www-variant is dan het hoofdadres
   assert.equal(oordeelWww({ alt: 'www.a.nl', altTls: goed, eindHost: 'www.a.nl', hoofdHost: 'www.a.nl' })[0], 'www.ok');
   assert.equal(oordeelWww({ alt: 'www.a.nl', altTls: goed, eindHost: 'www.a.nl', hoofdHost: 'a.nl' })[0], 'www.dubbel');
