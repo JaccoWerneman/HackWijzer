@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Fragment } from 'react';
-import { ARTICLES, type Article } from '@/lib/articles';
-import { onderwerpVan, leestijd } from '@/lib/onderwerpen';
-import { Icon } from '@/components/HomeExtras';
+import { ARTICLES } from '@/lib/articles';
+import { Illustratie, leestijd, themaVan } from '@/lib/themas';
+import { ArtikelKaart } from '@/components/ArtikelKaart';
 import { ScanForm } from '@/components/ScanForm';
 
 export const metadata: Metadata = {
@@ -12,33 +12,13 @@ export const metadata: Metadata = {
   alternates: { canonical: '/artikelen' },
 };
 
-const START = '2026-12-19';
-
-function Tegel({ a, groot = false }: { a: Article; groot?: boolean }) {
-  const o = onderwerpVan(a.onderwerp);
-  const I = Icon[o.icoon as keyof typeof Icon] ?? Icon.boek;
-  return (
-    <div className={groot ? 'art-tegel groot' : 'art-tegel'} style={{ background: o.zacht, color: o.kleur }} aria-hidden="true">
-      <I />
-    </div>
-  );
-}
-
-function Meta({ a }: { a: Article }) {
-  const o = onderwerpVan(a.onderwerp);
-  const min = leestijd(a.slug);
-  return (
-    <p className="art-meta">
-      <span className="art-label" style={{ color: o.kleur }}>{o.label}</span>
-      {min && <span>{min} min lezen</span>}
-    </p>
-  );
-}
+const UITGELICHT = 'website-gehackt-controleren';
 
 export default function Page() {
-  const opDatum = [...ARTICLES].sort((x, y) => (y.gepubliceerd ?? START).localeCompare(x.gepubliceerd ?? START));
-  const uitgelicht = opDatum[0];
-  const rest = ARTICLES.filter((a) => a.slug !== uitgelicht.slug);
+  const uit = ARTICLES.find((a) => a.slug === UITGELICHT) ?? ARTICLES[0];
+  const rest = ARTICLES.filter((a) => a.slug !== uit.slug);
+  const t = themaVan(uit.thema);
+  const min = leestijd(uit.slug);
 
   return (
     <>
@@ -51,18 +31,17 @@ export default function Page() {
       </section>
 
       <div className="wrap art-lijst">
-        <Link href={`/artikelen/${uitgelicht.slug}`} className="art-uit">
-          <Tegel a={uitgelicht} groot />
+        <Link href={`/artikelen/${uit.slug}`} className="art-uit">
+          <div className="art-uit-beeld" style={{ background: t.bg }}><Illustratie thema={uit.thema} /></div>
           <div className="art-uit-tekst">
-            <p className="art-nieuw">Nieuwste artikel</p>
-            <h2>{uitgelicht.titel}</h2>
-            <p className="art-oms">{uitgelicht.omschrijving}</p>
-            <Meta a={uitgelicht} />
+            <p className="ak-kaart-meta"><span style={{ color: t.ac }}>{t.label}</span>{min && <span>{min} min lezen</span>}</p>
+            <h2>{uit.titel}</h2>
+            <p className="art-oms">{uit.omschrijving}</p>
             <span className="more">Lees verder →</span>
           </div>
         </Link>
 
-        <div className="art-grid">
+        <div className="ak-kaarten art-grid">
           {rest.map((a, i) => (
             <Fragment key={a.slug}>
               {i === 3 && (
@@ -71,16 +50,10 @@ export default function Page() {
                     <h2>Hoe staat jouw website ervoor?</h2>
                     <p>Lezen is goed, zelf kijken is beter. De gratis scan geeft je in een minuut een cijfer en per punt wat je kunt doen.</p>
                   </div>
-                  <div className="h2-form"><ScanForm naam="scan-art" notitie={false} /></div>
+                  <div className="h2-form"><ScanForm notitie={false} /></div>
                 </div>
               )}
-              <Link href={`/artikelen/${a.slug}`} className="art-kaart">
-                <Tegel a={a} />
-                <Meta a={a} />
-                <h2>{a.titel}</h2>
-                <p className="art-oms">{a.omschrijving}</p>
-                <span className="more">Lees verder →</span>
-              </Link>
+              <ArtikelKaart a={a} />
             </Fragment>
           ))}
         </div>

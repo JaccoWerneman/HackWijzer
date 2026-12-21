@@ -1,9 +1,10 @@
 'use client';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-export function ScanForm({ autoFocus = false, label = 'Controleer mijn website', naam = 'scan', notitie = true }: { autoFocus?: boolean; label?: string; naam?: string; notitie?: boolean }) {
+export function ScanForm({ autoFocus = false, label = 'Controleer mijn website', notitie = true }: { autoFocus?: boolean; label?: string; /** @deprecated id's zijn nu altijd uniek via useId */ naam?: string; notitie?: boolean }) {
   const router = useRouter();
+  const naam = `scan${useId().replace(/:/g, '')}`;
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

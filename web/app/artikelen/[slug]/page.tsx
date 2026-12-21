@@ -3,6 +3,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ARTICLES, getArticle } from '@/lib/articles';
 import { ScanForm } from '@/components/ScanForm';
+import { ArtikelKaart } from '@/components/ArtikelKaart';
+import { CijferRij } from '@/components/artikel';
+import { TocInklap } from '@/components/TocInklap';
+import { Illustratie, leestijd, themaVan } from '@/lib/themas';
 import { SITE } from '@/lib/site';
 
 export function generateStaticParams() {
@@ -45,18 +49,40 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       },
     ],
   };
+  const t = themaVan(a.thema);
+  const min = leestijd(a.slug);
+  const zelfde = ARTICLES.filter((x) => x.slug !== a.slug && x.thema === a.thema);
+  const leesOok = [...zelfde, ...ARTICLES.filter((x) => x.slug !== a.slug && x.thema !== a.thema)].slice(0, 3);
   return (
-    <article className="wrap narrow article">
+    <article className="wrap article">
       <nav className="crumbs" aria-label="Kruimelpad"><Link href="/">Home</Link> › <Link href="/artikelen">Artikelen</Link></nav>
-      <h1>{a.titel}</h1>
-      <div className="meta">Laatst gecontroleerd op {a.bijgewerkt}</div>
-      {a.inhoud()}
-      <div className="scan-box">
-        <h2>Hoe veilig is jouw website?</h2>
-        <p>Doe de gratis scan en krijg binnen een minuut een cijfer van A tot F, met uitleg per punt.</p>
-        <ScanForm />
+      <header className="ak-kop">
+        <div className="ak-kop-tekst">
+          <p className="ak-thema">{t.label}</p>
+          <h1>{a.titel}</h1>
+          <p className="ak-kop-meta">Door {SITE.eigenaar}{min && <> · {min} min lezen</>} · gecontroleerd {a.bijgewerkt}</p>
+        </div>
+        <div className="ak-kop-beeld" style={{ background: t.bg }}><Illustratie thema={a.thema} /></div>
+      </header>
+      <div className="article-body">
+        {a.inhoud()}
+        <div className="scan-box ak-slot">
+          <div>
+            <h2>Hoe veilig is jouw website?</h2>
+            <p>Doe de gratis scan en krijg binnen een minuut een cijfer van A tot F, met uitleg per punt.</p>
+            <CijferRij />
+          </div>
+          <ScanForm />
+        </div>
+        <div className="author">Geschreven door {SITE.eigenaar}, maker van Hackwijzer. Hackwijzer maakt website-beveiliging begrijpelijk voor iedereen zonder IT-afdeling.</div>
       </div>
-      <div className="author">Geschreven door {SITE.eigenaar}, maker van Hackwijzer. Hackwijzer maakt website-beveiliging begrijpelijk voor iedereen zonder IT-afdeling.</div>
+      <section className="ak-leesook" aria-labelledby="leesook">
+        <h2 id="leesook">Lees ook</h2>
+        <div className="ak-kaarten">
+          {leesOok.map((x) => <ArtikelKaart key={x.slug} a={x} kop="h3" />)}
+        </div>
+      </section>
+      <TocInklap />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </article>
   );

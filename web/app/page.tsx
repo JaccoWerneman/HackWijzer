@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ArtikelKaart } from '@/components/ArtikelKaart';
 import { SITE } from '@/lib/site';
 import { ScanForm } from '@/components/ScanForm';
 import { Vergelijking } from '@/components/Vergelijking';
@@ -130,14 +131,8 @@ export default function Home() {
             <div><p className="h2-label">Lezen</p><h2>Beveiliging in gewone taal</h2></div>
             <Link href="/artikelen" className="h2-alle">Alle {ARTICLES.length} artikelen →</Link>
           </div>
-          <div className="h2-artikelen">
-            {ARTICLES.filter((a) => UITGELICHT.includes(a.slug)).map((a) => (
-              <Link key={a.slug} href={`/artikelen/${a.slug}`} className="h2-artikel">
-                <h3>{a.kort}</h3>
-                <p>{a.omschrijving}</p>
-                <span className="more">Lees verder →</span>
-              </Link>
-            ))}
+          <div className="ak-kaarten">
+            {UITGELICHT.map((slug) => ARTICLES.find((a) => a.slug === slug)).filter((a) => a !== undefined).map((a) => <ArtikelKaart key={a.slug} a={a} kop="h3" />)}
           </div>
         </div>
       </section>
