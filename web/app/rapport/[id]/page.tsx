@@ -1,5 +1,9 @@
 import type { Metadata } from 'next';
-import { Report } from './Report';
+import { notFound } from 'next/navigation';
+import { getScan } from '@/lib/scans';
+import { Report, type Scan } from './Report';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Je veiligheidsrapport',
@@ -8,5 +12,7 @@ export const metadata: Metadata = {
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <Report id={id} />;
+  const scan = (await getScan(id)) as Scan | null;
+  if (!scan) notFound();
+  return <Report id={id} initial={scan} />;
 }

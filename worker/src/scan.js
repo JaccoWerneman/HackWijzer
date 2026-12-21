@@ -90,8 +90,9 @@ export async function detectSoftware(headers, html) {
   const php = (powered + ' ' + server).match(/php\/([\d.]+)/i);
   if (php) {
     found.push({ naam: 'PHP', versie: php[1], bron: 'X-Powered-By-header' });
-    // PHP 8.1 en ouder krijgen geen beveiligingsupdates meer (8.1: sinds eind 2025).
-    if (cmpVersion(php[1], '8.2') < 0) outdated.push(`PHP ${php[1]} (krijgt geen beveiligingsupdates meer)`);
+    // PHP 8.1 en ouder krijgen geen beveiligingsupdates meer (8.1: sinds eind 2025, 8.2: per 31-12-2026).
+    const phpMin = Date.now() >= Date.UTC(2027, 0, 1) ? '8.3' : '8.2';
+    if (cmpVersion(php[1], phpMin) < 0) outdated.push(`PHP ${php[1]} (krijgt geen beveiligingsupdates meer)`);
   }
   const asp = powered.match(/asp\.net/i) && headers['x-aspnet-version'];
   if (asp) found.push({ naam: 'ASP.NET', versie: String(headers['x-aspnet-version']), bron: 'X-AspNet-Version-header' });

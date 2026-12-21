@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ARTICLES } from '@/lib/articles';
 
 export const metadata: Metadata = {
-  title: 'Artikelen over website-beveiliging in gewone taal',
+  title: 'Website-beveiliging in gewone taal: artikelen',
   description: 'Uitleg over gehackte websites, het slotje, zwakke plekken en kosten van beveiliging. Zonder vakjargon, voor ondernemers en particulieren.',
   alternates: { canonical: '/artikelen' },
 };
@@ -16,7 +16,7 @@ export default function Page() {
       <div className="cards">
         {ARTICLES.map((a) => (
           <Link key={a.slug} href={`/artikelen/${a.slug}`} className="card">
-            <h3>{a.titel}</h3>
+            <h2 className="card-title">{a.titel}</h2>
             <p>{a.omschrijving}</p>
             <span className="more">Lees verder →</span>
           </Link>

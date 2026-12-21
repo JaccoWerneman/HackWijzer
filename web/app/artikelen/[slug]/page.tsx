@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ARTICLES, getArticle } from '@/lib/articles';
 import { ScanForm } from '@/components/ScanForm';
@@ -23,13 +24,30 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const a = getArticle((await params).slug);
   if (!a) notFound();
+  const url = `${SITE.url}/artikelen/${a.slug}`;
   const jsonLd = {
-    '@context': 'https://schema.org', '@type': 'Article', headline: a.titel, description: a.omschrijving,
-    inLanguage: 'nl-NL', dateModified: a.iso, author: { '@type': 'Person', name: SITE.eigenaar },
-    publisher: { '@type': 'Organization', name: 'Hackwijzer', url: SITE.url },
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article', headline: a.titel, description: a.omschrijving, inLanguage: 'nl-NL',
+        datePublished: a.gepubliceerd ?? '2026-12-19', dateModified: a.iso,
+        image: `${url}/opengraph-image`, mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+        author: { '@type': 'Person', name: SITE.eigenaar, url: `${SITE.url}/over` },
+        publisher: { '@type': 'Organization', '@id': `${SITE.url}/#organisatie`, name: 'Hackwijzer', url: SITE.url, logo: { '@type': 'ImageObject', url: `${SITE.url}/icon.svg` } },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+          { '@type': 'ListItem', position: 2, name: 'Artikelen', item: `${SITE.url}/artikelen` },
+          { '@type': 'ListItem', position: 3, name: a.titel, item: url },
+        ],
+      },
+    ],
   };
   return (
     <article className="wrap narrow article">
+      <nav className="crumbs" aria-label="Kruimelpad"><Link href="/">Home</Link> › <Link href="/artikelen">Artikelen</Link></nav>
       <h1>{a.titel}</h1>
       <div className="meta">Laatst gecontroleerd op {a.bijgewerkt}</div>
       {a.inhoud()}

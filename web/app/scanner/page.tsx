@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { SITE } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: 'Hoe we scannen: wat de Hackwijzer-scanner wel en niet doet',
+  title: 'Zo werkt de scanner: wat we wel en niet checken',
   description: 'De Hackwijzer-scanner kijkt alleen naar wat iedere bezoeker ziet. Lees wat we controleren, hoe we het cijfer berekenen en hoe je je domein laat uitsluiten.',
   alternates: { canonical: '/scanner' },
 };
@@ -37,7 +37,7 @@ export default function Page() {
       </table>
 
       <h2>Hoe het cijfer werkt</h2>
-      <p>Elke scan begint met 100 punten. Elke bevinding trekt punten af, naar ernst. Een paar zware problemen zetten een plafond, zodat een site met één groot gat nooit een goed cijfer kan halen:</p>
+      <p>Elke scan begint met 100 punten. Elke bevinding trekt punten af, naar ernst. Een paar zware problemen zetten een plafond, zodat een site met één groot gat nooit een goed cijfer kan halen. Ontbrekende beveiligingsinstellingen (security headers) kosten samen hooguit 12 punten, zodat die alleen nooit tot een onvoldoende leiden:</p>
       <ul>
         <li>Geen werkende https, of een verlopen of ongeldig certificaat: altijd een <strong>F</strong>.</li>
         <li>Verouderde software met bekende lekken: hoogstens een <strong>D</strong>.</li>
