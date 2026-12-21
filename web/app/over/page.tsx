@@ -24,7 +24,8 @@ export default function Page() {
       <h2>Voor wie is Hackwijzer?</h2>
       <p>Voor iedereen met een website die zonder technisch gedoe wil weten waar hij aan toe is: van zzp&apos;ers, verenigingen en kleine webshops tot hobbyisten. Begrijp je zelf niets van servers? Geen probleem. Je kunt het rapport gewoon doorsturen naar je webbouwer of hostingpartij.</p>
       <h2 id="maker">Wie maakt Hackwijzer?</h2>
-      <p>Hackwijzer is gemaakt door {SITE.eigenaar}, een Nederlandse ondernemer die zelf meerdere websites bouwt en beheert. Daar liep hij steeds tegen dezelfde vraag aan: hoe weet je als gewone website-eigenaar of je site veilig is, zonder dat je er een specialist voor hoeft in te huren? Hackwijzer is het antwoord dat hij zelf had willen hebben.</p>
+      <p>Hackwijzer is gemaakt door {SITE.eigenaar}, een ondernemer die zelf meerdere websites bouwt en beheert. Hackwijzer laat in gewone taal zien wat er van buitenaf zichtbaar is aan je website, en wat je eraan kunt doen.</p>
+      <p>We breken nergens in: de gratis scan bekijkt alleen wat iedere bezoeker ook kan zien. En we beloven niet dat een site met een goed cijfer onkraakbaar is. Een scan is een eerste check, geen garantie.</p>
       <h2>Hoe we werken</h2>
       <ul>
         <li><strong>Gebaseerd op erkende standaarden.</strong> Wat de scanner controleert, volgt openbare richtlijnen, zoals die van OWASP (een open community voor webbeveiliging), Internet.nl en de makers van de software zelf.</li>
