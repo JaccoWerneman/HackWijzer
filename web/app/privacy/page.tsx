@@ -20,9 +20,10 @@ export default function Page() {
         <li><strong>Het webadres dat je invult.</strong> Om de veiligheidscheck uit te voeren, stuurt onze server een gewoon bezoekverzoek naar dat adres. Het rapport slaan we op zodat je het via een persoonlijke link kunt bekijken en doorsturen. We bewaren rapporten <strong>90 dagen</strong>.</li>
         <li><strong>Een versleutelde code van je IP-adres.</strong> Om misbruik te voorkomen (bijvoorbeeld iemand die duizenden sites tegelijk wil scannen) bewaren we niet je IP-adres zelf, maar een onomkeerbare code ervan (een hash). Daarmee tellen we hoeveel scans er per uur vanaf één adres komen. Deze code bewaren we hooguit <strong>12 maanden</strong> in ons logboek.</li>
         <li><strong>Technische serverlogs.</strong> Zoals vrijwel elke website houdt onze hostingpartij kortstondig technische gegevens bij (zoals je IP-adres en tijdstip van bezoek) om misbruik, overbelasting en storingen te voorkomen.</li>
+        <li><strong>Als je je aanmeldt voor de volledige check of een andere dienst.</strong> Dan bewaren we je e-mailadres, het webadres waarvoor je je aanmeldt en welke dienst je interesseert. We gebruiken dit alleen om je te laten weten wanneer die dienst beschikbaar is. We bewaren het tot je je afmeldt, en hooguit <strong>12 maanden</strong>. Afmelden kan altijd met een mailtje.</li>
         <li><strong>Als je ons mailt.</strong> Stuur je een e-mail, dan gebruiken we je naam en e-mailadres alleen om je vraag te beantwoorden.</li>
       </ul>
-      <p>De grondslag hiervoor is ons gerechtvaardigd belang: een werkende, veilige dienst leveren en misbruik voorkomen.</p>
+      <p>De grondslag hiervoor is ons gerechtvaardigd belang: een werkende, veilige dienst leveren en misbruik voorkomen. Voor de aanmelding is de grondslag je toestemming, die je altijd kunt intrekken.</p>
       <h2>Cookies</h2>
       <p>Hackwijzer plaatst <strong>geen</strong> tracking-cookies, advertentiecookies of socialmedia-cookies. Je hebt daarom ook geen vervelende cookiebanner nodig om ons te bezoeken.</p>
       <h2>Delen met derden</h2>

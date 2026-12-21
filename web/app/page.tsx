@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ScanForm } from '@/components/ScanForm';
+import { Vergelijking } from '@/components/Vergelijking';
 import { ARTICLES } from '@/lib/articles';
 
 const faq = [
@@ -27,7 +28,12 @@ export default function Home() {
       </section>
 
       <section className="wrap">
-        <h2>Wat we controleren</h2>
+        <h2>Gratis scan of volledige check?</h2>
+        <p>Begin altijd met de gratis scan. Die laat in één minuut zien hoe je website er <strong>van buiten</strong> voor staat. Wil je ook weten wat erachter zit, zoals lekke plugins of bestanden die openstaan? Dan is er de volledige check.</p>
+        <Vergelijking binnenkort />
+        <p className="form-note">De volledige check start binnenkort. Na je gratis scan kun je je aanmelden, dan hoor je het als eerste. Voor de volledige check vragen we eerst een simpel bewijs dat de website van jou is.</p>
+
+        <h2>Wat de gratis scan controleert</h2>
         <div className="cards">
           <div className="card"><h3>Het slotje</h3><p>Is je certificaat geldig, verloopt het niet binnenkort en gebruikt je server moderne versleuteling?</p></div>
           <div className="card"><h3>Serverinstellingen</h3><p>Stuurt je site bezoekers naar https en staan de belangrijkste beveiligingsinstellingen aan?</p></div>

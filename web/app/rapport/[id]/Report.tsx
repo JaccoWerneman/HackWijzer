@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ScanForm } from '@/components/ScanForm';
+import { GratisBanner, Upsell } from './Upsell';
 
 type Finding = {
   sleutel: string; detail: string | null; groep: string; groep_titel: string; ok: boolean;
@@ -101,6 +102,8 @@ export function Report({ id }: { id: string }) {
         </div>
       </div>
 
+      <GratisBanner cijfer={scan.cijfer} />
+
       {top.length > 0 ? (
         <>
           <h2 style={{ marginTop: '1.4em' }}>Pak deze punten als eerste aan</h2>
@@ -117,6 +120,10 @@ export function Report({ id }: { id: string }) {
         <a className="btn btn-ghost" href={mail}>Stuur naar je webbouwer</a>
       </div>
       <p className="form-note">Dit rapport is privé: alleen wie de link heeft, kan het zien. We bewaren het 90 dagen.</p>
+
+      <Upsell cijfer={scan.cijfer} hostnaam={scan.hostnaam} scanId={scan.id} aantalProblemen={problems.filter((f) => f.ernst !== 'info').length} />
+
+      <h2 style={{ marginTop: '1.6em' }}>Alle resultaten van de gratis scan</h2>
 
       {groups.map((g) => (
         <section key={g.titel} className="group">
@@ -148,11 +155,8 @@ export function Report({ id }: { id: string }) {
         </section>
       ))}
 
-      <div className="cta">
-        <h2>Wil je dit elke maand automatisch laten controleren?</h2>
-        <p>We werken aan een diepere check en een maandelijkse controle, met een seintje als je certificaat bijna verloopt of er een nieuw lek is. Wil je als eerste meedoen?</p>
-        <Link className="btn btn-green" href="/contact">Houd me op de hoogte</Link>
-      </div>
+
+      <div className="notice"><p><strong>Dit was de gratis basisscan.</strong> Wil je ook weten wat er achter de voordeur zit? <a href="#volledig">Bekijk de volledige check</a>.</p></div>
 
       <div className="notice warn">
         <p><strong>Geen garantie.</strong> Deze scan kijkt alleen naar wat van buitenaf zichtbaar is, op één moment. Een goede score betekent niet dat je site niet gehackt kan worden. Zie de <Link href="/voorwaarden">voorwaarden en disclaimer</Link>.</p>
