@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ARTICLES } from '@/lib/articles';
 
 export const metadata: Metadata = {
-  title: 'Artikelen over website-beveiliging in gewone taal',
+  title: 'Website-beveiliging in gewone taal: artikelen',
   description: 'Uitleg over gehackte websites, het slotje, zwakke plekken en kosten van beveiliging. Zonder vakjargon, voor ondernemers en particulieren.',
   alternates: { canonical: '/artikelen' },
 };

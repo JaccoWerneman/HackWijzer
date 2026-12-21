@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { SITE } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: 'Hoe we scannen: wat de Hackwijzer-scanner wel en niet doet',
+  title: 'Zo werkt de scanner: wat we wel en niet checken',
   description: 'De Hackwijzer-scanner kijkt alleen naar wat iedere bezoeker ziet. Lees wat we controleren, hoe we het cijfer berekenen en hoe je je domein laat uitsluiten.',
   alternates: { canonical: '/scanner' },
 };
