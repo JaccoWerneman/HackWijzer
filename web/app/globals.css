@@ -215,3 +215,8 @@ a.card .more { color: var(--green-dark); font-weight: 600; margin-top: 10px; dis
   .finding { break-inside: avoid; }
   a { color: inherit; text-decoration: none; }
 }
+
+.feedback { border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 16px; margin: 1.4rem 0; background: #fff; }
+.feedback p { margin: 0 0 .6rem; }
+.feedback-knoppen { display: flex; gap: 8px; }
+.feedback textarea { width: 100%; margin: 6px 0; font: inherit; padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 10px; }

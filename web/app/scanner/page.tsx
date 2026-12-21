@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { SITE } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -7,16 +8,16 @@ export const metadata: Metadata = {
   alternates: { canonical: '/scanner' },
 };
 
-const rows: [string, string][] = [
-  ['Certificaat', 'Is het geldig, past het bij het adres en verloopt het niet binnen 3 weken?'],
-  ['Versleuteling', 'Biedt de server nog verouderde versies aan (TLS 1.0 of 1.1) en staat TLS 1.3 aan?'],
-  ['Doorsturen naar https', 'Gaat http:// netjes naar https://, en staat HSTS aan?'],
-  ['Beveiligingsinstellingen', 'Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy en Permissions-Policy'],
-  ['Cookies', 'Hebben de cookies van de homepage de vlaggen Secure, HttpOnly en SameSite?'],
-  ['Verouderde software', 'Versies van server, PHP, WordPress en jQuery die zichtbaar zijn, vergeleken met bekende versielijsten'],
-  ['Gemengde inhoud', 'Laadt de beveiligde homepage nog onderdelen via http://?'],
-  ['E-mail en domein', 'Openbare DNS-gegevens: SPF, DMARC, DNSSEC en CAA'],
-  ['Contactpunt', 'Is er een security.txt-bestand?'],
+const rows: [string, string, string?][] = [
+  ['Certificaat', 'Is het geldig, past het bij het adres en verloopt het niet binnen 3 weken?', '/artikelen/ssl-certificaat-en-https-uitleg'],
+  ['Versleuteling', 'Biedt de server nog verouderde versies aan (TLS 1.0 of 1.1) en staat TLS 1.3 aan?', '/artikelen/ssl-certificaat-en-https-uitleg#oude-versleuteling'],
+  ['Doorsturen naar https', 'Gaat http:// netjes naar https://, en staat HSTS aan?', '/artikelen/ssl-certificaat-en-https-uitleg#hsts'],
+  ['Beveiligingsinstellingen', 'Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy en Permissions-Policy', '/artikelen/security-headers-uitleg'],
+  ['Cookies', 'Hebben de cookies van de homepage de vlaggen Secure, HttpOnly en SameSite?', '/artikelen/security-headers-uitleg#cookies'],
+  ['Verouderde software', 'Versies van server, PHP, WordPress en jQuery die zichtbaar zijn, vergeleken met bekende versielijsten', '/artikelen/wordpress-website-beveiligen'],
+  ['Gemengde inhoud', 'Laadt de beveiligde homepage nog onderdelen via http://?', '/artikelen/ssl-certificaat-en-https-uitleg#niet-veilig'],
+  ['E-mail en domein', 'Openbare DNS-gegevens: SPF, DMARC, DNSSEC en CAA', '/artikelen/spf-dkim-dmarc-uitleg'],
+  ['Contactpunt', 'Is er een security.txt-bestand?', '/artikelen/dnssec-en-caa-uitleg#securitytxt'],
 ];
 
 export default function Page() {
@@ -33,8 +34,9 @@ export default function Page() {
       <h2>Wat we controleren</h2>
       <table>
         <thead><tr><th>Onderdeel</th><th>Wat we bekijken</th></tr></thead>
-        <tbody>{rows.map(([a, b]) => <tr key={a}><td>{a}</td><td>{b}</td></tr>)}</tbody>
+        <tbody>{rows.map(([a, b, l]) => <tr key={a}><td>{l ? <Link href={l}>{a}</Link> : a}</td><td>{b}</td></tr>)}</tbody>
       </table>
+      <p>Klik op een onderdeel voor uitleg in gewone taal. Over DNSSEC en CAA lees je meer in <Link href="/artikelen/dnssec-en-caa-uitleg">DNSSEC en CAA in gewone taal</Link>, en in het <Link href="/voorbeeld">voorbeeldrapport</Link> zie je hoe de uitkomst eruitziet.</p>
 
       <h2>Hoe het cijfer werkt</h2>
       <p>Elke scan begint met 100 punten. Elke bevinding trekt punten af, naar ernst. Een paar zware problemen zetten een plafond, zodat een site met één groot gat nooit een goed cijfer kan halen. Ontbrekende beveiligingsinstellingen (security headers) kosten samen hooguit 12 punten, zodat die alleen nooit tot een onvoldoende leiden:</p>

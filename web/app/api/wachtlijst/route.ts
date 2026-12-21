@@ -1,17 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createHash } from 'node:crypto';
 import { db } from '@/lib/db';
 import { normalizeHost } from '@/lib/host';
+import { ipHash } from '@/lib/iphash';
 
 export const dynamic = 'force-dynamic';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
-
-function ipHash(req: NextRequest) {
-  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'onbekend';
-  return createHash('sha256').update((process.env.IP_HASH_SALT || 'hackwijzer') + ip).digest('hex').slice(0, 32);
-}
 
 export async function POST(req: NextRequest) {
   let body: { email?: unknown; url?: unknown; scanId?: unknown; interesse?: unknown; klik?: unknown; cijfer?: unknown } = {};

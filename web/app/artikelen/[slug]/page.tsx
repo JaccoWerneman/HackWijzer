@@ -33,7 +33,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         datePublished: a.gepubliceerd ?? '2026-12-19', dateModified: a.iso,
         image: `${url}/opengraph-image`, mainEntityOfPage: { '@type': 'WebPage', '@id': url },
         author: { '@type': 'Person', name: SITE.eigenaar, url: `${SITE.url}/over` },
-        publisher: { '@type': 'Organization', '@id': `${SITE.url}/#organisatie`, name: 'Hackwijzer', url: SITE.url, logo: { '@type': 'ImageObject', url: `${SITE.url}/icon.svg` } },
+        publisher: { '@type': 'Organization', '@id': `${SITE.url}/#organisatie`, name: 'Hackwijzer', url: SITE.url, logo: { '@type': 'ImageObject', url: `${SITE.url}/logo.png`, width: 512, height: 512 } },
       },
       {
         '@type': 'BreadcrumbList',

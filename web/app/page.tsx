@@ -6,6 +6,8 @@ import { Vergelijking } from '@/components/Vergelijking';
 import { Icon, VoorbeeldRapport, VoorWie } from '@/components/HomeExtras';
 import { ARTICLES } from '@/lib/articles';
 
+const UITGELICHT = ['website-gehackt-controleren', 'meest-voorkomende-website-lekken', 'ssl-certificaat-en-https-uitleg', 'kosten-website-beveiligen-mkb'];
+
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 const faq = [
@@ -19,7 +21,7 @@ export default function Home() {
   const siteLd = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', '@id': `${SITE.url}/#organisatie`, name: 'Hackwijzer', url: SITE.url, logo: `${SITE.url}/icon.svg`, email: SITE.email },
+      { '@type': 'Organization', '@id': `${SITE.url}/#organisatie`, name: 'Hackwijzer', url: SITE.url, logo: `${SITE.url}/logo.png`, email: SITE.email },
       { '@type': 'WebSite', '@id': `${SITE.url}/#website`, name: 'Hackwijzer', url: SITE.url, inLanguage: 'nl-NL', publisher: { '@id': `${SITE.url}/#organisatie` } },
     ],
   };
@@ -79,7 +81,7 @@ export default function Home() {
 
         <h2>Lees meer</h2>
         <div className="cards">
-          {ARTICLES.map((a) => (
+          {ARTICLES.filter((a) => UITGELICHT.includes(a.slug)).map((a) => (
             <Link key={a.slug} href={`/artikelen/${a.slug}`} className="card">
               <h3>{a.kort}</h3>
               <p>{a.omschrijving}</p>
@@ -87,6 +89,7 @@ export default function Home() {
             </Link>
           ))}
         </div>
+        <p style={{ marginTop: '1rem' }}><Link href="/artikelen" className="btn btn-ghost">Bekijk alle {ARTICLES.length} artikelen →</Link></p>
 
         <h2>Veelgestelde vragen</h2>
         {faq.map((f) => (<div key={f.v}><h3>{f.v}</h3><p>{f.a}</p></div>))}

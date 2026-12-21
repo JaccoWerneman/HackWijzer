@@ -5,6 +5,8 @@ import { ScanForm } from '@/components/ScanForm';
 import { GratisBanner, Upsell } from './Upsell';
 import { Vergelijking } from '@/components/Vergelijking';
 import { winst } from '@/lib/cijfer';
+import { SITE } from '@/lib/site';
+import { Feedback } from './Feedback';
 
 type Finding = {
   sleutel: string; detail: string | null; groep: string; groep_titel: string; ok: boolean;
@@ -111,7 +113,7 @@ export function Report({ id, initial = null, voorbeeld = false }: { id: string; 
   }
   for (const g of groups) g.items.sort((a, b) => Number(a.ok) - Number(b.ok) || b.aftrek - a.aftrek);
   const date = new Date(scan.resultaat.meta.gescand_op).toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Amsterdam' });
-  const link = typeof window !== 'undefined' ? window.location.href.split('#')[0] : '';
+  const link = voorbeeld ? `${SITE.url}/voorbeeld` : `${SITE.url}/rapport/${scan.id}`;
   const bericht = `Hoi,\n\nIk heb mijn website ${scan.hostnaam} laten controleren door Hackwijzer en kreeg een ${scan.cijfer} (${scan.punten} van de 100 punten). Kun je naar deze punten kijken?\n\n${
     (top.length ? top : problems).map((t) => `- ${t.titel}${t.oplossing ? `\n  Wat er moet gebeuren: ${t.oplossing}` : ''}`).join('\n') || '- Er zijn geen belangrijke punten gevonden.'
   }\n\nHet volledige rapport met uitleg per punt:\n${link}\n\nKun je me laten weten wat het kost en wanneer het klaar kan zijn?\n\nGroet,\n`;
@@ -229,6 +231,8 @@ export function Report({ id, initial = null, voorbeeld = false }: { id: string; 
         </section>
       ))}
 
+
+      {!voorbeeld && <Feedback scanId={scan.id} cijfer={scan.cijfer} />}
 
       <div className="notice no-print"><p><strong>Dit was de gratis basisscan.</strong> Wil je ook weten wat er achter de voordeur zit? <a href="#volledig">Bekijk de volledige check</a>.</p></div>
 

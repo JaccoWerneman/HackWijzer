@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-export const metadata: Metadata = { title: 'Pagina niet gevonden', robots: { index: false, follow: true } };
+// Next.js zet op 404-pagina's zelf al <meta name="robots" content="noindex">; daarom hier geen robots.
+export const metadata: Metadata = { title: 'Pagina niet gevonden' };
 export default function NotFound() {
   return (
     <div className="wrap narrow page">
