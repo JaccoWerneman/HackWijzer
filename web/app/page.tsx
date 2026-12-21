@@ -43,7 +43,7 @@ export default function Home() {
         <p className="form-note">De volledige check start binnenkort. Na je gratis scan kun je je aanmelden, dan hoor je het als eerste. Voor de volledige check vragen we eerst een simpel bewijs dat de website van jou is.</p>
 
         <h2>Wat de gratis scan controleert</h2>
-        <div className="cards">
+        <div className="cards four">
           <div className="card"><span className="card-ico"><Icon.slot /></span><h3>Het slotje</h3><p>Is je certificaat geldig, verloopt het niet binnenkort en gebruikt je server moderne versleuteling?</p></div>
           <div className="card"><span className="card-ico"><Icon.server /></span><h3>Serverinstellingen</h3><p>Stuurt je site bezoekers naar https en staan de belangrijkste beveiligingsinstellingen aan?</p></div>
           <div className="card"><span className="card-ico"><Icon.update /></span><h3>Verouderde software</h3><p>Zien we oude versies van bijvoorbeeld WordPress, PHP of jQuery waarvan de lekken bekend zijn?</p></div>
