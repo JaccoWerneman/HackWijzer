@@ -234,55 +234,121 @@ export const ARTICLES: Article[] = [
   },
   {
     slug: 'kosten-website-beveiligen-mkb',
-    titel: 'Wat kost het om je website te beveiligen?',
-    seotitel: 'Kosten website beveiligen voor het mkb',
+    titel: 'Wat kost website-beveiliging? Van gratis scan tot pentest',
+    seotitel: 'Wat kost een pentest of website-beveiliging?',
     kort: 'Wat kost website-beveiliging?',
-    omschrijving: 'Van gratis zelf checken tot een pentest door een ethische hacker: wat kost website-beveiliging voor kleine ondernemers, en wat heb je echt nodig?',
-    bijgewerkt: '19 december 2026',
-    iso: '2026-12-19',
+    omschrijving: 'Wat kost een pentest, en heb je die als kleine ondernemer nodig? Eerlijk overzicht van gratis scan tot ethische hacker, met prijzen en een checklist.',
+    bijgewerkt: '21 december 2026',
+    iso: '2026-12-21',
     inhoud: () => (
       <>
-        <p>Zelf checken, laten monitoren of een ethische hacker inhuren: dit zijn de opties en wat ze ongeveer kosten.</p>
-        <p className="short"><strong>Kort antwoord:</strong> voor de meeste kleine ondernemers is een goede basis gratis of goedkoop: een gratis scan, automatische updates en een goed wachtwoordbeleid. Een pentest door een ethische hacker kost al snel honderden tot duizenden euro&apos;s en is vooral zinvol als je veel klantgegevens of betalingen verwerkt.</p>
+        <p className="short"><strong>Kort antwoord:</strong> de basis van website-beveiliging kost een kleine ondernemer weinig tot niets: een gratis scan, automatische updates, back-ups en tweestapsverificatie (inloggen met een extra code op je telefoon). Een pentest, waarbij een ethische hacker met jouw toestemming echt probeert in te breken, kost in Nederland vanaf ongeveer € 1.000 voor een kleine test van een dag. Een grondige test van een webshop of klantportaal kost volgens vergelijkingssites € 4.000 tot € 12.000 zonder btw.</p>
+        <p>Heb je een gewone bedrijfssite zonder inlog of betalingen? Dan heb je meestal geen pentest nodig.</p>
 
-        <h2>Drie niveaus, van gratis tot maatwerk</h2>
+        <nav className="toc" aria-label="Inhoud van dit artikel">
+          <p>In dit artikel</p>
+          <ol>
+            <li><a href="#kosten-overzicht">Wat kost website-beveiliging voor een kleine ondernemer?</a></li>
+            <li><a href="#pentest-kosten">Wat kost een pentest?</a></li>
+            <li><a href="#scan-of-pentest">Wat is het verschil tussen een scan en een pentest?</a></li>
+            <li><a href="#pentest-nodig">Heb ik als kleine ondernemer een pentest nodig?</a></li>
+            <li><a href="#gratis-zelf">Wat kun je gratis zelf doen?</a></li>
+            <li><a href="#checklist">Checklist website-beveiliging voor het mkb</a></li>
+            <li><a href="#hoe-vaak">Hoe vaak moet je je website laten controleren?</a></li>
+            <li><a href="#wie-helpt">Wie kan mijn website veilig maken?</a></li>
+            <li><a href="#aansprakelijk">Ben ik aansprakelijk als mijn website gehackt wordt?</a></li>
+            <li><a href="#hackwijzer">Wat biedt Hackwijzer?</a></li>
+          </ol>
+        </nav>
+
+        <h2 id="kosten-overzicht">Wat kost website-beveiliging voor een kleine ondernemer?</h2>
+        <p>Er zijn grofweg vier niveaus. Je hoeft niet alles te doen: de meeste kleine websites zijn met de eerste twee al goed geholpen.</p>
         <table>
-          <thead><tr><th>Niveau</th><th>Wat het is</th><th>Wat het ongeveer kost</th></tr></thead>
+          <thead><tr><th>Niveau</th><th>Wat het is</th><th>Wat het kost (stand: december 2026)</th></tr></thead>
           <tbody>
-            <tr><td><strong>Zelf checken</strong></td><td>Een scan van buitenaf die laat zien wat iedere bezoeker en iedere hacker ook ziet: het slotje, serverinstellingen en verouderde software.</td><td>Gratis, bijvoorbeeld met de <Scan /> van Hackwijzer</td></tr>
-            <tr><td><strong>Laten monitoren</strong></td><td>Je site wordt automatisch en regelmatig gecontroleerd. Je krijgt een seintje als je certificaat bijna verloopt of er een nieuw lek is.</td><td>Meestal enkele tientjes per maand of minder</td></tr>
-            <tr><td><strong>Pentest door een ethische hacker</strong></td><td>Een specialist probeert met toestemming echt in te breken, ook achter de inlogpagina en in de code.</td><td>Vaak € 100 tot € 175 per uur; een kleine test is al snel 1 tot 3 dagen werk</td></tr>
+            <tr><td><strong>Zelf checken</strong></td><td>Een scan van buitenaf. Die laat zien wat iedere bezoeker, en dus ook een hacker, kan zien: het slotje, serverinstellingen, verouderde software en je mailinstellingen.</td><td>Gratis, bijvoorbeeld met de <Scan /> van Hackwijzer of de test van Internet.nl</td></tr>
+            <tr><td><strong>De basis laten regelen</strong></td><td>Je webbouwer of hostingpartij zet automatische updates, back-ups en tweestapsverificatie aan en lost de punten uit de scan op.</td><td>Vaak al in je onderhoudscontract, anders een paar uur werk tegen het uurtarief van je webbouwer</td></tr>
+            <tr><td><strong>Een diepere check of bewaking</strong></td><td>Er wordt verder gekeken dan de buitenkant, of je site wordt regelmatig opnieuw gecontroleerd zodat je een seintje krijgt als er iets verandert.</td><td>Verschilt sterk per aanbieder</td></tr>
+            <tr><td><strong>Pentest door een ethische hacker</strong></td><td>Een specialist probeert met schriftelijke toestemming echt binnen te komen, ook achter de inlogpagina en in de code.</td><td>Vanaf ongeveer € 1.000 voor een kleine test; een grondige test van een webapplicatie € 4.000 tot € 12.000 zonder btw</td></tr>
           </tbody>
         </table>
-        <p>De bedragen zijn een indicatie. Prijzen verschillen sterk per aanbieder en per site.</p>
+        <p>De bedragen zijn een indicatie op basis van Nederlandse aanbieders en vergelijkingssites (bronnen hieronder). Wat jij betaalt, hangt af van de grootte van je site, de aanbieder en wat er precies getest wordt.</p>
 
-        <h2>Wat heb jij nodig?</h2>
+        <h2 id="pentest-kosten">Wat kost een pentest?</h2>
+        <p>Een pentest (kort voor penetratietest) is handwerk. Een specialist bekijkt je site zoals een aanvaller dat zou doen, probeert zwakke plekken echt te gebruiken en schrijft daar een rapport over. Je betaalt dus vooral voor tijd en ervaring.</p>
         <ul>
-          <li><strong>Een informatieve site zonder inlog of betalingen</strong> (zzp&apos;er, vereniging, hobby): de gratis scan plus automatische updates is meestal genoeg. Controleer elke maand even.</li>
-          <li><strong>Een webshop of site met klantaccounts:</strong> laat regelmatig monitoren, en zorg dat iemand (je webbouwer of host) verantwoordelijk is voor updates. Je verwerkt persoonsgegevens, dus de AVG vraagt om &quot;passende beveiliging&quot;.</li>
-          <li><strong>Veel gevoelige gegevens, zoals medische of financiële informatie:</strong> overweeg één keer per jaar een pentest door een specialist.</li>
+          <li><strong>Kleine pentest:</strong> volgens de <a href="https://www.kvk.nl/veilig-zakendoen/zo-houdt-een-pentest-je-bedrijf-veilig/" rel="noopener">KVK</a> kost een kleine pentest rond de duizend euro en duurt die ongeveer een dag. Is de test uitgebreider, dan kan het bedrag oplopen tot duizenden of tienduizenden euro&apos;s.</li>
+          <li><strong>Uurtarief:</strong> vergelijkingssite <a href="https://ibgids.nl/blog/wat-kost-een-penetratietest-prijzen-en-doorlooptijd" rel="noopener">IBgids</a> noemt in augustus 2026 € 125 tot € 250 per uur, of € 1.000 tot € 2.000 per dag, zonder btw.</li>
+          <li><strong>Webapplicatie, zoals een webshop of klantportaal:</strong> meestal 3 tot 5 testdagen. IBgids noemt daarvoor € 6.000 tot € 12.000; <a href="https://grckompas.nl/beste-pentestbedrijven-nederland/" rel="noopener">GRC Kompas</a> noemt € 4.000 tot € 7.500 voor een test van buitenaf, zonder voorkennis. Een hertest om te controleren of alles is opgelost, kost daar nog eens € 1.500 tot € 3.000.</li>
+          <li><strong>Doorlooptijd:</strong> van eerste gesprek tot rapport ben je volgens IBgids vaak 2 tot 4 weken verder.</li>
+        </ul>
+        <div className="notice"><p><strong>Goed om te weten:</strong> wordt je voor een paar honderd euro een &quot;pentest&quot; aangeboden, vraag dan door. IBgids schrijft dat een volwaardige handmatige pentest voor enkele honderden euro&apos;s niet bestaat. Vaak gaat het dan om een geautomatiseerde scan. Daar is niets mis mee, zolang het maar zo heet en je er niet te veel voor betaalt.</p></div>
+
+        <h2 id="scan-of-pentest">Wat is het verschil tussen een scan en een pentest?</h2>
+        <p>Een <strong>scan</strong> is een geautomatiseerde controle. Een programma loopt in korte tijd een vaste lijst punten na: is het certificaat geldig, staan de beveiligingsinstellingen aan, draait er verouderde software? De gratis scan van Hackwijzer kijkt alleen naar de buitenkant, net als iedere bezoeker. Hij breekt nergens in.</p>
+        <p>Een <strong>pentest</strong> gaat verder. Een mens denkt mee als een aanvaller, combineert kleine fouten tot een groter probleem en kijkt ook achter de inlogpagina, bijvoorbeeld of een klant de bestellingen van een andere klant kan zien. Dat kan geen scan.</p>
+        <p>Waarom dat ertoe doet: veel hacks bij kleine websites komen binnen via bekende, makkelijk te vinden zwakke plekken, zoals verouderde plugins of een verlopen certificaat. Die vind je al met een scan. Het is zonde om duizenden euro&apos;s aan een pentest uit te geven als die eenvoudige dingen nog niet op orde zijn. Welke dat zijn, lees je in <Link href="/artikelen/meest-voorkomende-website-lekken">de meest voorkomende zwakke plekken in websites</Link>.</p>
+
+        <h2 id="pentest-nodig">Heb ik als kleine ondernemer een pentest nodig?</h2>
+        <p>Meestal niet, of in elk geval niet als eerste stap. Kijk wat bij jouw site past:</p>
+        <ul>
+          <li><strong>Informatieve site zonder inlog of betalingen</strong> (zzp&apos;er, vereniging, hobby): een gratis scan plus automatische updates en back-ups is meestal genoeg. Controleer elke maand even.</li>
+          <li><strong>Site met contactformulier of nieuwsbriefaanmelding:</strong> je verwerkt persoonsgegevens, zoals namen en mailadressen. Zorg dat de basis aantoonbaar op orde is en dat iemand verantwoordelijk is voor updates.</li>
+          <li><strong>Webshop of site met klantaccounts:</strong> laat behalve de buitenkant ook de plugins en de inlogpagina controleren, en laat de site regelmatig bewaken. Een pentest kan zinvol zijn als je eigen software laat bouwen of veel bestellingen verwerkt.</li>
+          <li><strong>Gevoelige gegevens, zoals medische of financiële informatie, of een klant die erom vraagt:</strong> een pentest door een specialist, bijvoorbeeld eens per jaar of na een grote verbouwing van je site.</li>
+        </ul>
+        <p>Ter vergelijking: volgens het <a href="https://www.cbs.nl/nl-nl/nieuws/2026/22/minder-bedrijven-met-cyberincident-vooral-grote-bedrijven-weerbaarder" rel="noopener">CBS</a> had in 2024 1 procent van de kleine bedrijven (2 tot 10 werkzame personen) een cyberincident door een aanval van buitenaf dat ook kosten opleverde, en nog eens 2 procent een incident zonder kosten. Het CBS spreekt van een cyberincident als een bedrijf echt gevolgen merkt van een aanval. De kans is dus klein, maar niet nul. Daarom is een goedkope basis voor iedereen verstandig, en een dure pentest alleen voor wie er echt veel te verliezen heeft.</p>
+
+        <h2 id="gratis-zelf">Wat kun je gratis zelf doen?</h2>
+        <p>Een groot deel van de beveiliging kost geen geld, alleen een beetje aandacht. Het Nationaal Cyber Security Centrum (NCSC) zet de basis op een rij in <a href="https://www.ncsc.nl/beginnen-met-cybersecurity" rel="noopener">beginnen met cybersecurity</a>:</p>
+        <ol>
+          <li><strong>Updaten.</strong> Updates dichten bekende lekken. Zet automatische updates aan voor je CMS (het systeem waarmee je de site beheert, zoals WordPress), plugins en thema&apos;s.</li>
+          <li><strong>Back-ups maken.</strong> Het NCSC raadt de 3-2-1-methode aan: drie kopieën, op twee soorten opslag, waarvan één op een andere plek. Gaat er iets mis, dan zet je gewoon een schone versie terug.</li>
+          <li><strong>Sterke wachtwoorden en inloggen in twee stappen.</strong> Een wachtwoordmanager onthoudt unieke wachtwoorden voor je. Tweestapsverificatie (naast je wachtwoord een code op je telefoon) houdt iemand met een gestolen wachtwoord buiten.</li>
+          <li><strong>Je site laten scannen.</strong> Met de <Scan /> van Hackwijzer zie je in een minuut hoe je site er van buiten voor staat, met per punt uitleg in gewone taal. <a href="https://internet.nl/" rel="noopener">Internet.nl</a>, een initiatief van de internetgemeenschap en de Nederlandse overheid, test of je site en mail moderne standaarden gebruiken.</li>
+          <li><strong>Je bedrijf als geheel bekijken.</strong> De <a href="https://tools.ncsc.nl/cyberveilig-check/" rel="noopener">Cyberveilig Check voor mkb en zzp</a> van het NCSC laat je in ongeveer vijf minuten zien wat je vandaag zelf kunt doen, ook buiten je website.</li>
+        </ol>
+
+        <h2 id="checklist">Checklist website-beveiliging voor het mkb</h2>
+        <p>Loop dit lijstje na, of stuur het naar je webbouwer met de vraag welke punten al geregeld zijn.</p>
+        <table>
+          <thead><tr><th>Punt</th><th>Waarom</th><th>Wie regelt het meestal</th></tr></thead>
+          <tbody>
+            <tr><td>Geldig certificaat dat automatisch verlengt</td><td>Anders zien bezoekers &quot;Niet veilig&quot; en haken ze af</td><td>Hostingpartij</td></tr>
+            <tr><td>Alle bezoekers automatisch naar https</td><td>Dan gaat er nooit iets onversleuteld over de lijn</td><td>Hostingpartij of webbouwer</td></tr>
+            <tr><td>CMS, plugins en thema&apos;s automatisch bijgewerkt</td><td>Verouderde software is een van de meest gebruikte ingangen</td><td>Webbouwer</td></tr>
+            <tr><td>Ongebruikte plugins en oude beheerders weg</td><td>Wat er niet is, kan ook niet lekken</td><td>Jij of je webbouwer</td></tr>
+            <tr><td>Unieke wachtwoorden en tweestapsverificatie</td><td>Een gestolen wachtwoord is dan niet genoeg</td><td>Jij, voor elke beheerder</td></tr>
+            <tr><td>Back-ups op een andere plek dan je website</td><td>Na een hack of fout zet je een schone versie terug</td><td>Hostingpartij of webbouwer</td></tr>
+            <tr><td>Beveiligingsinstellingen (security headers: instructies van je site aan de browser van bezoekers) aan</td><td>Ze maken veelvoorkomende aanvallen via de browser lastiger</td><td>Webbouwer</td></tr>
+            <tr><td>SPF en DMARC voor je maildomein (instellingen waarmee ontvangers controleren of een mail echt van jou komt)</td><td>Ze maken het moeilijker om nepmail uit jouw naam te sturen</td><td>Hostingpartij of mailprovider</td></tr>
+            <tr><td>Elke maand een controle</td><td>Een certificaat verloopt of een plugin raakt verouderd zonder dat je het merkt</td><td>Jij, met een <Scan /> (<Link href="/scanner">zo werkt onze scanner</Link>)</td></tr>
+          </tbody>
+        </table>
+        <p>Meer over het slotje en https lees je in <Link href="/artikelen/ssl-certificaat-en-https-uitleg">waarom er &quot;niet veilig&quot; bij je website staat</Link>.</p>
+
+        <h2 id="hoe-vaak">Hoe vaak moet je je website laten controleren?</h2>
+        <p>Voor de meeste kleine sites is één keer per maand een goede gewoonte, plus na elke grote wijziging, zoals een nieuw thema, een nieuwe plugin of een verhuizing naar een andere hostingpartij. Waarom maandelijks: er komen steeds nieuwe lekken in bestaande software bij, en een certificaat of instelling kan zonder waarschuwing stoppen met werken. Een pentest is veel minder vaak nodig. Wie er een laat doen, kiest vaak voor eens per jaar of na een grote verbouwing van de site; vraag je aanbieder wat bij jouw site past.</p>
+
+        <h2 id="wie-helpt">Wie kan mijn website veilig maken?</h2>
+        <p>Begin bij je eigen webbouwer of hostingpartij. Zij hebben toegang, kennen je site en kunnen de meeste punten snel oplossen. Je kunt ze dit sturen:</p>
+        <div className="notice"><p>&quot;Ik heb mijn website [jouwdomein.nl] laten scannen en wil de beveiliging op orde hebben. Kun je nagaan of automatische updates, back-ups buiten de server en tweestapsverificatie voor alle beheerders aanstaan, en de punten uit het rapport oplossen? Laat je me vooraf weten hoeveel tijd dat kost?&quot;</p></div>
+        <p>Heb je geen vaste webbouwer meer, of wil je een grondige test? Dan kun je een ethische hacker of pentestbedrijf inhuren. Let daarbij op deze punten:</p>
+        <ul>
+          <li><strong>Schriftelijke afspraken:</strong> wat er getest wordt, wanneer, en dat jij daar toestemming voor geeft. Een betrouwbare partij begint nooit zonder.</li>
+          <li><strong>Een vaste prijs of duidelijk aantal dagen</strong>, zodat je niet voor verrassingen komt te staan.</li>
+          <li><strong>Een rapport in begrijpelijke taal</strong>, met per probleem hoe ernstig het is en wat er moet gebeuren.</li>
+          <li><strong>Een hertest</strong>: vraag of die in de prijs zit, of wat die kost.</li>
+          <li><strong>Wie het oplost:</strong> een pentester vindt problemen, maar lost ze meestal niet op. Dat blijft werk voor je webbouwer.</li>
         </ul>
 
-        <h2>Ben ik aansprakelijk als mijn website gehackt wordt?</h2>
-        <p>Verwerk je persoonsgegevens, zoals namen en mailadressen uit een contactformulier of klantgegevens in een webshop? Dan moet je volgens de AVG &quot;passende technische en organisatorische maatregelen&quot; nemen. Wordt je site gehackt en lekken er gegevens, dan moet je dat binnen 72 uur melden bij de <a href="https://autoriteitpersoonsgegevens.nl/themas/beveiliging/datalekken" rel="noopener">Autoriteit Persoonsgegevens</a>, en soms ook aan de mensen om wie het gaat. Kun je laten zien dat je de basis op orde had, dan sta je sterker. Dit is geen juridisch advies: twijfel je, vraag het dan na bij een jurist.</p>
+        <h2 id="aansprakelijk">Ben ik aansprakelijk als mijn website gehackt wordt?</h2>
+        <p>Verwerk je persoonsgegevens, zoals namen en mailadressen uit een contactformulier of klantgegevens in een webshop? Dan moet je volgens artikel 32 van de AVG &quot;passende technische en organisatorische maatregelen&quot; nemen. Wat passend is, hangt volgens dat artikel onder meer af van de stand van de techniek, de kosten en het risico voor de mensen om wie het gaat. Een kleine vereniging hoeft dus niet hetzelfde te doen als een ziekenhuis. Wat precies passend is, wordt per geval beoordeeld; de basis uit de checklist hierboven is een redelijk vertrekpunt.</p>
+        <p>Kort gezegd: jij bent verantwoordelijk voor de beveiliging van de gegevens die je via je website verzamelt, ook als je webbouwer of hostingpartij het technische werk doet. Of een hack ook gevolgen heeft, zoals een boete of een schadeclaim, hangt af van de situatie.</p>
+        <p>Wordt je site gehackt en lekken er persoonsgegevens, dan moet je dat volgens de <a href="https://edpb.europa.eu/sme-data-protection-guide/data-breaches_nl" rel="noopener">mkb-gids van de Europese privacytoezichthouders (EDPB)</a> uiterlijk binnen 72 uur nadat je het lek ontdekt melden bij de Autoriteit Persoonsgegevens, en bij een hoog risico ook aan de mensen zelf. Kun je laten zien dat je de basis op orde had en regelmatig controleerde, dan sta je sterker. Dit is geen juridisch advies: twijfel je, vraag het dan na bij een jurist. Wat je doet als het al mis is, lees je in <Link href="/artikelen/website-gehackt-controleren">hoe je controleert of je website gehackt is</Link>.</p>
 
-        <h2>Checklist website-beveiliging voor het mkb</h2>
-        <ul>
-          <li>Geldig certificaat met automatisch verlengen (<Link href="/artikelen/ssl-certificaat-en-https-uitleg">uitleg over SSL en het slotje</Link>)</li>
-          <li>Alle bezoekers automatisch naar https</li>
-          <li>CMS, plugins en thema&apos;s automatisch bijgewerkt (<Link href="/artikelen/meest-voorkomende-website-lekken">waarom dat zo belangrijk is</Link>)</li>
-          <li>Ongebruikte plugins en oude beheerders verwijderd</li>
-          <li>Unieke wachtwoorden en tweestapsverificatie</li>
-          <li>Automatische back-ups op een andere plek dan je website</li>
-          <li>Beveiligingsinstellingen (security headers) aan</li>
-          <li>SPF en DMARC voor je maildomein, tegen nepmail uit jouw naam</li>
-          <li>Elke maand een controle, bijvoorbeeld met de <Scan /> (<Link href="/scanner">zo werkt onze scanner</Link>)</li>
-          <li>Een plan voor als het misgaat: <Link href="/artikelen/website-gehackt-controleren">wat te doen als je website gehackt is</Link></li>
-        </ul>
-
-        <h2>Wie kan mijn website veilig maken?</h2>
-        <p>Begin bij je eigen webbouwer of hostingpartij: zij hebben toegang en kennen je site. Stuur ze het Hackwijzer-rapport, dan weten ze precies welke punten aandacht nodig hebben. Heb je geen vaste webbouwer meer, of wil je een grondige test? Zoek dan een specialist die met een duidelijke offerte en schriftelijke toestemming werkt, en vraag naar ervaring met sites zoals de jouwe.</p>
-        <p>Hackwijzer werkt aan een betaalde, diepere check en maandelijkse controle voor ondernemers en webbouwers. Wil je op de hoogte blijven? <Link href="/contact">Laat het ons weten</Link>.</p>
+        <h2 id="hackwijzer">Wat biedt Hackwijzer?</h2>
+        <p>Begin met de <Scan />. Die is gratis, je hebt geen account nodig en je krijgt binnen een minuut een cijfer van A tot F met uitleg per punt die je zo naar je webbouwer kunt sturen. Binnenkort komt daar een volledige check bij van € 39 eenmalig, die ook achter de voordeur kijkt, zoals bekende lekken in je plugins (uitbreidingen van je website) en bestanden die per ongeluk openstaan. Die check is er nog niet, maar na je gratis scan kun je je alvast aanmelden. Dat kan ook voor maandelijkse bewaking of hulp bij het oplossen; daarvan hoor je de prijs zodra ze starten. Vragen? <Link href="/contact">Laat het ons weten</Link>.</p>
       </>
     ),
   },

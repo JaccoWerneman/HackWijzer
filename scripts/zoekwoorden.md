@@ -44,13 +44,13 @@ Elk thema heeft een doelpagina (pijler). Artikelen staan onder /artikelen/<slug>
 
 ## Thema 5: Kosten, MKB en professionele hulp — doelpagina: /pakketten of /artikelen/kosten-website-beveiligen-mkb
 33. kosten website laten testen op veiligheid → kosten-website-beveiligen-mkb
-34. wat kost een pentest voor een kleine website
-35. website beveiligen voor kleine ondernemers
-36. checklist website beveiliging mkb
-37. wie kan mijn website veilig maken → kosten-website-beveiligen-mkb (kort)
-38. ethische hacker inhuren voor website → kosten-website-beveiligen-mkb (kort)
-39. maandelijks website laten controleren op lekken
-40. ben ik aansprakelijk als mijn website gehackt wordt avg
+34. wat kost een pentest voor een kleine website → kosten-website-beveiligen-mkb
+35. website beveiligen voor kleine ondernemers → kosten-website-beveiligen-mkb
+36. checklist website beveiliging mkb → kosten-website-beveiligen-mkb (tabel; printbare versie kan later los)
+37. wie kan mijn website veilig maken → kosten-website-beveiligen-mkb
+38. ethische hacker inhuren voor website → kosten-website-beveiligen-mkb
+39. maandelijks website laten controleren op lekken → kosten-website-beveiligen-mkb (kort)
+40. ben ik aansprakelijk als mijn website gehackt wordt avg → kosten-website-beveiligen-mkb (kort)
 
 ## Overlap om op te letten (Blog Agent)
 - 11 en 18 ("melding niet veilig") lijken op elkaar: 18 hoort bij thema 3 (geen/verkeerde HTTPS), 11 bij thema 2 (Google Safe Browsing-waarschuwing of malware). Leg in beide het verschil uit en link naar elkaar.
