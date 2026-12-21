@@ -171,6 +171,7 @@ export const ARTICLES: Article[] = [
   {
     slug: 'meest-voorkomende-website-lekken',
     titel: 'De 5 meest voorkomende zwakke plekken in websites',
+    seotitel: 'De 5 meest voorkomende website-lekken',
     kort: 'De 5 meest voorkomende zwakke plekken',
     omschrijving: 'Verouderde plugins, ontbrekende beveiligingsinstellingen en meer: de vijf zwakke plekken die het vaakst misgaan, in gewone taal uitgelegd.',
     bijgewerkt: '19 december 2026',
