@@ -32,6 +32,14 @@ cd worker && npm test
 
 Alleen poort 80/443, hooguit ~10 verzoeken, geen interne IP-adressen (ook niet na doorverwijzingen), max 10 scans per IP per uur, 1 nieuwe scan per domein per uur, blocklist voor domeinen die bezwaar maken, rapporten 90 dagen bewaard en `noindex`.
 
+## Beheer (`/admin`)
+
+Inloggen met e-mail en wachtwoord, daarna altijd een code uit een authenticator-app (TOTP). Onderdelen: overzicht, scans (annuleren, opnieuw, verwijderen), blokkeerlijst, beveiliging (reservecodes, sessies, wachtwoord) en logboek.
+
+Eerste keer: draai `db/003_beheer.sql`, zet `ADMIN_SECRET` in Vercel, ga naar `/admin` en vul die waarde in als instelcode. Daarna koppel je de app en bewaar je de reservecodes. Wachtwoorden staan als scrypt-hash in de database, het app-geheim versleuteld met `ADMIN_SECRET`. Na 5 foute wachtwoorden per kwartier (10 per IP) of 5 foute codes per poging is het even op slot.
+
+Telefoon en reservecodes kwijt? Zet in de database `totp_aan = false, totp_geheim = null` voor die beheerder; bij de volgende keer inloggen koppel je opnieuw.
+
 ## Teksten
 
 Uitleg en oplossing per bevinding staan in `worker/src/catalog.js`. Artikelen staan in `web/lib/articles.tsx`.
