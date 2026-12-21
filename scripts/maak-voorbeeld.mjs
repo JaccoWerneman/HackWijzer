@@ -1,7 +1,7 @@
 import { CATALOG, GROUPS } from '../worker/src/catalog.js';
 import { grade } from '../worker/src/grade.js';
 const keys = [
-  ['cert.ok', 'Geldig tot 14 maart 2027, uitgegeven door Let\'s Encrypt'], ['tls.ok'], ['redirect.geen'], ['hsts.ok'],
+  ['cert.ok', 'Geldig tot 14 maart 2027, uitgegeven door Let\'s Encrypt'], ['tls.ok'], ['redirect.geen'], ['hsts.ok'], ['www.ok', 'www.bakkerijvoorbeeld.nl stuurt door naar bakkerijvoorbeeld.nl.'],
   ['header.csp.ok'], ['header.frame.ok'], ['header.xcto.ok'], ['header.referrer.ok'], ['header.permissions.ok'], ['cookies.ok'],
   ['software.verouderd', 'WordPress 6.2 (er zijn nieuwere versies met beveiligingsupdates)'], ['inhoud.ok'],
   ['mail.spf.ok'], ['mail.dmarc'], ['dns.dnssec.ok'], ['dns.caa'], ['securitytxt'],

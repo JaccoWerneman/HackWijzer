@@ -68,6 +68,19 @@ export const VOORBEELD_SCAN: Scan = {
         "plafond": null
       },
       {
+        "sleutel": "www.ok",
+        "detail": "www.bakkerijvoorbeeld.nl stuurt door naar bakkerijvoorbeeld.nl.",
+        "groep": "verbinding",
+        "groep_titel": "Beveiligde verbinding",
+        "ok": true,
+        "ernst": "ok",
+        "titel": "Met en zonder www komt alles op één adres uit",
+        "uitleg": null,
+        "oplossing": null,
+        "aftrek": 0,
+        "plafond": null
+      },
+      {
         "sleutel": "header.csp.ok",
         "detail": null,
         "groep": "headers",

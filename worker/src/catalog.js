@@ -73,6 +73,19 @@ export const CATALOG = {
     oplossing: 'Zet max-age op minstens 15552000 (een half jaar), liefst 31536000 (een jaar).',
   },
   'hsts.ok': { groep: 'verbinding', ok: true, titel: 'HSTS staat aan' },
+  'www.cert': {
+    groep: 'verbinding', ernst: 'middel', aftrek: 5,
+    titel: 'Je site met of zonder www heeft geen geldig certificaat',
+    uitleg: 'Wie je adres net anders intypt, bijvoorbeeld met of zonder www ervoor, krijgt een grote waarschuwing in de browser in plaats van je site. Veel bezoekers haken dan af of denken dat je site gehackt is.',
+    oplossing: 'Vraag je hostingpartij om een certificaat dat zowel jouwdomein.nl als www.jouwdomein.nl dekt, en laat de ene versie doorsturen naar de andere.',
+  },
+  'www.dubbel': {
+    groep: 'verbinding', ernst: 'laag', aftrek: 2,
+    titel: 'Je site staat op twee adressen: met en zonder www',
+    uitleg: 'Beide versies tonen je site, maar sturen niet naar één vast adres. Inloggen of een winkelmandje werkt dan soms op het ene adres wel en op het andere niet, en Google ziet twee kopieën van je site.',
+    oplossing: 'Kies één hoofdadres en laat de andere versie daar permanent (met een 301-doorverwijzing) naartoe sturen. In je hostingpaneel of CMS is dat meestal één instelling.',
+  },
+  'www.ok': { groep: 'verbinding', ok: true, titel: 'Met en zonder www komt alles op één adres uit' },
 
   'header.csp': {
     groep: 'headers', ernst: 'middel', aftrek: 8,

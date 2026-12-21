@@ -1,4 +1,4 @@
-// De gratis passieve scan: alleen wat elke browser ook ziet, hooguit ~10 verzoeken.
+// De gratis passieve scan: alleen wat elke browser ook ziet, hooguit ~15 verzoeken.
 import tls from 'node:tls';
 import { Resolver } from 'node:dns/promises';
 import { CATALOG, GROUPS } from './catalog.js';
@@ -153,6 +153,27 @@ function mixedContent(html) {
   return [...hits];
 }
 
+// De andere variant van het adres (met of zonder www). Alleen voor een kaal domein
+// (voorbeeld.nl) of www.voorbeeld.nl; andere subdomeinen (shop.voorbeeld.nl) slaan we over.
+export function wwwVariant(host) {
+  if (/^www\./.test(host)) return host.slice(4);
+  return host.split('.').length === 2 ? `www.${host}` : null;
+}
+
+// Oordeel over de andere variant. altTls: uitkomst van tlsProbe (of null), eindHost: waar de
+// andere variant uiteindelijk uitkomt (of null als die niet te laden was), hoofdHost: waar het
+// gescande adres zelf uitkomt.
+export function oordeelWww({ alt, altTls, eindHost, hoofdHost }) {
+  if (altTls && altTls.ok && !altTls.authorized) {
+    return ['www.cert', `${alt} geeft een certificaatfout (${altTls.authError || 'ongeldig'}).`];
+  }
+  if (altTls && !altTls.ok) return ['www.cert', `${alt} heeft geen werkende beveiligde verbinding.`];
+  if (!eindHost) return null; // niet te laden: geen oordeel
+  if (eindHost === hoofdHost) return ['www.ok', `${alt} stuurt door naar ${hoofdHost}.`];
+  if (eindHost === alt && hoofdHost !== alt) return ['www.dubbel', `${alt} en ${hoofdHost} tonen allebei de site, zonder door te sturen.`];
+  return null; // komt ergens anders uit: geen oordeel
+}
+
 export async function runPassiveScan(host, { onStep = () => {} } = {}) {
   const results = []; // { sleutel, detail }
   const add = (sleutel, detail = null) => results.push({ sleutel, detail });
@@ -274,7 +295,25 @@ export async function runPassiveScan(host, { onStep = () => {} } = {}) {
   if (dnssec !== null) add(dnssec ? 'dns.dnssec.ok' : 'dns.dnssec');
   if (caa !== null) add(caa ? 'dns.caa.ok' : 'dns.caa');
 
-  // 5. security.txt
+  // 5. Met en zonder www: werkt de andere variant ook, en stuurt die door naar hetzelfde adres?
+  const alt = wwwVariant(host);
+  if (httpsWorks && onHttps && alt) {
+    onStep('Adres met en zonder www vergelijken');
+    let altAddrs = null;
+    try { altAddrs = await resolvePublic(alt); } catch { /* bestaat niet: geen oordeel */ }
+    if (altAddrs) {
+      const altTls = await tlsProbe(alt, altAddrs);
+      let eindHost = null;
+      try {
+        const r = await fetchFollow(`${altTls.ok ? 'https' : 'http'}://${alt}/`, { maxBody: 50000, timeout: 8000 });
+        eindHost = new URL(r.final.url).hostname;
+      } catch { /* niet te laden */ }
+      const o = oordeelWww({ alt, altTls, eindHost, hoofdHost: new URL(page.url).hostname });
+      if (o) add(o[0], o[1]);
+    }
+  }
+
+  // 6. security.txt
   onStep('Contactpunt zoeken');
   if (httpsWorks) {
     try {

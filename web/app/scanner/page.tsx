@@ -12,6 +12,7 @@ const rows: [string, string, string?][] = [
   ['Certificaat', 'Is het geldig, past het bij het adres en verloopt het niet binnen 3 weken?', '/artikelen/ssl-certificaat-en-https-uitleg'],
   ['Versleuteling', 'Biedt de server nog verouderde versies aan (TLS 1.0 of 1.1) en staat TLS 1.3 aan?', '/artikelen/ssl-certificaat-en-https-uitleg#oude-versleuteling'],
   ['Doorsturen naar https', 'Gaat http:// netjes naar https://, en staat HSTS aan?', '/artikelen/ssl-certificaat-en-https-uitleg#hsts'],
+  ['Met en zonder www', 'Heeft de andere variant (met of zonder www) ook een geldig certificaat, en komt die uit op hetzelfde adres? Alleen bij een kaal domein of www, niet bij andere subdomeinen.', '/artikelen/ssl-certificaat-en-https-uitleg#niet-veilig'],
   ['Beveiligingsinstellingen', 'Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy en Permissions-Policy', '/artikelen/security-headers-uitleg'],
   ['Cookies', 'Hebben de cookies van de homepage de vlaggen Secure, HttpOnly en SameSite?', '/artikelen/security-headers-uitleg#cookies'],
   ['Verouderde software', 'Versies van server, PHP, WordPress en jQuery die zichtbaar zijn, vergeleken met bekende versielijsten', '/artikelen/wordpress-website-beveiligen'],
@@ -29,7 +30,7 @@ export default function Page() {
       <h2>Herken je ons in je logboek?</h2>
       <p>Onze scanner stelt zich voor als:</p>
       <p><code>Mozilla/5.0 (compatible; HackWijzer-scanner/1.0; +https://hackwijzer.nl/scanner)</code></p>
-      <p>Iemand heeft via hackwijzer.nl een gratis scan van je site gestart. Per scan doen we hooguit ongeveer tien gewone verzoeken, alleen op poort 80 en 443.</p>
+      <p>Iemand heeft via hackwijzer.nl een gratis scan van je site gestart. Per scan doen we hooguit ongeveer vijftien gewone verzoeken, alleen op poort 80 en 443.</p>
 
       <h2>Wat we controleren</h2>
       <table>

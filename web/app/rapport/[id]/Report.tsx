@@ -33,6 +33,7 @@ const LEES_MEER: [string, string, string][] = [
   ['dns', '/artikelen/dnssec-en-caa-uitleg', 'DNSSEC en CAA in gewone taal'],
   ['securitytxt', '/artikelen/dnssec-en-caa-uitleg#securitytxt', 'Wat is security.txt?'],
   ['hsts', '/artikelen/ssl-certificaat-en-https-uitleg#hsts', 'Wat is HSTS?'],
+  ['www', '/artikelen/ssl-certificaat-en-https-uitleg#niet-veilig', 'Het slotje met en zonder www'],
   ['tls', '/artikelen/ssl-certificaat-en-https-uitleg#oude-versleuteling', 'Oude versleuteling uitzetten'],
   ['cert', '/artikelen/ssl-certificaat-en-https-uitleg#niet-veilig', 'Het slotje in orde maken'],
   ['https', '/artikelen/ssl-certificaat-en-https-uitleg', 'SSL, HTTPS en het slotje'],

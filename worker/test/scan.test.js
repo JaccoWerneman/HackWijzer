@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { isBlockedIp, normalizeHost } from '../src/safety.js';
 import { grade } from '../src/grade.js';
-import { detectSoftware } from '../src/scan.js';
+import { detectSoftware, wwwVariant, oordeelWww } from '../src/scan.js';
 
 test('interne adressen worden geweigerd', () => {
   for (const ip of ['10.1.2.3', '127.0.0.1', '192.168.1.1', '172.20.0.1', '169.254.169.254', '::1', 'fd00::1', '::ffff:10.0.0.1', '100.64.1.1', '0.0.0.0'])
@@ -38,4 +38,19 @@ test('verouderde software wordt herkend', async () => {
   const ok = await detectSoftware({ server: 'nginx' }, '<script src="/js/jquery-3.7.1.min.js"></script>');
   assert.equal(ok.outdated.length, 0);
   assert.equal(ok.versionVisible, false);
+});
+
+test('met en zonder www', () => {
+  assert.equal(wwwVariant('voorbeeld.nl'), 'www.voorbeeld.nl');
+  assert.equal(wwwVariant('www.voorbeeld.nl'), 'voorbeeld.nl');
+  assert.equal(wwwVariant('shop.voorbeeld.nl'), null);
+  const goed = { ok: true, authorized: true };
+  assert.equal(oordeelWww({ alt: 'www.a.nl', altTls: goed, eindHost: 'a.nl', hoofdHost: 'a.nl' })[0], 'www.ok');
+  assert.equal(oordeelWww({ alt: 'a.nl', altTls: goed, eindHost: 'www.a.nl', hoofdHost: 'www.a.nl' })[0], 'www.ok');
+  // gescand zonder www, maar de site woont op www: de www-variant is dan het hoofdadres
+  assert.equal(oordeelWww({ alt: 'www.a.nl', altTls: goed, eindHost: 'www.a.nl', hoofdHost: 'www.a.nl' })[0], 'www.ok');
+  assert.equal(oordeelWww({ alt: 'www.a.nl', altTls: goed, eindHost: 'www.a.nl', hoofdHost: 'a.nl' })[0], 'www.dubbel');
+  assert.equal(oordeelWww({ alt: 'www.a.nl', altTls: { ok: true, authorized: false, authError: 'ERR_TLS_CERT_ALTNAME_INVALID' }, eindHost: 'a.nl', hoofdHost: 'a.nl' })[0], 'www.cert');
+  assert.equal(oordeelWww({ alt: 'www.a.nl', altTls: goed, eindHost: null, hoofdHost: 'a.nl' }), null);
+  assert.equal(oordeelWww({ alt: 'www.a.nl', altTls: goed, eindHost: 'ander.nl', hoofdHost: 'a.nl' }), null);
 });
