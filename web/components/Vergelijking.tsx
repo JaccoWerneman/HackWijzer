@@ -1,35 +1,58 @@
-// Vergelijking gratis basisscan vs. volledige check. Gebruikt op de voorpagina en onder elk rapport.
+// Vergelijking gratis basisscan vs. volledige check. Gebruikt op de voorpagina, op /voorbeeld en onder elk rapport.
+// Houd de regels kloppend met wat het rapport echt doet: wat in elk gratis rapport zit, staat bij beide aangevinkt.
+import Link from 'next/link';
+import { WachtlijstMini } from './WachtlijstMini';
+
 export const PRIJS = { volledig: '€39', herstel: 'vanaf €149', wachter: '€9 per maand' };
 
-const GRATIS = [
-  'Cijfer van A tot F',
-  'Certificaat, https en serverinstellingen',
-  'Verouderde software die iedereen kan zien',
-  'Algemene uitleg per punt',
+// [regel, ook in de gratis scan?]
+const REGELS: [string, boolean][] = [
+  ['Cijfer van A tot F, met uitleg per punt', true],
+  ['Slotje, https en beveiligingsinstellingen van je server', true],
+  ['Verouderde software die van buiten zichtbaar is', true],
+  ['Basiscontrole van je mail en domein (SPF, DMARC, DNSSEC)', true],
+  ['Kant-en-klaar bericht voor je webbouwer en een pdf', true],
+  ['Bekende lekken in je plugins, thema en CMS (zoals WordPress)', false],
+  ['Gevoelige bestanden die per ongeluk openstaan, zoals back-ups', false],
+  ['Inlog- en beheerpagina’s die voor iedereen bereikbaar zijn', false],
+  ['Je mailinstellingen volledig, ook DKIM', false],
+  ['Stappenplan per probleem voor jouw platform', false],
+  ['Herscan binnen 30 dagen zonder extra kosten', false],
 ];
 
-const ALLEEN_VOLLEDIG = [
-  'Bekende lekken in je plugins, thema en CMS (zoals WordPress), met de versie die je nu draait',
-  'Gevoelige bestanden die per ongeluk openstaan, zoals back-ups, wachtwoordbestanden en .git-mappen',
-  'Inlog- en beheerpagina’s die voor iedereen bereikbaar zijn',
-  'Je mailinstellingen volledig, zodat oplichters niet uit jouw naam kunnen mailen',
-  'Per probleem een stappenplan voor jouw platform, of een kant-en-klare opdracht voor je webbouwer',
-  'Een nette pdf om te bewaren of door te sturen, en een gratis herscan binnen 30 dagen',
-];
+const Ja = () => <span className="vk ja" role="img" aria-label="zit erin">✓</span>;
+const Nee = () => <span className="vk nee" role="img" aria-label="zit er niet in">–</span>;
 
-export function Vergelijking({ binnenkort = false }: { binnenkort?: boolean }) {
+export function Vergelijking({ knoppen = false }: { knoppen?: boolean; binnenkort?: boolean }) {
   return (
-    <div className="compare">
-      <div className="col">
-        <h3>Gratis basisscan <span className="price">€0</span></h3>
-        <p className="form-note" style={{ marginTop: 0 }}>Kijkt naar de buitenkant, net als elke bezoeker.</p>
-        <ul className="checks">{GRATIS.map((t) => <li key={t}>{t}</li>)}</ul>
+    <div className="vgl" role="table" aria-label="Gratis basisscan vergeleken met de volledige check">
+      <div className="vgl-rij vgl-kop" role="row">
+        <span role="columnheader" className="vgl-regel">Wat je krijgt</span>
+        <span role="columnheader" className="vgl-plan">
+          <strong>Gratis scan</strong>
+          <span className="vgl-prijs">€0</span>
+          <span className="vgl-badge grijs">Nu beschikbaar</span>
+        </span>
+        <span role="columnheader" className="vgl-plan pro">
+          <strong>Volledige check</strong>
+          <span className="vgl-prijs">{PRIJS.volledig} <small>eenmalig</small></span>
+          <span className="vgl-badge">Aanrader · binnenkort</span>
+        </span>
       </div>
-      <div className="col pro">
-        <h3>Volledige check <span className="price">{PRIJS.volledig} eenmalig</span></h3>
-        <p className="form-note" style={{ marginTop: 0 }}>Alles van de gratis scan, plus{binnenkort ? ' (binnenkort)' : ''}:</p>
-        <ul className="checks plus">{ALLEEN_VOLLEDIG.map((t) => <li key={t}>{t}</li>)}</ul>
-      </div>
+      {REGELS.map(([t, gratis]) => (
+        <div key={t} className={`vgl-rij${gratis ? '' : ' extra'}`} role="row">
+          <span role="cell" className="vgl-regel">{t}</span>
+          <span role="cell" className="vgl-cel">{gratis ? <Ja /> : <Nee />}</span>
+          <span role="cell" className="vgl-cel pro"><Ja /></span>
+        </div>
+      ))}
+      {knoppen && (
+        <div className="vgl-rij vgl-voet" role="row">
+          <span role="cell" className="vgl-regel" />
+          <span role="cell" className="vgl-cel"><Link href="/#scan" className="btn btn-ghost">Start gratis scan</Link></span>
+          <span role="cell" className="vgl-cel pro"><WachtlijstMini /></span>
+        </div>
+      )}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-export function ScanForm({ autoFocus = false, label = 'Controleer mijn website' }: { autoFocus?: boolean; label?: string }) {
+export function ScanForm({ autoFocus = false, label = 'Controleer mijn website', naam = 'scan', notitie = true }: { autoFocus?: boolean; label?: string; naam?: string; notitie?: boolean }) {
   const router = useRouter();
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
@@ -26,13 +26,13 @@ export function ScanForm({ autoFocus = false, label = 'Controleer mijn website' 
   return (
     <form className="scan-form-wrap" onSubmit={submit} noValidate>
       <div className="scan-form">
-        <label htmlFor="scan-url" className="sr-only">Webadres van je website</label>
-        <input id="scan-url" name="url" type="text" inputMode="url" autoComplete="url" placeholder="jouwwebsite.nl"
-          value={url} onChange={(e) => setUrl(e.target.value)} autoFocus={autoFocus} required aria-describedby="scan-note" />
+        <label htmlFor={`${naam}-url`} className="sr-only">Webadres van je website</label>
+        <input id={`${naam}-url`} name="url" type="text" inputMode="url" autoComplete="url" placeholder="jouwwebsite.nl"
+          value={url} onChange={(e) => setUrl(e.target.value)} autoFocus={autoFocus} required aria-describedby={notitie ? `${naam}-note` : undefined} />
         <button className="btn btn-green" type="submit" disabled={busy}>{busy ? 'Even geduld…' : label}</button>
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}
-      <p className="form-note" id="scan-note">Gratis, zonder account. We kijken alleen naar wat iedere bezoeker ook ziet.</p>
+      {notitie && <p className="form-note" id={`${naam}-note`}>Gratis, zonder account. We kijken alleen naar wat iedere bezoeker ook ziet.</p>}
     </form>
   );
 }

@@ -39,7 +39,7 @@ export default function Page() {
       </table>
       <p>Klik op een onderdeel voor uitleg in gewone taal. Over DNSSEC en CAA lees je meer in <Link href="/artikelen/dnssec-en-caa-uitleg">DNSSEC en CAA in gewone taal</Link>, en in het <Link href="/voorbeeld">voorbeeldrapport</Link> zie je hoe de uitkomst eruitziet.</p>
 
-      <h2>Hoe het cijfer werkt</h2>
+      <h2 id="cijfer">Hoe het cijfer werkt</h2>
       <p>Elke scan begint met 100 punten. Elke bevinding trekt punten af, naar ernst. Een paar zware problemen zetten een plafond, zodat een site met één groot gat nooit een goed cijfer kan halen. Ontbrekende beveiligingsinstellingen (security headers) kosten samen hooguit 12 punten, zodat die alleen nooit tot een onvoldoende leiden:</p>
       <ul>
         <li>Geen werkende https, of een verlopen of ongeldig certificaat: altijd een <strong>F</strong>.</li>
