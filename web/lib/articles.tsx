@@ -19,57 +19,99 @@ const Scan = () => <Link href="/">gratis scan</Link>;
 export const ARTICLES: Article[] = [
   {
     slug: 'website-gehackt-controleren',
-    titel: 'Is mijn website gehackt? Zo controleer je het',
+    titel: 'Website gehackt? Zo controleer je het en dit doe je meteen',
+    seotitel: 'Website gehackt? Zo check je het en wat nu',
     kort: 'Is mijn website gehackt?',
-    omschrijving: 'Herken de signalen van een gehackte website en lees stap voor stap wat je moet doen. In gewoon Nederlands, zonder vakjargon.',
-    bijgewerkt: '19 december 2026',
-    iso: '2026-12-19',
+    omschrijving: 'Website gehackt of twijfel je? Herken de signalen, controleer het zelf in 10 minuten en lees wat je meteen doet. In gewoon Nederlands, zonder vakjargon.',
+    bijgewerkt: '21 december 2026',
+    iso: '2026-12-21',
     inhoud: () => (
       <>
-        <p className="short"><strong>Kort antwoord:</strong> een gehackte website herken je meestal aan vreemde doorverwijzingen, een waarschuwing van Google of je browser, onbekende pagina&apos;s of gebruikers, of mail van je hostingpartij. Zie je één van die signalen, handel dan dezelfde dag: wachtwoorden wijzigen, je webbouwer of host inschakelen en een schone back-up terugzetten.</p>
+        <p className="short"><strong>Kort antwoord:</strong> een gehackte website herken je meestal aan vreemde doorverwijzingen, een waarschuwing van Google of je browser, pagina&apos;s of gebruikers die je niet kent, of een mail van je hostingpartij. Zie je zo&apos;n signaal? Noteer dan dezelfde dag wat je ziet, wijzig je wachtwoorden en schakel je webbouwer of hostingpartij in. Vraag Google pas om een nieuwe controle als de site is opgeschoond.</p>
 
-        <h2>De 7 meest voorkomende signalen</h2>
-        <p>Hackers willen meestal niet dat je iets merkt. Ze gebruiken je site liever stilletjes om spam te versturen, bezoekers door te sturen of zoekmachines te misleiden. Let daarom op deze signalen:</p>
+        <p>Een gehackte website is vervelend, maar je bent er niet de enige mee en het is bijna altijd op te lossen. In dit artikel lees je hoe je herkent of je website gehackt is, wat je zelf kunt controleren, wat je meteen doet en hoe je voorkomt dat het opnieuw gebeurt. Bij elke stap staat waarom die belangrijk is, en waar het kan een zin die je zo naar je webbouwer kunt sturen.</p>
+
+        <h2>Hoe herken je een gehackte website?</h2>
+        <p>Hackers willen meestal niet dat je iets merkt. Ze gebruiken je site liever stilletjes, bijvoorbeeld om spam te versturen, bezoekers naar een andere site te sturen of zoekmachines te misleiden. Daarom zie je een hack zelden aan een grote melding op je voorpagina. Let op deze signalen:</p>
         <ol>
-          <li><strong>Je site stuurt door naar een vreemde site.</strong> Vaak alleen voor bezoekers die via Google komen of via hun telefoon, zodat jij het zelf niet ziet. Test het daarom ook eens via een zoekresultaat en op je mobiel.</li>
-          <li><strong>Google of je browser waarschuwt.</strong> Een rood scherm met &quot;Misleidende website&quot; of de melding &quot;Deze site is mogelijk gehackt&quot; in de zoekresultaten.</li>
-          <li><strong>Vreemde zoekresultaten.</strong> Zoek op <code>site:jouwdomein.nl</code> in Google. Zie je pagina&apos;s over medicijnen, casino&apos;s of nepmerken die jij niet hebt gemaakt? Dan is het mis.</li>
-          <li><strong>Onbekende gebruikers of beheerders.</strong> Kijk in je CMS (bijvoorbeeld WordPress) of er beheerders zijn die je niet kent.</li>
-          <li><strong>Mail van je hostingpartij.</strong> Bijvoorbeeld dat je site spam verstuurt, of dat er een verdacht bestand is gevonden.</li>
-          <li><strong>Je site is ineens traag of valt steeds uit.</strong> Dat kan ook andere oorzaken hebben, maar verborgen software van een hacker kost veel rekenkracht.</li>
-          <li><strong>Klanten krijgen vreemde mail uit jouw naam.</strong> Dat hoeft niet via je website te gaan, maar is wel een reden om alles na te lopen.</li>
+          <li><strong>Je site stuurt door naar een vreemde site.</strong> Bezoekers komen ineens uit op een site met loterijen, pillen of nepwinkels. Vaak gebeurt dat alleen bij bezoekers die via Google komen, waardoor jij het zelf niet ziet. Verderop lees je hoe dat kan.</li>
+          <li><strong>Google of je browser waarschuwt.</strong> Bijvoorbeeld een rood scherm met &quot;Misleidende website&quot; of &quot;Gevaarlijke website&quot;, of de tekst &quot;Deze site is mogelijk gehackt&quot; onder je zoekresultaat (de precieze tekst verschilt per browser). Dat kost je direct bezoekers, want de meeste mensen klikken dan weg.</li>
+          <li><strong>Vreemde pagina&apos;s in Google.</strong> Typ in Google <code>site:jouwdomein.nl</code> (met je eigen domeinnaam). Je ziet dan welke pagina&apos;s Google van je site kent. Staan er pagina&apos;s over medicijnen, casino&apos;s of merkkleding tussen die jij nooit hebt gemaakt? Dan heeft iemand ze toegevoegd.</li>
+          <li><strong>Onbekende gebruikers of beheerders.</strong> In je CMS (het systeem waarmee je je site beheert, zoals WordPress) staat een beheerder die je niet kent. Met zo&apos;n account kan iemand alles op je site veranderen.</li>
+          <li><strong>Plugins of bestanden die je niet hebt geïnstalleerd.</strong> Een plugin is een uitbreiding voor je CMS. Een onbekende plugin kan een achterdeur zijn: een verborgen ingang waarmee de hacker later terugkomt.</li>
+          <li><strong>Mail van je hostingpartij.</strong> Je hostingpartij (het bedrijf waar je website op een server staat) meldt dat je site spam verstuurt, dat er een verdacht bestand is gevonden of dat je account tijdelijk is geblokkeerd.</li>
+          <li><strong>Je site is ineens traag of valt steeds uit.</strong> Dat kan veel oorzaken hebben, maar verborgen software van een hacker kost rekenkracht. Komt het samen met een ander signaal voor, kijk dan goed.</li>
+          <li><strong>Klanten krijgen vreemde mail uit jouw naam.</strong> Dat hoeft niet via je website te gaan (je mailbox kan ook gehackt zijn), maar het is wel een reden om alles na te lopen.</li>
         </ol>
 
-        <h2>Wat je zelf in 10 minuten kunt controleren</h2>
-        <ul>
-          <li>Doe een <Scan /> op Hackwijzer. Die laat zien of het slotje in orde is, of je site verouderde software gebruikt en hoe de beveiligingsinstellingen staan.</li>
-          <li>Zoek op <code>site:jouwdomein.nl</code> in Google en scroll door de resultaten.</li>
-          <li>Controleer je site bij Google Safe Browsing: <a href="https://transparencyreport.google.com/safe-browsing/search" rel="noopener">transparencyreport.google.com/safe-browsing</a>.</li>
-          <li>Log in op je CMS en bekijk de lijst met gebruikers en de lijst met plugins.</li>
-          <li>Heb je Google Search Console? Kijk onder &quot;Beveiliging en handmatige acties&quot;.</li>
-        </ul>
-        <div className="notice"><p><strong>Goed om te weten:</strong> een gratis buitenscan zoals die van Hackwijzer kijkt naar wat iedere bezoeker kan zien. Verborgen code diep in je site vind je daarmee niet altijd. Twijfel je, laat dan je hostingpartij of webbouwer meekijken.</p></div>
+        <h2>Waarom stuurt mijn website door naar een vreemde site, terwijl ik niets zie?</h2>
+        <p>Hackers verstoppen hun werk graag. Google beschrijft dat hackers hun spam soms verbergen met <em>cloaking</em>: een truc waarbij de site iets anders laat zien, afhankelijk van wie er kijkt. Een voorbeeld dat Google noemt: een stukje code dat alleen doorstuurt of extra links toont als de bezoeker via Google binnenkomt (<a href="https://support.google.com/webmasters/answer/9044101?hl=nl" rel="noopener">Google Search Console Help, rapport Beveiligingsproblemen</a>). Typ je zelf je webadres in, dan zie je je gewone site.</p>
+        <p><strong>Waarom dat belangrijk is:</strong> je denkt dat er niets aan de hand is, terwijl je bezoekers uit Google weggestuurd worden en Google je site als misleidend kan gaan aanmerken.</p>
+        <p><strong>Wat je doet:</strong> zoek je bedrijfsnaam in Google en klik op je eigen zoekresultaat. Doe dat ook op je telefoon via mobiele data (niet via je wifi) en in een privévenster. Kom je dan ergens anders uit, dan is je site vrijwel zeker gehackt.</p>
 
-        <h2>Wat moet ik doen als mijn website gehackt is?</h2>
+        <h2>Google waarschuwt dat mijn website gevaarlijk is: wat betekent dat?</h2>
+        <p>Google houdt een lijst bij van sites met malware (kwaadaardige software) of misleiding. Browsers als Chrome, Firefox en Safari gebruiken die lijst en tonen dan een rood waarschuwingsscherm. Dit is iets anders dan de grijze melding &quot;Niet veilig&quot; in de adresbalk. Die laatste gaat over het slotje (HTTPS) en betekent meestal níet dat je gehackt bent. Het verschil:</p>
+        <table>
+          <thead>
+            <tr><th>Wat je ziet</th><th>Wat het meestal betekent</th><th>Wat je doet</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>&quot;Niet veilig&quot; naast je webadres</td><td>Geen of een verlopen SSL-certificaat (het bestand achter het slotje dat de verbinding versleutelt); je site is waarschijnlijk niet gehackt</td><td>Certificaat laten (her)installeren, zie <Link href="/artikelen/ssl-certificaat-en-https-uitleg">waarom er &quot;niet veilig&quot; bij je website staat</Link></td></tr>
+            <tr><td>Rood scherm &quot;Misleidende&quot; of &quot;Gevaarlijke website&quot;</td><td>Google heeft malware of phishing op je site gevonden</td><td>Site laten opschonen en daarna een herbeoordeling aanvragen (zie hieronder)</td></tr>
+            <tr><td>&quot;Deze site is mogelijk gehackt&quot; in Google</td><td>Google heeft vreemde inhoud of spam op je site gevonden</td><td>Zelfde aanpak: opschonen, dan herbeoordeling aanvragen</td></tr>
+          </tbody>
+        </table>
+        <p>Wil je weten of Google je site op die lijst heeft? Vul je webadres in bij <a href="https://transparencyreport.google.com/safe-browsing/search" rel="noopener">Google Safe Browsing</a>.</p>
+
+        <h2>Website gehackt check: wat kun je zelf in 10 minuten controleren?</h2>
+        <p>Je hoeft geen IT&apos;er te zijn om een eerste beeld te krijgen. Loop deze lijst langs:</p>
+        <ul>
+          <li><strong>Doe een <Scan /> op Hackwijzer.</strong> Die laat in gewone taal zien of je slotje in orde is, of je site verouderde software laat zien en hoe de beveiligingsinstellingen staan, met een cijfer van A tot F.</li>
+          <li><strong>Zoek op <code>site:jouwdomein.nl</code></strong> in Google en scroll door de resultaten op zoek naar pagina&apos;s die je niet kent.</li>
+          <li><strong>Controleer Google Safe Browsing</strong> via de link hierboven.</li>
+          <li><strong>Log in op je CMS</strong> en bekijk de lijst met gebruikers (vooral beheerders) en de lijst met plugins. Ken je iets niet, schrijf het op maar verwijder het nog niet.</li>
+          <li><strong>Heb je Google Search Console</strong> (een gratis dienst van Google voor website-eigenaren)? Kijk onder &quot;Beveiliging en handmatige acties&quot; en dan &quot;Beveiligingsproblemen&quot;. Daar staat wat Google heeft gevonden en op welke pagina&apos;s.</li>
+          <li><strong>Lees je mail</strong> van je hostingpartij terug, ook in je spammap.</li>
+        </ul>
+        <div className="notice"><p><strong>Goed om te weten:</strong> een gratis buitenscan zoals die van Hackwijzer kijkt naar wat iedere bezoeker kan zien. Daarmee vind je zwakke plekken waar hackers vaak binnenkomen, maar verborgen code diep in je site vind je er niet altijd mee. Vind je niets en twijfel je nog, laat dan je hostingpartij of webbouwer meekijken. Die kan in de bestanden en de database zelf kijken.</p></div>
+
+        <h2>Website gehackt, en nu? Dit doe je meteen</h2>
+        <p>Weet je het zeker, of is het vermoeden sterk? Volg dan deze stappen, liefst dezelfde dag.</p>
         <ol>
-          <li><strong>Raak niet in paniek, maar wacht ook niet.</strong> Hoe langer een hack duurt, hoe groter de schade voor je naam en je plek in Google.</li>
-          <li><strong>Wijzig alle wachtwoorden.</strong> Van je CMS, je hostingaccount, FTP, de database en je mail. Doe dit vanaf een computer waarvan je zeker weet dat hij schoon is.</li>
-          <li><strong>Schakel hulp in.</strong> Bel je hostingpartij of webbouwer. Veel hostingpartijen hebben back-ups en weten wat ze moeten doen.</li>
-          <li><strong>Zet een schone back-up terug.</strong> Kies een back-up van vóór de hack. Werk daarna meteen alle software bij, anders komt de hacker via hetzelfde gat terug.</li>
-          <li><strong>Laat Google opnieuw kijken.</strong> Heb je een waarschuwing gekregen, vraag dan in Search Console om een nieuwe controle.</li>
-          <li><strong>Denk aan je bezoekers.</strong> Zijn er mogelijk persoonsgegevens buitgemaakt, zoals klantgegevens uit een webshop? Dan moet je dat binnen 72 uur melden bij de <a href="https://autoriteitpersoonsgegevens.nl/themas/beveiliging/datalekken" rel="noopener">Autoriteit Persoonsgegevens</a>.</li>
+          <li><strong>Blijf rustig en houd een logboek bij.</strong> Schrijf op wat je ziet, wanneer je het zag en wat je doet. Het Nationaal Cyber Security Centrum raadt zo&apos;n logboek aan: het helpt bij het vinden van de oorzaak, bij een aangifte en bij een claim bij je verzekering (<a href="https://www.ncsc.nl/incidenten-en-herstellen/wat-te-doen-bij-een-cyberincident" rel="noopener">NCSC, wat te doen bij een cyberincident</a>). Maak ook schermafbeeldingen.</li>
+          <li><strong>Haal zelf nog niets weg.</strong> Het is verleidelijk om vreemde bestanden of gebruikers meteen weg te gooien. Laat dat liever je webbouwer of hostingpartij doen, nadat die ze heeft bekeken. Als je het zelf meteen wist, verdwijnen ook de sporen die laten zien hoe de hacker binnenkwam. Zonder die kennis komt hij vaak via hetzelfde gat terug.</li>
+          <li><strong>Wijzig je wachtwoorden en zet tweestapsverificatie aan.</strong> Wijzig de wachtwoorden van je CMS, je hostingaccount, FTP (de manier waarop bestanden naar je server gaan), de database en je mail. Doe dat vanaf een computer waarvan je zeker weet dat hij schoon is. Tweestapsverificatie betekent dat je naast je wachtwoord ook een code op je telefoon nodig hebt; een gestolen wachtwoord alleen is dan niet genoeg.</li>
+          <li><strong>Schakel hulp in.</strong> Neem contact op met je webbouwer of hostingpartij. Die hebben vaak back-ups en weten hoe ze een site opschonen. Je kunt dit bericht sturen:
+            <div className="notice"><p>&quot;Ik denk dat mijn website [jouwdomein.nl] gehackt is. Ik zie: [wat je ziet, sinds wanneer]. Kun je de site controleren op aangepaste bestanden, onbekende gebruikers en verdachte code, nagaan hoe de hacker binnenkwam, en mij laten weten welke back-ups er zijn van vóór [datum]? Ik heb mijn wachtwoorden al gewijzigd.&quot;</p></div>
+          </li>
+          <li><strong>Laat de site opschonen en het gat dichten.</strong> Alleen een back-up terugzetten lost het vaak niet op: de back-up bevat ook het oude lek, en soms zat de hacker er al langer in dan je denkt. Laat daarom eerst uitzoeken hoe de hacker binnenkwam, en zet dan een back-up van vóór de hack terug. Werk daarom direct daarna je CMS, plugins en thema&apos;s bij, verwijder wat je niet gebruikt en controleer de gebruikerslijst opnieuw.</li>
+          <li><strong>Vraag Google om een nieuwe controle.</strong> Kreeg je een waarschuwing, dan vraag je in Search Console bij &quot;Beveiligingsproblemen&quot; om een herbeoordeling, maar pas als álle problemen op alle pagina&apos;s zijn opgelost. Leg in je aanvraag uit wat het probleem was, wat je hebt gedaan en wat het resultaat is. Volgens Google kan zo&apos;n controle enkele dagen tot enkele weken duren (<a href="https://support.google.com/webmasters/answer/9044101?hl=nl" rel="noopener">Google Search Console Help</a>).</li>
+          <li><strong>Denk aan je klanten en bezoekers.</strong> Staan er persoonsgegevens op je site, zoals klantgegevens of formulieren? Lees dan de volgende vraag.</li>
         </ol>
 
-        <h2>Hoe voorkom je het?</h2>
-        <p>De meeste websites worden niet gehackt door een slimme hacker die het op jou gemunt heeft, maar door automatische programma&apos;s die het hele internet afzoeken naar bekende zwakke plekken. De belangrijkste bescherming is daarom saai maar effectief:</p>
+        <h2>Moet ik een gehackte website melden?</h2>
+        <p>Als er bij de hack mogelijk persoonsgegevens zijn buitgemaakt (namen, adressen, mailadressen, bestellingen), is dat een datalek. De Europese privacytoezichthouders zetten de regels voor kleine bedrijven op een rij (<a href="https://edpb.europa.eu/sme-data-protection-guide/data-breaches_nl" rel="noopener">EDPB, gids voor het mkb over datalekken</a>):</p>
         <ul>
-          <li>Houd je CMS, plugins en thema&apos;s up-to-date, liefst met automatische updates.</li>
-          <li>Verwijder plugins en thema&apos;s die je niet gebruikt.</li>
-          <li>Gebruik sterke, unieke wachtwoorden en zet tweestapsverificatie aan.</li>
-          <li>Zorg voor automatische back-ups die niet op dezelfde server staan.</li>
-          <li>Controleer je site regelmatig, bijvoorbeeld elke maand met een <Scan />.</li>
+          <li>Je meldt een datalek uiterlijk binnen 72 uur nadat je het ontdekte. In Nederland doe je dat bij de <a href="https://www.autoriteitpersoonsgegevens.nl" rel="noopener">Autoriteit Persoonsgegevens</a>. Lukt 72 uur niet, dan meld je later en leg je uit waarom.</li>
+          <li>Is het lek waarschijnlijk geen risico voor de mensen om wie het gaat, dan hoef je het niet te melden. Je moet het wel vastleggen in je eigen administratie.</li>
+          <li>Is het risico voor die mensen waarschijnlijk hoog, bijvoorbeeld omdat wachtwoorden of betaalgegevens zijn gelekt, dan informeer je hen ook zelf, zonder onnodige vertraging.</li>
         </ul>
-        <p>Meer weten over de zwakke plekken die het vaakst misgaan? Lees <Link href="/artikelen/meest-voorkomende-website-lekken">de 5 meest voorkomende zwakke plekken in websites</Link>.</p>
+        <p><strong>Waarom dat belangrijk is:</strong> je klanten kunnen zich dan beschermen, bijvoorbeeld door hun wachtwoord te wijzigen of alert te zijn op nepmails. Twijfel je of jouw situatie een melding nodig heeft? Vraag het dan aan een jurist of privacyadviseur; dit artikel is geen juridisch advies.</p>
+
+        <h2>Hoe voorkom je dat je website opnieuw gehackt wordt?</h2>
+        <p>De meeste websites worden niet gehackt door iemand die het op jou gemunt heeft, maar door automatische programma&apos;s die het internet afzoeken naar bekende zwakke plekken. Bij WordPress zitten die vooral in plugins: in 2025 werden 11.334 nieuwe kwetsbaarheden gevonden, waarvan 91% in plugins, 9% in thema&apos;s en maar 6 in WordPress zelf (<a href="https://www.patchstack.com/whitepaper/state-of-wordpress-security-in-2026/" rel="noopener">Patchstack, State of WordPress Security in 2026</a>). De beste bescherming is daarom saai, maar werkt:</p>
+        <ul>
+          <li><strong>Houd alles up-to-date.</strong> CMS, plugins en thema&apos;s, liefst met automatische updates. Een update dicht vaak precies het gat waar die programma&apos;s naar zoeken.</li>
+          <li><strong>Ruim op.</strong> Verwijder plugins en thema&apos;s die je niet gebruikt; ook uitgeschakelde plugins kunnen een lek bevatten.</li>
+          <li><strong>Sterke, unieke wachtwoorden en tweestapsverificatie</strong> voor iedereen met een beheerdersaccount.</li>
+          <li><strong>Automatische back-ups die niet op dezelfde server staan.</strong> Gaat het mis, dan heb je een schone versie om op terug te vallen.</li>
+          <li><strong>Controleer je site regelmatig</strong>, bijvoorbeeld elke maand met een <Scan />, zodat je een probleem ziet voordat Google of je klanten het zien.</li>
+        </ul>
+        <p>Je webbouwer kun je vragen: &quot;Staan automatische updates en back-ups buiten de server aan, en heeft elke beheerder tweestapsverificatie?&quot; Wil je weten welke zwakke plekken het vaakst misgaan en hoe je ze dichtzet? Lees <Link href="/artikelen/meest-voorkomende-website-lekken">de meest voorkomende zwakke plekken in websites</Link>.</p>
+
+        <h2>Wanneer heb je professionele hulp nodig?</h2>
+        <p>Komt de hack na het opschonen terug, gaat het om een webshop met klantgegevens, of weet je niet wie je site gebouwd heeft? Laat het dan door een specialist uitzoeken. Wat zoiets kost en wanneer een scan genoeg is, lees je in <Link href="/artikelen/kosten-website-beveiligen-mkb">wat website-beveiliging kost voor een kleine ondernemer</Link>. Wil je hulp bij het oplossen van wat de scan vindt, <Link href="/contact">laat het ons weten</Link>.</p>
+        <p>Twijfel je nu nog of er iets mis is? Begin met een <Scan /> van je eigen site. Je ziet dan waar het goed zit en wat beter kan.</p>
       </>
     ),
   },
@@ -106,6 +148,7 @@ export const ARTICLES: Article[] = [
             <tr><td>Bezoekers komen binnen via http:// en worden niet doorgestuurd</td><td>Zet &quot;HTTPS forceren&quot; aan in je hostingpaneel of CMS.</td></tr>
           </tbody>
         </table>
+        <p>Zie je geen grijze melding in de adresbalk, maar een rood scherm met &quot;Misleidende website&quot; of &quot;Gevaarlijke website&quot;? Dat gaat niet over het slotje: dan heeft Google iets verdachts op je site gevonden. Lees dan <Link href="/artikelen/website-gehackt-controleren">hoe je controleert of je website gehackt is</Link>.</p>
         <p>Met de <Scan /> van Hackwijzer zie je in één keer welke van deze punten bij jouw site spelen.</p>
 
         <h2>Is een gratis SSL-certificaat veilig genoeg?</h2>
