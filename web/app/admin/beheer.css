@@ -1,0 +1,78 @@
+/* Beheerpagina (/admin). Alle klassen beginnen met bh- zodat ze nergens anders botsen. */
+.bh-auth .bh-box { max-width: 460px; margin: 0 auto 60px; }
+.bh-auth h1 { font-size: 2rem; }
+.bh-form { display: grid; gap: 6px; margin-top: 18px; }
+.bh-form label { font-weight: 600; font-size: .95rem; margin-top: 10px; }
+.bh-form input, .bh-inline input, .bh-inline select {
+  font: inherit; padding: 12px 14px; border: 2px solid var(--line); border-radius: 10px; background: #fff; width: 100%;
+}
+.bh-form input:focus, .bh-inline input:focus { border-color: var(--green); outline: none; }
+.bh-form .btn { margin-top: 16px; }
+.bh-code { font-size: 1.5rem !important; letter-spacing: .25em; text-align: center; font-variant-numeric: tabular-nums; }
+.bh-hint { color: var(--muted); font-size: .9rem; margin: 2px 0 0; }
+.bh-ok { color: var(--green-dark); font-weight: 600; margin-top: 12px; }
+.bh-warn { color: var(--orange); font-weight: 600; }
+.bh-link { background: none; border: 0; padding: 4px 0; font: inherit; font-size: .92rem; color: var(--green-dark); cursor: pointer; text-decoration: underline; justify-self: start; }
+.bh-link:hover { color: var(--navy); }
+.bh-link.danger { color: var(--red); }
+.bh-steps { padding-left: 1.2em; margin: 16px 0 8px; }
+.bh-steps li { margin-bottom: 6px; }
+.bh-qr { width: 200px; height: 200px; margin: 12px 0; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.bh-qr svg { width: 100%; height: 100%; display: block; }
+.bh-secret { display: block; margin-top: 8px; font-size: 1rem; word-break: break-all; background: var(--soft); padding: 10px; border-radius: 8px; letter-spacing: .05em; }
+.bh-codes { background: var(--soft); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin: 14px 0; }
+.bh-codes p { margin-top: 0; }
+.bh-codes ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 18px; margin: 12px 0 16px; }
+.bh-codes code { font-size: 1.05rem; letter-spacing: .04em; }
+
+.bh { padding-bottom: 60px; }
+.bh-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.bh-top h1 { margin: 0; font-size: 2rem; }
+.bh-who { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .92rem; }
+.bh-small { padding: 8px 14px !important; font-size: .92rem !important; }
+.bh-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 22px 0 26px; overflow-x: auto; }
+.bh-tabs a { padding: 10px 14px; text-decoration: none; color: var(--muted); font-weight: 600; border-bottom: 3px solid transparent; white-space: nowrap; }
+.bh-tabs a[aria-current="page"] { color: var(--navy); border-bottom-color: var(--green); }
+.bh-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.bh-stat { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; text-decoration: none; color: inherit; background: #fff; }
+.bh-stat.warn { border-color: #FCD34D; background: var(--orange-bg); }
+.bh-stat-v { font-family: var(--font-head); font-size: 1.8rem; font-weight: 700; line-height: 1.1; }
+.bh-stat-l { color: var(--muted); font-size: .88rem; }
+.bh-stat-note { color: var(--green-dark); font-size: .82rem; }
+.bh-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 22px; }
+.bh-grid .card p { margin-bottom: 10px; }
+.bh-grid .card h3 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bh-bars { display: flex; align-items: flex-end; gap: 4px; height: 150px; padding-top: 18px; }
+.bh-bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; }
+.bh-bar-fill { width: 100%; background: var(--green); border-radius: 4px 4px 0 0; min-height: 2px; }
+.bh-bar-n { font-size: .72rem; color: var(--muted); }
+.bh-bar-l { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+.bh-dist { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.bh-dist li { display: grid; grid-template-columns: 30px 1fr 40px; align-items: center; gap: 10px; }
+.bh-dist-bar { height: 12px; background: var(--soft); border-radius: 6px; overflow: hidden; }
+.bh-dist-bar span { display: block; height: 100%; }
+.bh-dist-n { text-align: right; font-variant-numeric: tabular-nums; }
+.bh-g { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; color: #fff; font-weight: 700; font-family: var(--font-head); }
+.bh-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin: 14px 0; }
+.bh-table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+.bh-table th { text-align: left; font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: var(--soft); padding: 10px 12px; }
+.bh-table td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+.bh-row-warn td { background: var(--orange-bg); }
+.bh-nowrap { white-space: nowrap; }
+.bh-muted { color: var(--muted); font-size: .88rem; }
+.bh-empty { color: var(--muted); font-style: italic; }
+.bh-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.bh-tag { display: inline-block; margin-left: 8px; font-size: .75rem; padding: 1px 8px; border-radius: 99px; background: var(--soft); border: 1px solid var(--line); color: var(--muted); vertical-align: middle; }
+.bh-status { display: inline-block; font-size: .8rem; font-weight: 600; padding: 2px 10px; border-radius: 99px; background: var(--soft); color: var(--muted); }
+.bh-status.s-klaar { background: #D1FAE5; color: var(--green-dark); }
+.bh-status.s-mislukt { background: var(--red-bg); color: var(--red); }
+.bh-status.s-wacht, .bh-status.s-bezig { background: var(--orange-bg); color: var(--orange); }
+.bh-inline { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 14px 0; }
+.bh-inline input, .bh-inline select { width: auto; flex: 1 1 180px; padding: 9px 12px; }
+.bh-inline .btn { padding: 10px 18px; font-size: .95rem; }
+.bh-inline .form-error, .bh-inline .bh-ok { flex-basis: 100%; margin: 0; }
+.bh-filter { margin-top: 0; }
+.bh-sessions { list-style: none; padding: 0; margin: 0 0 12px; }
+.bh-sessions li { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.bh-filterlinks { display: flex; gap: 16px; }
+.bh-filterlinks a[aria-current="page"] { font-weight: 700; color: var(--navy); text-decoration: none; }
