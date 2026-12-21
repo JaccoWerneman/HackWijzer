@@ -24,6 +24,10 @@ test('cijfer met plafonds', () => {
   assert.equal(grade([{ aftrek: 5, plafond: 'F' }]).cijfer, 'F');
   assert.equal(grade([{ aftrek: 10, plafond: 'C' }]).cijfer, 'C');
   assert.equal(grade([{ aftrek: 60 }]).cijfer, 'F');
+  // headers samen hooguit 12 punten
+  const h = [8, 5, 4, 2, 1, 5].map((aftrek) => ({ groep: 'headers', aftrek }));
+  assert.deepEqual(grade(h), { punten: 88, cijfer: 'B' });
+  assert.equal(grade([...h, { groep: 'verbinding', aftrek: 8 }]).punten, 80);
 });
 
 test('verouderde software wordt herkend', async () => {

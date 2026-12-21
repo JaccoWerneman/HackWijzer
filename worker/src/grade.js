@@ -10,12 +10,25 @@ export function letterFor(points) {
   return 'F';
 }
 
+// Ontbrekende beveiligingsinstellingen (groep 'headers') kosten samen hooguit
+// zoveel punten, zodat een site met alleen ontbrekende headers niet lager dan C uitkomt.
+export const MAX_AFTREK_HEADERS = 12;
+
 export function grade(findings) {
   let punten = 100;
   let plafond = 'A';
+  let headers = 0;
   for (const f of findings) {
     if (f.ok) continue;
-    punten -= f.aftrek || 0;
+    const aftrek = f.aftrek || 0;
+    if (f.groep === 'headers') {
+      const ruimte = Math.max(0, MAX_AFTREK_HEADERS - headers);
+      const telt = Math.min(aftrek, ruimte);
+      headers += telt;
+      punten -= telt;
+    } else {
+      punten -= aftrek;
+    }
     if (f.plafond && ORDER.indexOf(f.plafond) > ORDER.indexOf(plafond)) plafond = f.plafond;
   }
   punten = Math.max(0, punten);
