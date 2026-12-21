@@ -20,6 +20,116 @@ const Scan = () => <Link href="/">gratis scan</Link>;
 
 export const ARTICLES: Article[] = [
   {
+    slug: 'hoe-veilig-is-mijn-website',
+    titel: 'Hoe veilig is mijn website? Zo test je het in twee delen',
+    seotitel: 'Hoe veilig is mijn website? Zo test je het',
+    kort: 'Hoe veilig is mijn website?',
+    omschrijving: 'Is je website veilig of hackbaar? Lees wat een gratis scan wel en niet ziet, welke uitslag je eerst aanpakt en wat je je webbouwer vraagt.',
+    bijgewerkt: '21 december 2026',
+    iso: '2026-12-21',
+    gepubliceerd: '2026-12-21',
+    inhoud: () => (
+      <>
+        <p className="short"><strong>Kort antwoord:</strong> hoe veilig je website is, test je in twee delen. Een gratis scan laat in een minuut zien of de buitenkant klopt: het slotje, de beveiligingsinstellingen en zichtbaar verouderde software. De binnenkant (updates, wachtwoorden, back-ups en wie er toegang heeft) ziet een scan van buitenaf niet. Die check je met vijf vragen aan je webbouwer. Zijn beide delen op orde, dan heb je de belangrijkste dingen goed geregeld. Een garantie dat je nooit gehackt wordt, bestaat niet.</p>
+
+        <p>Misschien kreeg je een vreemde mail, zag je &quot;Niet veilig&quot; in de adresbalk (meestal een probleem met het slotje, daarover verderop meer), of vraag je je gewoon af of het wel goed zit. In dit artikel lees je hoe je dat zelf uitzoekt, zonder technische kennis. Je leest wat een scan wel en niet ziet, welke uitslag je eerst aanpakt, en je krijgt een bericht dat je zo naar je webbouwer kunt sturen.</p>
+
+        <nav className="toc" aria-label="Inhoud van dit artikel">
+          <p>In dit artikel</p>
+          <ol>
+            <li><a href="#hackbaar">Is mijn website hackbaar?</a></li>
+            <li><a href="#testen">Hoe test je gratis hoe veilig je website is?</a></li>
+            <li><a href="#tools">Welke gratis tools zijn er, en wat doen ze?</a></li>
+            <li><a href="#niet-zien">Wat ziet een scan niet?</a></li>
+            <li><a href="#vragen">Hoe weet ik of mijn website goed beveiligd is? Vijf vragen</a></li>
+            <li><a href="#uitslag">Je uitslag: wat pak je eerst aan?</a></li>
+            <li><a href="#hoe-vaak">Hoe vaak moet je je website testen?</a></li>
+          </ol>
+        </nav>
+
+        <h2 id="hackbaar">Is mijn website hackbaar?</h2>
+        <p>Eerlijk antwoord: elke website kan in principe gehackt worden. De vraag is vooral hoe makkelijk. De meeste hacks bij kleine sites zijn geen gerichte aanval. Aanvallers laten programma&apos;s het internet afzoeken naar sites met een bekend lek, zoals een plugin (een uitbreiding van je website) die al maanden geen update heeft gehad. Wie die bekende lekken dicht heeft, is voor zulke automatische aanvallen geen makkelijk doelwit.</p>
+        <p>Daar zit ook het goede nieuws. Volgens het rapport van beveiligingsbedrijf Patchstack over 2025 zat <a href="https://patchstack.com/whitepaper/state-of-wordpress-security-in-2026/" rel="noopener">91 procent van de nieuwe lekken rond WordPress in plugins</a> en maar 6 lekken in WordPress zelf. Met bijwerken, goede wachtwoorden en een paar instellingen sluit je dus het grootste deel van de deuren. Je hoeft geen expert te zijn om te zorgen dat jouw site geen makkelijk doelwit is.</p>
+        <p>Wil je weten welke zwakke plekken het vaakst misgaan? Lees dan <Link href="/artikelen/meest-voorkomende-website-lekken">de 5 meest voorkomende zwakke plekken in websites</Link>.</p>
+
+        <h2 id="testen">Hoe test je gratis hoe veilig je website is?</h2>
+        <p>Een veiligheidscheck van je website begint met een scan van buitenaf. Dat werkt zo:</p>
+        <ol>
+          <li><strong>Vul je webadres in</strong> bij een gratis scanner, bijvoorbeeld de <Scan /> van Hackwijzer. Je hebt geen wachtwoord of account nodig.</li>
+          <li><strong>De scanner opent je homepage zoals een gewone bezoeker</strong> en bekijkt wat de server (de computer waar je site op draait) meestuurt, plus openbare gegevens over je domein. Er wordt niets aangevallen of ingevuld. Andere pagina&apos;s, de inlog en een bestelproces bekijkt hij niet.</li>
+          <li><strong>Je krijgt een uitslag</strong> met per onderdeel wat goed gaat en wat beter kan.</li>
+        </ol>
+        <p>Bij Hackwijzer controleert de scan onder meer:</p>
+        <ul>
+          <li><strong>Het slotje:</strong> is je SSL-certificaat (het bewijs dat gegevens versleuteld worden verstuurd) geldig, past het bij je adres en verloopt het niet binnenkort?</li>
+          <li><strong>Doorsturen naar https:</strong> komt iemand die http:// typt netjes op https terecht, de beveiligde versie van je adres (met het slotje)?</li>
+          <li><strong>Beveiligingsinstellingen</strong> (security headers): kleine regels die je server meestuurt en die de browser vertellen hoe streng hij moet zijn.</li>
+          <li><strong>Verouderde software:</strong> zijn versies zichtbaar met bekende lekken van bijvoorbeeld WordPress (een veelgebruikt programma om websites mee te beheren), PHP (de programmeertaal waarin veel sites draaien) of jQuery (een veelgebruikt hulpscript)?</li>
+          <li><strong>E-mail en domein:</strong> staan de instellingen goed die voorkomen dat anderen mail versturen alsof die van jouw domein komt (SPF en DMARC, twee instellingen die nepmail uit jouw naam lastiger maken)?</li>
+        </ul>
+        <p>Je krijgt een cijfer van A tot F en per punt uitleg in gewoon Nederlands. De volledige lijst staat op <Link href="/scanner">hoe we scannen</Link>.</p>
+
+        <div className="notice"><p><strong>Goed om te weten:</strong> zoek je een manier om te controleren of een webshop betrouwbaar is voordat je iets koopt? Dat is een andere vraag. Een veiligheidsrapport zegt iets over de techniek van een site, niet over of de verkoper eerlijk is. Een mooi cijfer betekent dus niet dat je er veilig kunt bestellen.</p></div>
+
+        <h2 id="tools">Welke gratis tools zijn er, en wat doen ze?</h2>
+        <p>Er zijn meer goede, gratis scanners. Ze kijken elk naar iets anders. Een kort overzicht:</p>
+        <table>
+          <thead><tr><th>Tool</th><th>Waar kijkt hij naar?</th><th>Goed om te weten</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://internet.nl/test-site/" rel="noopener">Internet.nl</a></td><td>Moderne internetstandaarden: https, beveiligingsinstellingen en extra beveiligingen van je domeinnaam en internetverbinding, met afkortingen als DNSSEC en RPKI. Daar hoef je zelf niets mee, je webbouwer wel</td><td>Onafhankelijk en Nederlands; vrij technisch, je moet zelf uitzoeken wat je eraan doet</td></tr>
+            <tr><td><a href="https://developer.mozilla.org/en-US/observatory" rel="noopener">MDN HTTP Observatory</a></td><td>Beveiligingsinstellingen (headers) van je site</td><td>Grondig, maar in het Engels en gericht op webbouwers</td></tr>
+            <tr><td><a href="https://www.ssllabs.com/ssltest/" rel="noopener">SSL Labs</a></td><td>Hoe je https en versleuteling op de server zijn ingesteld</td><td>Zeer uitgebreid over het slotje, Engels, duurt een paar minuten</td></tr>
+            <tr><td><Link href="/">Hackwijzer</Link></td><td>Slotje, doorsturen naar https, beveiligingsinstellingen, cookies (kleine bestandjes in je browser), zichtbare verouderde software, e-mailinstellingen</td><td>Eén cijfer, uitleg in gewoon Nederlands en per punt wat je kunt doen; het rapport kun je doorsturen naar je webbouwer</td></tr>
+          </tbody>
+        </table>
+        <p>Het maakt niet zoveel uit welke je kiest. Belangrijker is dat je iets met de uitslag doet.</p>
+
+        <h2 id="niet-zien">Wat ziet een scan niet?</h2>
+        <p>Een scan van buitenaf kijkt naar de voordeur. Wat binnen gebeurt, ziet een scan van buitenaf niet. Dat is belangrijk om te weten, want een A betekent niet automatisch dat alles goed zit. Een scan ziet niet:</p>
+        <ul>
+          <li><strong>Of je plugins en thema&apos;s bijgewerkt zijn.</strong> De scan van Hackwijzer kijkt naar zichtbare versies van je server, PHP, WordPress en jQuery, niet naar je plugins of thema&apos;s.</li>
+          <li><strong>Hoe sterk je wachtwoorden zijn</strong>, en of er tweestapsverificatie aanstaat (inloggen met een extra code op je telefoon).</li>
+          <li><strong>Of er back-ups zijn</strong> en of die terug te zetten zijn.</li>
+          <li><strong>Wie er allemaal kan inloggen</strong>, bijvoorbeeld een oud-medewerker of een vorige webbouwer.</li>
+          <li><strong>Of je site al gehackt is.</strong> Een doorverwijzing die alleen bezoekers uit Google te zien krijgen, of verborgen spampagina&apos;s, vind je zo niet. Twijfel je daarover, lees dan <Link href="/artikelen/website-gehackt-controleren">hoe je controleert of je website gehackt is</Link>.</li>
+        </ul>
+        <p>Daarom is het tweede deel van de test net zo belangrijk: de vragen hieronder.</p>
+
+        <h2 id="vragen">Hoe weet ik of mijn website goed beveiligd is? Vijf vragen</h2>
+        <p>Je hoeft dit niet zelf te kunnen. Je moet het alleen kunnen vragen. Deze vijf vragen dekken de binnenkant. Krijg je op alle vijf een duidelijk &quot;ja&quot;, dan zit het meestal goed.</p>
+        <ol>
+          <li><strong>Worden WordPress, plugins en thema&apos;s minstens elke maand bijgewerkt?</strong> Waarom: een openbaar lek wordt snel misbruikt, en de meeste lekken zitten in plugins. Ongebruikte plugins kunnen beter helemaal weg. Gebruik je geen WordPress maar bijvoorbeeld Wix of Shopify? Dan regelt dat bedrijf de updates van het systeem zelf; vraag dan vooral naar losse apps of uitbreidingen die je hebt toegevoegd.</li>
+          <li><strong>Staat tweestapsverificatie aan voor iedereen die kan inloggen?</strong> Waarom: dan heeft een gestolen of geraden wachtwoord alleen geen zin.</li>
+          <li><strong>Is er elke dag een back-up, op een andere plek dan de website zelf, en is terugzetten ooit getest?</strong> Waarom: als het toch misgaat, kun je met een goede back-up je site meestal snel terugzetten.</li>
+          <li><strong>Wie heeft toegang, en kan dat lijstje korter?</strong> Waarom: elk account is een extra deur. Accounts van mensen die niets meer met de site doen, kunnen weg.</li>
+          <li><strong>Wordt de PHP-versie op de server nog ondersteund?</strong> Waarom: PHP is de programmeertaal waarin veel sites draaien. Een versie die geen beveiligingsupdates meer krijgt, blijft kwetsbaar, ook als de rest bijgewerkt is.</li>
+        </ol>
+        <p>Je kunt dit bericht zo naar je webbouwer of hostingpartij (het bedrijf waar je website draait) sturen:</p>
+        <div className="notice">
+          <p>Hoi, ik wil graag weten of onze website goed beveiligd is. Kun je deze vijf vragen beantwoorden? 1) Worden WordPress, plugins en thema&apos;s minstens maandelijks bijgewerkt, en zijn ongebruikte plugins verwijderd? 2) Staat tweestapsverificatie aan voor alle beheerders? 3) Is er een dagelijkse back-up op een andere plek, en is terugzetten getest? 4) Wie heeft er een account, en kunnen oude accounts weg? 5) Welke PHP-versie draait er, en krijgt die nog beveiligingsupdates? Ik heb ook een gratis scan gedaan; de uitslag stuur ik mee. Bedankt!</p>
+        </div>
+        <p>Heb je geen webbouwer, of beheer je de site als vrijwilliger zelf? Dan zijn dit precies de vijf dingen om in je agenda te zetten. Waar je terechtkunt als je het niet zelf wilt of kunt, lees je in <Link href="/artikelen/kosten-website-beveiligen-mkb">wat website-beveiliging kost</Link>.</p>
+
+        <h2 id="uitslag">Je uitslag: wat pak je eerst aan?</h2>
+        <p>Niet elk punt in een rapport is even belangrijk. Deze volgorde helpt:</p>
+        <table>
+          <thead><tr><th>Wat de scan vindt</th><th>Hoe dringend?</th><th>Waarom</th></tr></thead>
+          <tbody>
+            <tr><td>Geen werkende https, of een verlopen of ongeldig certificaat</td><td>Vandaag</td><td>Bezoekers krijgen een waarschuwing en gegevens gaan onversleuteld over het internet. Bij Hackwijzer geeft dit altijd een F. Dat klinkt erger dan het vaak is: meestal is het één instelling of een certificaat dat vernieuwd moet worden. Zie <Link href="/artikelen/ssl-certificaat-en-https-uitleg">alles over het slotje</Link>.</td></tr>
+            <tr><td>Verouderde software met bekende lekken</td><td>Deze week</td><td>Dit is waar geautomatiseerde aanvallen naar zoeken. Stuur de uitslag naar je webbouwer en vraag om bijwerken naar een versie die nog updates krijgt.</td></tr>
+            <tr><td>Oude versleuteling (TLS 1.0 of 1.1, verouderde manieren om de verbinding te beveiligen) of geen doorsturen naar https</td><td>Binnen een maand</td><td>Niet acuut, wel verouderd; meestal een kleine instelling bij je hostingpartij.</td></tr>
+            <tr><td>Ontbrekende beveiligingsinstellingen, cookies (kleine bestandjes die je browser onthoudt) zonder extra beveiligingsinstellingen, ontbrekende SPF of DMARC</td><td>Bij de volgende onderhoudsronde</td><td>Extra beschermlagen. Samen maken ze verschil, los zijn ze zelden het probleem.</td></tr>
+          </tbody>
+        </table>
+        <p>Zo voorkom je dat je van een lange lijst schrikt. Begin bovenaan en werk naar beneden. Een paar punten onderaan open is heel normaal. Toen het CBS in 2020 de websites van zo&apos;n 12.000 Nederlandse bedrijven liet testen op moderne beveiligingsstandaarden, scoorden die <a href="https://www.cbs.nl/nl-nl/longread/aanvullende-statistische-diensten/2022/veiligheid-van-websites-van-bedrijven-2020/4-conclusies" rel="noopener">gemiddeld ongeveer 60 procent</a> op de test van Internet.nl (CBS, gepubliceerd in 2022).</p>
+
+        <h2 id="hoe-vaak">Hoe vaak moet je je website testen?</h2>
+        <p>Doe de scan in elk geval na elke grote wijziging, zoals een nieuwe hostingpartij, een nieuw thema of een nieuwe webbouwer. Daarnaast is één keer per maand een goed ritme, bijvoorbeeld op de dag dat de updates worden gedaan. Certificaten verlopen namelijk ook als niemand iets verandert. En stel de vijf vragen hierboven een keer per jaar opnieuw, want mensen, plugins en afspraken veranderen.</p>
+        <p>Begin vandaag met de <Scan /> van je eigen site. Je krijgt binnen een minuut een cijfer en per punt wat je kunt doen. Dat rapport kun je doorsturen naar je webbouwer. Wil je dat iemand meekijkt bij wat je niet zelf kunt oplossen? <Link href="/contact">Laat het ons weten</Link>.</p>
+      </>
+    ),
+  },
+  {
     slug: 'website-gehackt-controleren',
     titel: 'Website gehackt? Zo controleer je het en dit doe je meteen',
     seotitel: 'Website gehackt? Check het zelf en dit doe je nu',
@@ -121,7 +231,7 @@ export const ARTICLES: Article[] = [
           <li><strong>Ruim op.</strong> Verwijder plugins en thema&apos;s die je niet gebruikt; ook uitgeschakelde plugins kunnen een lek bevatten.</li>
           <li><strong>Sterke, unieke wachtwoorden en tweestapsverificatie</strong> voor iedereen met een beheerdersaccount.</li>
           <li><strong>Automatische back-ups die niet op dezelfde server staan.</strong> Gaat het mis, dan heb je een schone versie om op terug te vallen.</li>
-          <li><strong>Controleer je site regelmatig</strong>, bijvoorbeeld elke maand met een <Scan />, zodat je een probleem ziet voordat Google of je klanten het zien.</li>
+          <li><strong>Controleer je site regelmatig</strong>, bijvoorbeeld elke maand met een <Scan />, zodat je een probleem ziet voordat Google of je klanten het zien. Wat zo&apos;n scan wel en niet ziet, lees je in <Link href="/artikelen/hoe-veilig-is-mijn-website">hoe veilig is mijn website?</Link></li>
         </ul>
         <p>Je webbouwer kun je vragen: &quot;Staan automatische updates en back-ups buiten de server aan, en heeft elke beheerder tweestapsverificatie?&quot; Wil je weten welke zwakke plekken het vaakst misgaan en hoe je ze dichtzet? Lees <Link href="/artikelen/meest-voorkomende-website-lekken">de meest voorkomende zwakke plekken in websites</Link>.</p>
 
@@ -329,7 +439,7 @@ export const ARTICLES: Article[] = [
         <h2 id="zonder-kennis">Website beveiligen zonder technische kennis</h2>
         <p>Je hoeft dit niet allemaal zelf te kunnen. Wel helpt het als je weet wat je moet vragen. Doe een <Scan />, kijk welke punten rood of oranje zijn, en stuur de link naar je webbouwer of hostingpartij met dit bericht:</p>
         <div className="notice"><p>&quot;Ik heb [jouwdomein.nl] laten scannen op beveiliging (link naar het rapport hieronder). Kun je de punten uit het rapport oplossen? Ik wil in elk geval dat CMS, plugins, thema&apos;s en PHP up-to-date zijn en automatisch bijwerken, dat ongebruikte plugins weg zijn, dat de security headers aanstaan en dat de server geen versienummers meer laat zien. Laat je me vooraf weten hoeveel tijd dat kost?&quot;</p></div>
-        <p>Waarom zo&apos;n concreet bericht werkt: je webbouwer hoeft niet eerst uit te zoeken wat je bedoelt, dus het gaat sneller en goedkoper. Daarna scan je opnieuw om te zien of je cijfer omhoog is gegaan. Wil je weten wat professionele hulp of een pentest kost? Lees <Link href="/artikelen/kosten-website-beveiligen-mkb">wat het kost om je website te beveiligen</Link>.</p>
+        <p>Waarom zo&apos;n concreet bericht werkt: je webbouwer hoeft niet eerst uit te zoeken wat je bedoelt, dus het gaat sneller en goedkoper. Daarna scan je opnieuw om te zien of je cijfer omhoog is gegaan. Een scan kijkt alleen naar de buitenkant; met <Link href="/artikelen/hoe-veilig-is-mijn-website">vijf vragen aan je webbouwer</Link> check je ook de binnenkant. Wil je weten wat professionele hulp of een pentest kost? Lees <Link href="/artikelen/kosten-website-beveiligen-mkb">wat het kost om je website te beveiligen</Link>.</p>
       </>
     ),
   },
@@ -406,7 +516,7 @@ export const ARTICLES: Article[] = [
           <li><strong>Updaten.</strong> Updates dichten bekende lekken. Zet automatische updates aan voor je CMS (het systeem waarmee je de site beheert, zoals WordPress), plugins en thema&apos;s.</li>
           <li><strong>Back-ups maken.</strong> Het NCSC raadt de 3-2-1-methode aan: drie kopieën, op twee soorten opslag, waarvan één op een andere plek. Gaat er iets mis, dan zet je gewoon een schone versie terug.</li>
           <li><strong>Sterke wachtwoorden en inloggen in twee stappen.</strong> Een wachtwoordmanager onthoudt unieke wachtwoorden voor je. Tweestapsverificatie (naast je wachtwoord een code op je telefoon) houdt iemand met een gestolen wachtwoord buiten.</li>
-          <li><strong>Je site laten scannen.</strong> Met de <Scan /> van Hackwijzer zie je in een minuut hoe je site er van buiten voor staat, met per punt uitleg in gewone taal. <a href="https://internet.nl/" rel="noopener">Internet.nl</a>, een initiatief van de internetgemeenschap en de Nederlandse overheid, test of je site en mail moderne standaarden gebruiken.</li>
+          <li><strong>Je site laten scannen.</strong> Met de <Scan /> van Hackwijzer zie je in een minuut hoe je site er van buiten voor staat, met per punt uitleg in gewone taal. Hoe je zo&apos;n uitslag leest en wat je eerst aanpakt, staat in <Link href="/artikelen/hoe-veilig-is-mijn-website">hoe je test of je website veilig is</Link>. <a href="https://internet.nl/" rel="noopener">Internet.nl</a>, een initiatief van de internetgemeenschap en de Nederlandse overheid, test of je site en mail moderne standaarden gebruiken.</li>
           <li><strong>Je bedrijf als geheel bekijken.</strong> De <a href="https://tools.ncsc.nl/cyberveilig-check/" rel="noopener">Cyberveilig Check voor mkb en zzp</a> van het NCSC laat je in ongeveer vijf minuten zien wat je vandaag zelf kunt doen, ook buiten je website.</li>
         </ol>
 

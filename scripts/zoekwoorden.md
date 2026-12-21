@@ -3,14 +3,14 @@
 Elk thema heeft een doelpagina (pijler). Artikelen staan onder /artikelen/<slug>. Elk zoekwoord krijgt maar één pagina; zet achter een zoekwoord "→ <slug>" zodra het gebruikt is; "(kort)" = alleen kort behandeld, mag nog een eigen artikel krijgen of moet in de verbeterrun uitgediept worden.
 
 ## Thema 1: Is mijn website veilig of hackbaar? — doelpagina: startpagina met de gratis scan (/)
-1. is mijn website veilig
-2. is mijn website hackbaar
-3. hoe veilig is mijn website testen
+1. is mijn website veilig → hoe-veilig-is-mijn-website (doelpagina blijft /)
+2. is mijn website hackbaar → hoe-veilig-is-mijn-website
+3. hoe veilig is mijn website testen → hoe-veilig-is-mijn-website
 4. gratis website security scan nederlands
 5. website testen op lekken gratis
-6. hoe weet ik of mijn website goed beveiligd is
+6. hoe weet ik of mijn website goed beveiligd is → hoe-veilig-is-mijn-website
 7. website beveiliging controleren url
-8. veiligheidscheck website maken
+8. veiligheidscheck website maken → hoe-veilig-is-mijn-website (kort)
 
 ## Thema 2: Gehackt of niet? — doelpagina: /artikelen/website-gehackt-controleren
 9. is mijn website gehackt → website-gehackt-controleren
