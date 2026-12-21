@@ -19,6 +19,9 @@ Deze taak draait elke dinsdag om 10:00 (Amsterdamse tijd) als geplande cloudtaak
 ## Eerste runs na de lancering (19 december 2026)
 De 4 doelpagina's van thema 2 t/m 5 staan live, maar zijn met 540 tot 680 woorden nog geen sterke hoofdartikelen. Doe daarom eerst, één per dinsdag, een **verbeterrun** per doelpagina tot pijlerniveau (1400 tot 2000 woorden, alle zoekwoorden van het thema gedekt of bewust doorverwezen, per probleem wat/waarom/wat te doen, bronnen, interne links naar de andere doelpagina's en naar de scan op `/`). Volgorde: `website-gehackt-controleren`, `kosten-website-beveiligen-mkb`, `meest-voorkomende-website-lekken`, `ssl-certificaat-en-https-uitleg`. Daarna wekelijks een nieuw artikel uit `scripts/zoekwoorden.md`. Zie ook `/mnt/project-files/hackwijzer/lancering-4-artikelen.md` voor wat er per doelpagina in moet.
 
+## Opfrisronde (akkoord Jacco 21-12-2026)
+Zodra `web/components/artikel.tsx` op main staat, worden de 9 bestaande artikelen één voor één opgefrist volgens "Levendig schrijven" (§2) en de Onderdelen (§8). Dat gebeurt in de projectthread "Hackwijzer-blogs aantrekkelijker maken", niet in de wekelijkse run: die schrijft gewoon een nieuw artikel.
+
 # Werkwijze Blog Agent: Hackwijzer (hackwijzer.nl)
 
 Opgesteld 19 december 2026 op basis van de antwoorden van Jacco en de bestaande werkwijzen (scripts/werkwijze-blog.md in schrobpas, thuisrendement en Be-Loved). Live sinds 19 december 2026.
@@ -43,10 +46,19 @@ Opgesteld 19 december 2026 op basis van de antwoorden van Jacco en de bestaande 
 - Altijd je/jij. Korte zinnen (B1). Geen onverklaard vakjargon: leg een vakterm de eerste keer in één zin uit, bv. "een SSL-certificaat (het slotje in je browser, dat zorgt dat gegevens versleuteld worden verstuurd)".
 - **Bij elk probleem drie dingen:** wat het is, waarom het belangrijk is (wat kan er concreet misgaan) en wat je eraan kunt doen (stappen, of "vraag je webbouwer dit: ...").
 - Geef waar het kan een kant-en-klare zin die de lezer naar zijn webbouwer of hostingpartij kan sturen. Dat is een sterk onderscheid met de concurrenten.
-- Zoekwoord in de eerste zin of twee; de eerste alinea geeft meteen het antwoord.
+- Na de opening (hooguit 3 zinnen) geeft het blok Kort antwoord meteen het antwoord, met het zoekwoord in de eerste zin.
 - AI-zichtbaarheid (akkoord Jacco 2-12-2026): minstens de helft van de H2's als zoekvraag met direct antwoord eronder; minstens één feit of cijfer met bron en jaartal; bij een verbeterrun "Bijgewerkt op" en dateModified.
 - Lengte naar zoekintentie, meestal 900 tot 1500 woorden, nooit opvulling. Geen emoji, geen "ultiem", geen verkooppraat.
 - Geen stap-voor-stap hackinstructies, geen uitleg hoe je andermans site aanvalt. Leg alleen uit hoe je je eigen site controleert en beschermt.
+
+### Levendig schrijven (Jacco, 21-12-2026: de blogs voelden "saai en leeg")
+- **Opening:** 2 of 3 zinnen met een herkenbare situatie ("Een klant belt: als ik op jullie site klik, kom ik bij een casino uit."). Nooit "In dit artikel lees je...". Een bedacht voorbeeld mag, maar breng het nooit als echte klant of waargebeurd.
+- **Kort antwoord:** direct na de opening, met het zoekwoord erin: 1 of 2 zinnen antwoord, daarna hooguit 3 stappen.
+- **Korte stukken:** hooguit 3 zinnen of 50 woorden per alinea. Na 2 alinea's komt er iets anders: stappen, kaartjes, een vergelijking, een tabel, een voorbeeld of een bericht.
+- **Beeld:** per artikel minstens 2 visuele onderdelen die iets uitleggen (zie Onderdelen in §8), nooit alleen versiering.
+- **Voorbeelden:** minstens 2 herkenbare voorbeelden (bakker, sportclub, webshop). Vergelijk techniek met iets alledaags, maar gebruik per begrip één vergelijking.
+- **Afwisseling:** kijk naar de openingen en cijfers van de laatste 3 artikelen en herhaal ze niet. De Patchstack-cijfers (91 procent, 11.334) en het CBS-cijfer (60 procent) staan al in meerdere artikelen: kies iets anders of link ernaar.
+- **Lengte:** liever 1200 sterke woorden dan 2000. Schrap wat een ander artikel al uitlegt en link daarheen.
 
 ## 3. Doelgroepen en zoekintentie
 - **Kleine ondernemer / zzp'er** met een WordPress- of Wix-site of webshop: wil weten of zijn site veilig is en wat te doen. Sterkste conversie (check, abonnement).
@@ -75,7 +87,7 @@ Opgesteld 19 december 2026 op basis van de antwoorden van Jacco en de bestaande 
 - Verzin niets: geen cijfers, ervaringsverhalen of klantcases. "Stand: <maand jaar>" bij snel veranderende zaken.
 
 ## 6. Tweede lezer (verplicht vóór publicatie)
-Agent-tool, general-purpose, model "sonnet". Geef: pad van het artikel, zoekwoord, korte samenvatting van de 2 sterkste concurrenten. Opdracht: "Beoordeel streng van 1 tot 5 op: (a) geeft de eerste alinea direct antwoord, (b) biedt het meer dan beide concurrenten (noem wat), (c) heeft elk feit een bron of duidelijke uitleg en is de techniek juist, (d) begrijpt iemand zonder IT-kennis elke zin; is elk vakwoord uitgelegd en staat bij elk probleem waarom het ertoe doet en wat je doet, (e) is de toon rustig en eerlijk, zonder angst aanjagen of verkooppraat, en is de stap naar de scan of check logisch. Geef bij afkeuring de exacte zinnen die anders moeten."
+Agent-tool, general-purpose, model "sonnet". Geef: pad van het artikel, zoekwoord, korte samenvatting van de 2 sterkste concurrenten. Opdracht: "Beoordeel streng van 1 tot 5 op: (a) begint het met een herkenbare situatie en geeft het blok Kort antwoord direct daarna antwoord, (b) biedt het meer dan beide concurrenten (noem wat), (c) heeft elk feit een bron of duidelijke uitleg en is de techniek juist, (d) begrijpt iemand zonder IT-kennis elke zin; is elk vakwoord uitgelegd en staat bij elk probleem waarom het ertoe doet en wat je doet, (e) is de toon rustig en eerlijk, zonder angst aanjagen of verkooppraat, en is de stap naar de scan of check logisch, (f) leest het levendig: korte alinea's, genoeg afwisseling en voorbeelden, geen lappen tekst. Geef bij afkeuring de exacte zinnen die anders moeten."
 - Alle punten 4 of hoger: publiceren. Hooguit 2 rondes. Daarna alleen nog toon/stijl: zelf verwerken en publiceren. Gaat het om feiten of techniek: niet publiceren, concept in `/mnt/project-files/blog/concepten/hackwijzer-<slug>-<datum>.md` met notitie wat nog moet.
 
 ## 7. Begin van de run en samenwerking
@@ -86,7 +98,8 @@ Agent-tool, general-purpose, model "sonnet". Geef: pad van het artikel, zoekwoor
 
 ## 8. Technische uitvoering
 - **Artikelen staan in `web/lib/articles.tsx`**, als objecten in de lijst `ARTICLES`: `slug`, `titel` (h1, en titel voor Google tenzij `seotitel`), `seotitel` (optioneel, max 50 tekens, want " | Hackwijzer" komt erachter), `kort` (korte naam voor kaarten/menu), `omschrijving` (metabeschrijving, 110-160 tekens), `bijgewerkt` (tekst, bv. '22 december 2026'), `iso` (dezelfde datum als JJJJ-MM-DD; voedt dateModified en de sitemap), `gepubliceerd` (JJJJ-MM-DD van de eerste publicatie; zet dit bij elk nieuw artikel, want het nieuwste artikel staat groot bovenaan `/artikelen`), `onderwerp` (optioneel: 'basis', 'gehackt', 'slotje', 'lekken', 'kosten', 'wordpress', 'mail' of 'instellingen'; bepaalt label, kleur en icoon op `/artikelen`, zonder onderwerp wordt het 'basis'; een nieuw onderwerp toevoegen kan alleen in `web/lib/onderwerpen.ts`), `inhoud` (JSX). De leestijd op `/artikelen` wordt automatisch uit de tekst berekend. Nieuwe artikelen zet je bovenaan de lijst. De artikelpagina, `/artikelen`, de sitemap en het scanblok onderaan komen er automatisch bij.
-- Opmaak zoals de bestaande artikelen: begin met `<p className="short"><strong>Kort antwoord:</strong> ...</p>`, dan `<h2>`-tussenkoppen (minstens de helft als vraag), `<p>`, `<ul>`/`<ol>`, waar nuttig `<table>` en `<div className="notice"><p><strong>Goed om te weten:</strong> ...</p></div>`. Interne links met `<Link href="/artikelen/<slug>">` en naar de scan met `<Scan />` (staat bovenin het bestand). Externe links `<a href="https://..." rel="noopener">`. In JSX: `&apos;` voor ' en `&quot;` voor " in tekst. Geen eigen h1, geen scanblok (komt automatisch).
+- Opmaak zoals de bestaande artikelen: begin met de opening (`<p>`), dan `<p className="short"><strong>Kort antwoord:</strong> ...</p>`, dan `<h2>`-tussenkoppen (minstens de helft als vraag), `<p>`, `<ul>`/`<ol>`, waar nuttig `<table>` en `<div className="notice"><p><strong>Goed om te weten:</strong> ...</p></div>`. Interne links met `<Link href="/artikelen/<slug>">` en naar de scan met `<Scan />` (staat bovenin het bestand). Externe links `<a href="https://..." rel="noopener">`. In JSX: `&apos;` voor ' en `&quot;` voor " in tekst. Geen eigen h1, geen scanblok (komt automatisch).
+- **Onderdelen:** kijk eerst of `web/components/artikel.tsx` bestaat. Zo ja: lees de voorbeelden bovenin en gebruik `Opening`, `KortAntwoord`, `Kaartjes`, `Stappen`, `Vergelijk`, `Bericht`, `Uitslag` en `ScanHalverwege` (één keer, halverwege), en vul het veld `thema`. Zo nee: gebruik alleen de gewone opmaak hierboven met stappen, tabellen en notice-blokken, en bouw de onderdelen niet zelf.
 - Verbeterrun: slug blijft gelijk, `bijgewerkt` en `iso` op vandaag.
 - **Controleren:** `cd web && npm ci` (eenmalig per run), daarna `python3 scripts/check-blog.py --build` tot "geen problemen" (controleert velden, lengtes, interne links, typecheck en build). `--links` toont inkomende links en woorden per artikel. Een "let op"-regel is geen fout, maar los hem op als het in je artikel zit.
 - Interne links: na een nieuw artikel 2 tot 3 bestaande artikelen laten verwijzen (andere ankertekst per artikel), met voorrang voor de doelpagina van het thema.
