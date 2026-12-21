@@ -164,3 +164,25 @@ a.card .more { color: var(--green-dark); font-weight: 600; margin-top: 10px; dis
 .signup-row { display: flex; gap: 10px; flex-wrap: wrap; }
 .signup-row input { flex: 1 1 240px; font: inherit; padding: 13px 16px; border: 2px solid var(--line); border-radius: 12px; }
 .signup-row input:focus { border-color: var(--green); outline: none; }
+
+/* Voorpagina: hero met voorbeeldrapport, iconen */
+.hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+@media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 36px; } }
+.trust { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted); font-size: .95rem; }
+.trust li::before { content: '✓'; color: var(--green-dark); font-weight: 700; margin-right: 6px; }
+.sample { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 20px 50px -20px rgba(15, 23, 42, .35); overflow: hidden; transform: rotate(1deg); }
+.sample-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: var(--soft); border-bottom: 1px solid var(--line); }
+.sample-bar span { width: 10px; height: 10px; border-radius: 50%; background: #CBD5E1; }
+.sample-bar em { font-style: normal; font-size: .78rem; color: var(--muted); margin-left: 10px; }
+.sample-body { padding: 18px 18px 14px; }
+.sample-head { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+.sample-head p { margin: 2px 0 0; font-size: .9rem; color: var(--muted); }
+.sample-host { font-family: var(--font-head); font-size: 1.15rem; }
+.big-grade.small { width: 64px; height: 64px; border-radius: 14px; font-size: 2.2rem; }
+.sample-row { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-top: 1px solid var(--line); font-size: .9rem; }
+.sample-row .ico { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: .7rem; font-weight: 700; color: #fff; margin-top: 1px; }
+.sample-row .ttl { flex: 1; }
+.sample-row .tag { font-size: .72rem; padding: 2px 8px; border-radius: 99px; background: var(--soft); color: var(--muted); white-space: nowrap; }
+.sample-more { margin: 8px 0 0; font-size: .82rem; color: var(--muted); }
+.sample-label { position: absolute; top: 9px; right: 12px; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; background: var(--navy); color: #fff; padding: 2px 8px; border-radius: 99px; }
+.card-ico { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: #ECFDF5; color: var(--green-dark); margin-bottom: 12px; }

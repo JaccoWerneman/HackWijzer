@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ScanForm } from '@/components/ScanForm';
 import { Vergelijking } from '@/components/Vergelijking';
+import { Icon, VoorbeeldRapport, VoorWie } from '@/components/HomeExtras';
 import { ARTICLES } from '@/lib/articles';
 
 const faq = [
@@ -19,11 +20,19 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <div className="wrap">
+        <div className="wrap hero-grid">
+          <div>
           <span className="eyebrow">Gratis website-veiligheidscheck</span>
           <h1>Is mijn website veilig?<br />Zie het in één minuut.</h1>
           <p className="lead">Vul je webadres in en krijg een score van A tot F, met per punt uitleg in helder Nederlands: waarom het belangrijk is en wat je eraan kunt doen.</p>
           <ScanForm autoFocus />
+          <ul className="trust">
+            <li>Geen account nodig</li>
+            <li>We breken nergens in</li>
+            <li>Je rapport blijft privé</li>
+          </ul>
+          </div>
+          <VoorbeeldRapport />
         </div>
       </section>
 
@@ -35,10 +44,10 @@ export default function Home() {
 
         <h2>Wat de gratis scan controleert</h2>
         <div className="cards">
-          <div className="card"><h3>Het slotje</h3><p>Is je certificaat geldig, verloopt het niet binnenkort en gebruikt je server moderne versleuteling?</p></div>
-          <div className="card"><h3>Serverinstellingen</h3><p>Stuurt je site bezoekers naar https en staan de belangrijkste beveiligingsinstellingen aan?</p></div>
-          <div className="card"><h3>Verouderde software</h3><p>Zien we oude versies van bijvoorbeeld WordPress, PHP of jQuery waarvan de lekken bekend zijn?</p></div>
-          <div className="card"><h3>E-mail en domein</h3><p>Is je domein beschermd tegen nepmail uit jouw naam (SPF en DMARC) en staat DNSSEC aan?</p></div>
+          <div className="card"><span className="card-ico"><Icon.slot /></span><h3>Het slotje</h3><p>Is je certificaat geldig, verloopt het niet binnenkort en gebruikt je server moderne versleuteling?</p></div>
+          <div className="card"><span className="card-ico"><Icon.server /></span><h3>Serverinstellingen</h3><p>Stuurt je site bezoekers naar https en staan de belangrijkste beveiligingsinstellingen aan?</p></div>
+          <div className="card"><span className="card-ico"><Icon.update /></span><h3>Verouderde software</h3><p>Zien we oude versies van bijvoorbeeld WordPress, PHP of jQuery waarvan de lekken bekend zijn?</p></div>
+          <div className="card"><span className="card-ico"><Icon.mail /></span><h3>E-mail en domein</h3><p>Is je domein beschermd tegen nepmail uit jouw naam (SPF en DMARC) en staat DNSSEC aan?</p></div>
         </div>
 
         <h2>Zo werkt het</h2>
@@ -47,6 +56,9 @@ export default function Home() {
           <li><strong>Wij kijken van buitenaf.</strong><br />Precies zoals een bezoeker je site ziet. We breken nergens in.</li>
           <li><strong>Je krijgt een rapport.</strong><br />Een cijfer van A tot F en per punt wat je kunt doen. Stuur het gerust door naar je webbouwer.</li>
         </ol>
+
+        <h2>Voor wie is Hackwijzer?</h2>
+        <VoorWie />
 
         <h2>Wat betekent je score?</h2>
         <div className="grades" aria-hidden="true">
