@@ -36,7 +36,7 @@ Alleen poort 80/443, hooguit ~10 verzoeken, geen interne IP-adressen (ook niet n
 
 Inloggen met e-mail en wachtwoord, daarna altijd een code uit een authenticator-app (TOTP). Onderdelen: overzicht, scans (annuleren, opnieuw, verwijderen), blokkeerlijst, beveiliging (reservecodes, sessies, wachtwoord) en logboek.
 
-Eerste keer: draai `db/002_beheer.sql`, zet `ADMIN_SECRET` in Vercel, ga naar `/admin` en vul die waarde in als instelcode. Daarna koppel je de app en bewaar je de reservecodes. Wachtwoorden staan als scrypt-hash in de database, het app-geheim versleuteld met `ADMIN_SECRET`. Na 5 foute wachtwoorden per kwartier (10 per IP) of 5 foute codes per poging is het even op slot.
+Eerste keer: draai `db/003_beheer.sql`, zet `ADMIN_SECRET` in Vercel, ga naar `/admin` en vul die waarde in als instelcode. Daarna koppel je de app en bewaar je de reservecodes. Wachtwoorden staan als scrypt-hash in de database, het app-geheim versleuteld met `ADMIN_SECRET`. Na 5 foute wachtwoorden per kwartier (10 per IP) of 5 foute codes per poging is het even op slot.
 
 Telefoon en reservecodes kwijt? Zet in de database `totp_aan = false, totp_geheim = null` voor die beheerder; bij de volgende keer inloggen koppel je opnieuw.
 

@@ -1,6 +1,6 @@
 -- Hackwijzer: beheerpagina op /admin.
 -- Inloggen met e-mail en wachtwoord, daarna altijd een code uit een authenticator-app.
--- Draai dit na 001_init.sql. Alles is nieuw; niets bestaands verandert.
+-- Draai dit na 001_init.sql en 002_wachtlijst.sql. Alles is nieuw; niets bestaands verandert.
 
 create table if not exists hackwijzer.beheerders (
   id uuid primary key default gen_random_uuid(),
