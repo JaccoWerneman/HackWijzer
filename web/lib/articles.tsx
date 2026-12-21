@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import type { Onderwerp } from './onderwerpen';
 
 export type Article = {
   slug: string;
@@ -13,6 +14,8 @@ export type Article = {
   gepubliceerd?: string;
   /** Optionele kortere titel voor Google (max 50 tekens; " | Hackwijzer" komt erachter). Anders wordt titel gebruikt. */
   seotitel?: string;
+  /** Optioneel onderwerp voor label, kleur en icoon op /artikelen (zie lib/onderwerpen.ts). Standaard 'basis'. */
+  onderwerp?: Onderwerp;
   inhoud: () => ReactNode;
 };
 
@@ -21,6 +24,7 @@ const Scan = () => <Link href="/">gratis scan</Link>;
 export const ARTICLES: Article[] = [
   {
     slug: 'hoe-veilig-is-mijn-website',
+    onderwerp: 'basis',
     titel: 'Hoe veilig is mijn website? Zo test je het in twee delen',
     seotitel: 'Hoe veilig is mijn website? Zo test je het',
     kort: 'Hoe veilig is mijn website?',
@@ -131,6 +135,7 @@ export const ARTICLES: Article[] = [
   },
   {
     slug: 'website-gehackt-controleren',
+    onderwerp: 'gehackt',
     titel: 'Website gehackt? Zo controleer je het en dit doe je meteen',
     seotitel: 'Website gehackt? Check het zelf en dit doe je nu',
     kort: 'Is mijn website gehackt?',
@@ -243,6 +248,7 @@ export const ARTICLES: Article[] = [
   },
   {
     slug: 'ssl-certificaat-en-https-uitleg',
+    onderwerp: 'slotje',
     titel: 'SSL, HTTPS en het slotje in gewone taal',
     seotitel: 'SSL-certificaat testen en "Niet veilig" oplossen',
     kort: 'SSL, HTTPS en het slotje',
@@ -354,6 +360,7 @@ export const ARTICLES: Article[] = [
   },
   {
     slug: 'meest-voorkomende-website-lekken',
+    onderwerp: 'lekken',
     titel: 'De 5 meest voorkomende zwakke plekken in websites',
     seotitel: 'De 5 meest voorkomende website-lekken',
     kort: 'De 5 meest voorkomende zwakke plekken',
@@ -445,6 +452,7 @@ export const ARTICLES: Article[] = [
   },
   {
     slug: 'kosten-website-beveiligen-mkb',
+    onderwerp: 'kosten',
     titel: 'Wat kost website-beveiliging? Van gratis scan tot pentest',
     seotitel: 'Wat kost een pentest of website-beveiliging?',
     kort: 'Wat kost website-beveiliging?',
@@ -565,6 +573,7 @@ export const ARTICLES: Article[] = [
   },
   {
     slug: 'wordpress-website-beveiligen',
+    onderwerp: 'wordpress',
     titel: 'WordPress-website beveiligen: 10 stappen in gewone taal',
     seotitel: 'WordPress-website beveiligen in 10 stappen',
     kort: 'WordPress beveiligen',
@@ -642,6 +651,7 @@ export const ARTICLES: Article[] = [
   },
   {
     slug: 'spf-dkim-dmarc-uitleg',
+    onderwerp: 'mail',
     titel: 'SPF, DKIM en DMARC: zo voorkom je nepmail uit jouw naam',
     seotitel: 'SPF, DKIM en DMARC uitgelegd',
     kort: 'SPF, DKIM en DMARC',
@@ -733,6 +743,7 @@ export const ARTICLES: Article[] = [
   },
   {
     slug: 'security-headers-uitleg',
+    onderwerp: 'instellingen',
     titel: 'Security headers instellen: uitleg en voorbeelden',
     seotitel: 'Security headers instellen en testen',
     kort: 'Security headers instellen',
@@ -827,6 +838,7 @@ add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
   },
   {
     slug: 'dnssec-en-caa-uitleg',
+    onderwerp: 'instellingen',
     titel: 'DNSSEC en CAA: je domeinnaam beveiligen in gewone taal',
     seotitel: 'DNSSEC en CAA in gewone taal',
     kort: 'DNSSEC en CAA',
