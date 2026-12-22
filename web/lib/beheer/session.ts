@@ -1,6 +1,7 @@
 import 'server-only';
 import { cookies, headers } from 'next/headers';
 import { createHash } from 'node:crypto';
+import { EIGEN_COOKIE } from '@/lib/bezoek';
 import { db } from '@/lib/db';
 import { newToken, sha256 } from './crypto';
 
@@ -69,6 +70,8 @@ export async function completeSession(sessieId: string) {
           verloopt_op = now() + make_interval(hours => ${FULL_HOURS})
     where id = ${sessieId}`;
   await setCookie(token);
+  // Eigen bezoek van de beheerder telt niet mee in de statistieken, ook niet na uitloggen.
+  (await cookies()).set(EIGEN_COOKIE, '1', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 365 * 86400 });
 }
 
 export async function endSession() {

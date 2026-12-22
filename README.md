@@ -44,6 +44,10 @@ Eerste keer: draai `db/003_beheer.sql`, zet `ADMIN_SECRET` in Vercel, ga naar `/
 
 Telefoon en reservecodes kwijt? Zet in de database `totp_aan = false, totp_geheim = null` voor die beheerder; bij de volgende keer inloggen koppel je opnieuw.
 
+## Bezoekers meten
+
+Het tabblad Bezoekers in `/admin` leest `hackwijzer.bezoeken` (`db/004_bezoeken.sql`). `components/BezoekTeller.tsx` meldt elke pagina bij `/api/bezoek`; `lib/bezoek.ts` telt zonder cookies met een code die elke dag wisselt, en `lib/bronnen.ts` herkent de bron. Rapport-id's en gescande sites komen nooit in de telling. Zonder de tabel werkt de site gewoon door en wordt er niets geteld. Verander je wat er gemeten wordt, pas dan ook `/privacy` aan.
+
 ## Teksten
 
 Uitleg en oplossing per bevinding staan in `worker/src/catalog.js`. Artikelen staan in `web/lib/articles.tsx`.
