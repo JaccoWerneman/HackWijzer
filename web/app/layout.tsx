@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Inter, Outfit } from 'next/font/google';
+import { Source_Sans_3, Source_Serif_4 } from 'next/font/google';
 import { Logo } from '@/components/Logo';
 import { SITE } from '@/lib/site';
 import { ARTICLES } from '@/lib/articles';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit', weight: ['500', '600', '700'], display: 'swap' });
+const sans = Source_Sans_3({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const serif = Source_Serif_4({ subsets: ['latin'], variable: '--font-outfit', weight: ['500', '600', '700'], display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="nl" className={`${inter.variable} ${outfit.variable}`}>
+    <html lang="nl" className={`${sans.variable} ${serif.variable}`}>
       <body>
         <a href="#inhoud" className="skip">Naar de inhoud</a>
         <header className="site-head">
