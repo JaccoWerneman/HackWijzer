@@ -589,9 +589,8 @@ main:has(> .v3) + .site-foot { margin-top: 0; }
 .h2-kicker { text-transform: none; letter-spacing: 0; font-size: .95rem; color: #A7D7C5; }
 
 .v3 mark { background: none; color: inherit; }
-.v3-mini-label { display: none; }
 
-/* ===== Variant A: groen kleurvlak met warm geel ===== */
+/* ===== Voorpagina: groen kleurvlak met warm geel (versie A, gekozen 22 dec) ===== */
 .var-a .v3-hero { background: #0F3D2E; color: #F6F1E4; border-bottom: 0; padding: 72px 0 84px; position: relative; overflow: hidden; }
 .var-a .v3-hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 10px; background: linear-gradient(90deg, #059669 0 16.6%, #65A30D 0 33.3%, #CA8A04 0 50%, #EA580C 0 66.6%, #DC2626 0 83.3%, #991B1B 0); }
 .var-a .v3-hero h1 { color: #F6F1E4; }
@@ -611,29 +610,10 @@ main:has(> .v3) + .site-foot { margin-top: 0; }
 .var-a .v3-band.v3-band-cijfer { background: #F6EBC9; }
 .var-a .v3-band:not(.v3-band-cijfer) { background: #EFE8D6; }
 
-/* ===== Variant B: licht, energielabel als blikvanger, gekleurde kaarten ===== */
-.var-b .v3-hero { background: linear-gradient(180deg, #FFF7E0 0%, var(--paper) 100%); }
-.var-b .v3-hero mark { background: linear-gradient(transparent 58%, #F8D86A 58% 92%, transparent 92%); padding: 0 .08em; }
-.var-b .v3-hero-beeld { position: relative; padding: 0 0 0 54px; }
-.var-b .v3-mini-label { display: grid; gap: 5px; position: absolute; left: 0; top: -18px; width: 210px; z-index: 0; }
-.var-b .v3-mini-label span { display: block; height: 30px; color: #fff; font: 700 1.05rem var(--font-head); padding: 4px 0 0 10px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%); }
-.var-b .v3-rapport { position: relative; z-index: 1; margin-top: 70px; }
-.var-b .v3-lijst { border-top: 0; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-.var-b .v3-lijst > li { display: block; border: 0; border-radius: 10px; background: var(--tbg); padding: 0 20px 20px; }
-.var-b .v3-ill { display: grid; place-items: center; height: 120px; }
-.var-b .v3-ill svg { height: 104px; width: auto; }
-.var-b .v3-lijst h3 { color: var(--tac); margin-bottom: 4px; }
-.var-b .v3-lijst p { color: var(--text); }
-.var-b .v3-band.v3-band-cijfer { background: #E6F2EC; }
-.var-b .v3-form .scan-form .btn { background: var(--green-dark); }
 @media (max-width: 900px) {
-  .var-b .v3-lijst { grid-template-columns: 1fr 1fr; }
   .var-a .v3-lijst { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-  .var-b .v3-lijst { grid-template-columns: 1fr; }
-  .var-b .v3-hero-beeld { padding-left: 0; }
-  .var-b .v3-mini-label { position: static; width: 70%; margin-bottom: -50px; }
   .var-a .v3-rapport { transform: none; }
   .var-a .v3-lijst > li { grid-template-columns: 64px 1fr; }
   .var-a .v3-ill { width: 64px; height: 64px; }

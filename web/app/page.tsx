@@ -82,9 +82,6 @@ export default function Home() {
             <p className="v3-klein">Gratis en zonder account. We proberen niet in te breken en veranderen niets aan je site.</p>
           </div>
           <div className="v3-hero-beeld">
-            <div className="v3-mini-label" aria-hidden="true">
-              {schaal.map(([g], i) => <span key={g} className={`g-${g}`} style={{ width: `${46 + i * 9}%` }}>{g}</span>)}
-            </div>
             <Rapport />
           </div>
         </div>
