@@ -513,7 +513,7 @@ main:has(> .h2-slot:last-of-type) + .site-foot { margin-top: 0; border-top: 1px 
 .v3-form .scan-form .btn:hover { background: var(--green-dark); }
 .v3-klein { font-size: .95rem; color: var(--muted) !important; margin: 12px 0 0; }
 
-.v3-rapport { margin: 0; background: #fff; border: 1px solid #CFC9BA; border-radius: 4px; padding: 0 0 4px; box-shadow: 0 1px 0 #CFC9BA, 0 12px 28px -18px rgba(27, 30, 34, .35); }
+.v3-rapport { margin: 0; color: var(--text); background: #fff; border: 1px solid #CFC9BA; border-radius: 4px; padding: 0 0 4px; box-shadow: 0 1px 0 #CFC9BA, 0 12px 28px -18px rgba(27, 30, 34, .35); }
 .v3-rapport-kop { display: flex; justify-content: space-between; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--line); font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .v3-rapport-kop span:nth-child(2) { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); }
 .v3-rapport-cijfer { display: flex; gap: 16px; align-items: center; padding: 18px; border-bottom: 1px solid var(--line); line-height: 1.4; }
@@ -530,10 +530,13 @@ main:has(> .h2-slot:last-of-type) + .site-foot { margin-top: 0; border-top: 1px 
 .v3-band { background: var(--soft); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .v3-kolom-kop { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; align-items: baseline; margin-bottom: 32px; }
 .v3-kolom-kop p { margin: 0; color: var(--muted) !important; }
-.v3-lijst { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; margin: 0; border-top: 1px solid var(--navy); }
-.v3-lijst > div { display: grid; grid-template-columns: 190px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-.v3-lijst dt { font-family: var(--font-head); font-weight: 600; font-size: 1.12rem; }
-.v3-lijst dd { margin: 0; color: var(--muted); }
+.v3-lijst { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; margin: 0; border-top: 1px solid var(--navy); }
+.v3-lijst > li { display: grid; grid-template-columns: 190px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); max-width: none; }
+.v3-lijst h3 { margin: 0; font-size: 1.12rem; }
+.v3-lijst p { margin: 0; color: var(--muted); }
+.v3-ill { display: none; }
+/* oud */ .v3-lijst-x dt { font-family: var(--font-head); font-weight: 600; font-size: 1.12rem; }
+.v3-lijst-x dd { margin: 0; color: var(--muted); }
 .v3-twee { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
 .v3-twee p { margin: 0 0 14px; }
 .v3-label { display: grid; gap: 6px; padding-top: 6px; }
@@ -567,7 +570,7 @@ main:has(> .v3) + .site-foot { margin-top: 0; }
 @media (max-width: 560px) {
   .v3-hero { padding: 36px 0 44px; }
   .v3-sectie { padding-top: 48px; padding-bottom: 48px; }
-  .v3-lijst > div { grid-template-columns: 1fr; gap: 4px; }
+  .v3-lijst > li { grid-template-columns: 1fr; gap: 4px; }
   .v3-form .scan-form { flex-wrap: wrap; border: 0; background: transparent; gap: 10px; }
   .v3-form .scan-form input { border: 2px solid var(--navy); border-radius: 6px; flex-basis: 100%; }
   .v3-form .scan-form .btn { border-radius: 6px; flex: 1 1 100%; padding: 14px; }
@@ -584,3 +587,56 @@ main:has(> .v3) + .site-foot { margin-top: 0; }
 /* Rustige stijl ook buiten de voorpagina */
 .art-kop { background: var(--navy); }
 .h2-kicker { text-transform: none; letter-spacing: 0; font-size: .95rem; color: #A7D7C5; }
+
+.v3 mark { background: none; color: inherit; }
+.v3-mini-label { display: none; }
+
+/* ===== Variant A: groen kleurvlak met warm geel ===== */
+.var-a .v3-hero { background: #0F3D2E; color: #F6F1E4; border-bottom: 0; padding: 72px 0 84px; position: relative; overflow: hidden; }
+.var-a .v3-hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 10px; background: linear-gradient(90deg, #059669 0 16.6%, #65A30D 0 33.3%, #CA8A04 0 50%, #EA580C 0 66.6%, #DC2626 0 83.3%, #991B1B 0); }
+.var-a .v3-hero h1 { color: #F6F1E4; }
+.var-a .v3-hero mark { color: #F2C14E; }
+.var-a .v3-lead { color: #DCE7DF; }
+.var-a .v3-klein { color: #B9CCC1 !important; }
+.var-a .v3-form .scan-form { border-color: #F2C14E; }
+.var-a .v3-form .scan-form .btn { background: #F2C14E; color: #1B1E22; font-weight: 700; }
+.var-a .v3-form .scan-form .btn:hover { background: #F7D27A; color: #1B1E22; }
+.var-a .v3-rapport { border: 0; transform: rotate(1.2deg); box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); }
+.var-a .v3-rapport a { color: var(--green-dark); }
+.var-a .v3-lijst { border-top: 0; column-gap: 32px; row-gap: 20px; }
+.var-a .v3-lijst > li { grid-template-columns: 76px 1fr; grid-template-rows: auto 1fr; column-gap: 18px; row-gap: 2px; border: 0; padding: 0; }
+.var-a .v3-ill { display: grid; place-items: center; grid-row: span 2; width: 76px; height: 76px; border-radius: 50%; background: var(--tbg); }
+.var-a .v3-ill svg { width: 58px; height: auto; }
+.var-a .v3-lijst h3 { align-self: end; }
+.var-a .v3-band.v3-band-cijfer { background: #F6EBC9; }
+.var-a .v3-band:not(.v3-band-cijfer) { background: #EFE8D6; }
+
+/* ===== Variant B: licht, energielabel als blikvanger, gekleurde kaarten ===== */
+.var-b .v3-hero { background: linear-gradient(180deg, #FFF7E0 0%, var(--paper) 100%); }
+.var-b .v3-hero mark { background: linear-gradient(transparent 58%, #F8D86A 58% 92%, transparent 92%); padding: 0 .08em; }
+.var-b .v3-hero-beeld { position: relative; padding: 0 0 0 54px; }
+.var-b .v3-mini-label { display: grid; gap: 5px; position: absolute; left: 0; top: -18px; width: 210px; z-index: 0; }
+.var-b .v3-mini-label span { display: block; height: 30px; color: #fff; font: 700 1.05rem var(--font-head); padding: 4px 0 0 10px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%); }
+.var-b .v3-rapport { position: relative; z-index: 1; margin-top: 70px; }
+.var-b .v3-lijst { border-top: 0; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.var-b .v3-lijst > li { display: block; border: 0; border-radius: 10px; background: var(--tbg); padding: 0 20px 20px; }
+.var-b .v3-ill { display: grid; place-items: center; height: 120px; }
+.var-b .v3-ill svg { height: 104px; width: auto; }
+.var-b .v3-lijst h3 { color: var(--tac); margin-bottom: 4px; }
+.var-b .v3-lijst p { color: var(--text); }
+.var-b .v3-band.v3-band-cijfer { background: #E6F2EC; }
+.var-b .v3-form .scan-form .btn { background: var(--green-dark); }
+@media (max-width: 900px) {
+  .var-b .v3-lijst { grid-template-columns: 1fr 1fr; }
+  .var-a .v3-lijst { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .var-b .v3-lijst { grid-template-columns: 1fr; }
+  .var-b .v3-hero-beeld { padding-left: 0; }
+  .var-b .v3-mini-label { position: static; width: 70%; margin-bottom: -50px; }
+  .var-a .v3-rapport { transform: none; }
+  .var-a .v3-lijst > li { grid-template-columns: 64px 1fr; }
+  .var-a .v3-ill { width: 64px; height: 64px; }
+  .var-a .v3-ill svg { width: 48px; }
+  .var-a .v3-form .scan-form input { border-color: #F2C14E; }
+}

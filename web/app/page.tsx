@@ -5,6 +5,7 @@ import { SITE } from '@/lib/site';
 import { ScanForm } from '@/components/ScanForm';
 import { Vergelijking } from '@/components/Vergelijking';
 import { ARTICLES } from '@/lib/articles';
+import { Illustratie, themaVan } from '@/lib/themas';
 
 const UITGELICHT = ['website-gehackt-controleren', 'meest-voorkomende-website-lekken', 'ssl-certificaat-en-https-uitleg'];
 
@@ -17,13 +18,13 @@ const faq = [
   { v: 'Betekent een A dat mijn site niet gehackt kan worden?', a: 'Nee. Een A betekent dat de zichtbare basis goed op orde is. Wat achter de schermen gebeurt, zoals wachtwoorden of fouten in de code, kan een buitenscan niet zien.' },
 ];
 
-const controles: [string, string][] = [
-  ['Het slotje', 'Is het certificaat geldig, voor welk adres, en hoe lang nog? Gebruikt je server nog oude versleuteling?'],
-  ['Doorsturen naar https', 'Komt iemand die http:// of www intikt netjes op de beveiligde versie uit?'],
-  ['Serverinstellingen', 'Welke beveiligingsinstellingen stuurt je server mee, en welke ontbreken?'],
-  ['Zichtbare software', 'Laat je site zien welke versie van WordPress, PHP of jQuery hij draait, en is die verouderd?'],
-  ['Mail uit jouw naam', 'Staan SPF en DMARC goed, zodat oplichters minder makkelijk mail namens jou sturen?'],
-  ['Je domeinnaam', 'DNSSEC, een CAA-record en een security.txt waar mensen een lek kunnen melden.'],
+const controles: [string, string, string][] = [
+  ['slotje', 'Het slotje', 'Is het certificaat geldig, voor welk adres, en hoe lang nog? Gebruikt je server nog oude versleuteling?'],
+  ['domein', 'Doorsturen naar https', 'Komt iemand die http:// of www intikt netjes op de beveiligde versie uit?'],
+  ['instellingen', 'Serverinstellingen', 'Welke beveiligingsinstellingen stuurt je server mee, en welke ontbreken?'],
+  ['lekken', 'Zichtbare software', 'Laat je site zien welke versie van WordPress, PHP of jQuery hij draait, en is die verouderd?'],
+  ['mail', 'Mail uit jouw naam', 'Staan SPF en DMARC goed, zodat oplichters minder makkelijk mail namens jou sturen?'],
+  ['testen', 'Je domeinnaam', 'DNSSEC, een CAA-record en een security.txt waar mensen een lek kunnen melden.'],
 ];
 
 const schaal: [string, string][] = [
@@ -71,16 +72,21 @@ export default function Home() {
     mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.v, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   };
   return (
-    <div className="v3">
+    <div className="v3 var-a">
       <section className="v3-hero">
         <div className="wrap v3-hero-grid">
           <div>
-            <h1>Hoe staat de beveiliging van je website ervoor?</h1>
+            <h1>Hoe staat de beveiliging van je website <mark>ervoor?</mark></h1>
             <p className="v3-lead">Vul je webadres in. Hackwijzer bekijkt in ongeveer een minuut wat iedere bezoeker van je site kan zien, en geeft je een cijfer van A tot F. Per punt staat erbij wat je kunt doen.</p>
             <div id="scan" className="v3-form"><ScanForm autoFocus label="Scan starten" notitie={false} /></div>
             <p className="v3-klein">Gratis en zonder account. We proberen niet in te breken en veranderen niets aan je site.</p>
           </div>
-          <Rapport />
+          <div className="v3-hero-beeld">
+            <div className="v3-mini-label" aria-hidden="true">
+              {schaal.map(([g], i) => <span key={g} className={`g-${g}`} style={{ width: `${46 + i * 9}%` }}>{g}</span>)}
+            </div>
+            <Rapport />
+          </div>
         </div>
       </section>
 
@@ -89,12 +95,18 @@ export default function Home() {
           <h2>Wat de scan bekijkt</h2>
           <p>Zes onderdelen die van buitenaf zichtbaar zijn. Gebaseerd op openbare richtlijnen, zoals die van OWASP en Internet.nl. <Link href="/scanner">Precies hoe we scannen</Link></p>
         </div>
-        <dl className="v3-lijst">
-          {controles.map(([t, u]) => (<div key={t}><dt>{t}</dt><dd>{u}</dd></div>))}
-        </dl>
+        <ul className="v3-lijst">
+          {controles.map(([th, t, u]) => (
+            <li key={t} style={{ ['--tbg' as string]: themaVan(th).bg, ['--tac' as string]: themaVan(th).ac }}>
+              <span className="v3-ill"><Illustratie thema={th} /></span>
+              <h3>{t}</h3>
+              <p>{u}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section className="v3-band">
+      <section className="v3-band v3-band-cijfer">
         <div className="wrap v3-sectie v3-twee">
           <div>
             <h2>Een cijfer, en wat je ermee doet</h2>
