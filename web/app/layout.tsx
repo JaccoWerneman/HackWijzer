@@ -53,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <li><Link href="/scanner">Hoe we scannen</Link></li>
                   <li><Link href="/voorbeeld">Voorbeeldrapport</Link></li>
                   <li><Link href="/voor-webbouwers">Voor webbouwers</Link></li>
+                  <li><Link href="/badge">Badge voor je website</Link></li>
                   <li><Link href="/contact">Contact</Link></li>
                   <li><Link href="/privacy">Privacyverklaring</Link></li>
                   <li><Link href="/voorwaarden">Voorwaarden en disclaimer</Link></li>

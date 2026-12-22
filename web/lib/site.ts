@@ -7,5 +7,5 @@ export const SITE = {
   kvk: process.env.NEXT_PUBLIC_KVK || '',
   slogan: 'Zie in één minuut hoe veilig je site is.',
   omschrijving: 'Vul je website in en zie direct hoe veilig hij is. Hackwijzer geeft je gratis een score van A t/m F in helder Nederlands, zonder vakjargon.',
-  bijgewerkt: '21 december 2026',
+  bijgewerkt: '22 december 2026',
 };

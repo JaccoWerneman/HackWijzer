@@ -2,10 +2,10 @@
 import { useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-export function ScanForm({ autoFocus = false, label = 'Controleer mijn website', notitie = true }: { autoFocus?: boolean; label?: string; /** @deprecated id's zijn nu altijd uniek via useId */ naam?: string; notitie?: boolean }) {
+export function ScanForm({ autoFocus = false, label = 'Controleer mijn website', notitie = true, start = '' }: { autoFocus?: boolean; label?: string; /** @deprecated id's zijn nu altijd uniek via useId */ naam?: string; notitie?: boolean; /** vooraf ingevuld webadres */ start?: string }) {
   const router = useRouter();
   const naam = `scan${useId().replace(/:/g, '')}`;
-  const [url, setUrl] = useState('');
+  const [url, setUrl] = useState(start);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

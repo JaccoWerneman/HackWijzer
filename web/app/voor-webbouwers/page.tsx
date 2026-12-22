@@ -27,7 +27,7 @@ export default function Page() {
       <h2>Wanneer gebruik je Hackwijzer?</h2>
       <ol>
         <li><strong>Bij een nieuwe klant of een overname.</strong> Scan de huidige site vóór het eerste gesprek. Dan weet je wat je aantreft en kun je gericht offreren.</li>
-        <li><strong>Bij oplevering.</strong> Lever op met een A of B en stuur het rapport mee. Met de knop &quot;Bewaar als pdf&quot; heb je het netjes in je opleverdossier.</li>
+        <li><strong>Bij oplevering.</strong> Lever op met een A of B en stuur het rapport mee. Met de knop &quot;Bewaar als pdf&quot; heb je het netjes in je opleverdossier. In overleg met je klant kun je ook de <Link href="/badge">gratis badge</Link> met het cijfer op de site zetten.</li>
         <li><strong>In het onderhoudsgesprek.</strong> Scan opnieuw en laat de vergelijking met de vorige scan zien: hoeveel punten er zijn opgelost en wat het cijfer deed.</li>
         <li><strong>Periodiek.</strong> Een certificaat verloopt of een plugin raakt verouderd zonder dat iemand het merkt. Een maandelijkse scan vangt dat op.</li>
       </ol>
