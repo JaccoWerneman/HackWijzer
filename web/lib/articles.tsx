@@ -24,6 +24,119 @@ const Scan = () => <Link href="/">gratis scan</Link>;
 
 export const ARTICLES: Article[] = [
   {
+    slug: 'melding-website-niet-veilig',
+    thema: 'slotje',
+    titel: 'Website niet veilig? Zo lees je de melding en los je het op',
+    seotitel: 'Melding website niet veilig? Zo los je het op',
+    kort: 'Melding "website niet veilig"',
+    omschrijving: 'Je website geeft de melding "niet veilig". Lees per melding in Chrome en Safari wat er aan de hand is, of je gehackt bent en wat je nu doet.',
+    bijgewerkt: '22 december 2026',
+    iso: '2026-12-22',
+    gepubliceerd: '2026-12-22',
+    inhoud: () => (
+      <>
+        <Opening>In de groepsapp van de korfbalclub verschijnt een schermafbeelding. &quot;Is onze site gehackt?&quot; Boven het wedstrijdschema staat dat de website niet veilig is. Jij beheert de site, pakt je telefoon en ziet niets geks. Wie heeft er gelijk?</Opening>
+        <KortAntwoord stappen={[
+          <><strong>Vraag</strong> om een schermafbeelding en het precieze adres.</>,
+          <><strong>Vergelijk</strong> de melding met de vier hieronder.</>,
+          <><strong>Stuur</strong> het bericht verderop naar je hostingpartij, het bedrijf waar je site draait.</>,
+        ]}>
+          <p>Krijgt je website de melding &quot;niet veilig&quot;, dan is meestal de beveiligde verbinding niet in orde. Je bent dan waarschijnlijk niet gehackt. Alleen bij een rode waarschuwing voor een gevaarlijke site moet je daar wel van uitgaan.</p>
+        </KortAntwoord>
+
+        <nav className="toc" aria-label="Inhoud van dit artikel">
+          <p>In dit artikel</p>
+          <ol>
+            <li><a href="#welke-melding">Welke melding geeft je website?</a></li>
+            <li><a href="#gehackt">Is mijn website gehackt als er &quot;niet veilig&quot; staat?</a></li>
+            <li><a href="#chrome">Waarom vraagt Chrome nu eerst toestemming?</a></li>
+            <li><a href="#safari">Wat betekent &quot;Niet veilig&quot; in Safari?</a></li>
+            <li><a href="#alleen-klant">Waarom ziet een klant de melding en ik niet?</a></li>
+            <li><a href="#oplossen">Website niet veilig: hoe los je het op?</a></li>
+            <li><a href="#bezoeker">Wat zeg je tegen je bezoekers?</a></li>
+          </ol>
+        </nav>
+
+        <h2 id="welke-melding">Welke melding geeft je website?</h2>
+        <p>&quot;Niet veilig&quot; is een verzamelnaam voor vier verschillende meldingen. De woorden verschillen per browser, dus let vooral op waar de melding staat en hoe die eruitziet.</p>
+        <table>
+          <thead><tr><th>Wat je ziet</th><th>Wat er aan de hand is</th><th>Haast?</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Tekst naast je webadres:</strong> &quot;Niet veilig&quot; of &quot;Niet beveiligd&quot;</td><td>De pagina gaat leesbaar over het internet, dus zonder versleuteling (een soort geheimschrift). Een ander kan onderweg meelezen.</td><td>Deze week regelen</td></tr>
+            <tr><td><strong>2. Een vraag vooraf:</strong> Chrome wil weten of je echt door wilt gaan</td><td>Chrome kreeg op dit adres geen beveiligde verbinding.</td><td>Deze week regelen</td></tr>
+            <tr><td><strong>3. Een heel scherm:</strong> de verbinding is &quot;niet privé&quot; of &quot;niet veilig&quot;</td><td>Meestal is er iets mis met je certificaat: het digitale bewijs dat een bezoeker echt met jouw site praat. Vaak is het verlopen.</td><td>Vandaag, want bezoekers haken af</td></tr>
+            <tr><td><strong>4. Een helemaal rood scherm:</strong> &quot;Gevaarlijke site&quot;</td><td>Google denkt dat je site bezoekers oplicht of schadelijke software verspreidt.</td><td>Nu meteen</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="gehackt">Is mijn website gehackt als er &quot;niet veilig&quot; staat?</h2>
+        <p>Bij de eerste drie meldingen meestal niet. Ze gaan over de weg tussen je bezoeker en je site. De vierde gaat over de site zelf.</p>
+        <Vergelijk
+          links={{ titel: <>De weg is niet beveiligd</>, tekst: <p>Meldingen 1, 2 en 3. Je site kan verder prima zijn. Je hostingpartij kan dit vaak snel oplossen.</p> }}
+          rechts={{ titel: <>De site is niet te vertrouwen</>, tekst: <p>Melding 4. Er staat waarschijnlijk iets op je site dat jij er niet op hebt gezet. Een nieuw certificaat helpt hier niet.</p> }}
+          bijschrift={<>Een onveilige weg naar de winkel is iets anders dan een probleem in de winkel.</>}
+        />
+        <p>Google gebruikt de rode waarschuwing onder meer voor sites met phishing (oplichting met nagemaakte pagina&apos;s) en malware, oftewel schadelijke software (<a href="https://support.google.com/chrome/answer/99020?hl=nl" rel="noopener">Google Chrome Help</a>). Zie je die? Volg dan de stappen in <Link href="/artikelen/website-gehackt-controleren">website gehackt: zo controleer je het</Link>. Daar staat ook hoe je Google na het opschonen om een nieuwe beoordeling vraagt.</p>
+
+        <h2 id="chrome">Waarom vraagt Chrome nu eerst toestemming?</h2>
+        <p>Omdat Google de regels heeft aangescherpt. Vanaf Chrome 154, uit het najaar van 2026, vraagt de browser standaard toestemming voordat hij een gewone website zonder https opent (<a href="https://support.google.com/chrome/a/answer/10314655?hl=en" rel="noopener">Chrome-releaseopmerkingen</a>). Https is de beveiligde manier om een website te versturen.</p>
+        <p>Een site zonder https valt daardoor veel meer op dan vroeger. Het is ook een uitzondering geworden: op Windows liep volgens <a href="https://blog.google/security/https-by-defau/" rel="noopener">Google in oktober 2025</a> al 98 procent van het bezoek aan openbare sites via https.</p>
+        <div className="notice"><p><strong>Let op bij een tweede adres:</strong> ook als je site zelf https heeft, kan de vraag verschijnen. Bijvoorbeeld als jouwclub.nl bezoekers doorstuurt naar www.jouwclub.nl, maar alleen het adres met www een certificaat heeft. Elke tussenstap moet https hebben, schrijft het <a href="https://chromium.googlesource.com/chromium/src/+/main/docs/security/ask-before-http/ask-before-http-adoption-guide.md" rel="noopener">Chrome-team</a>. Denk ook aan een oude domeinnaam die nog doorstuurt.</p></div>
+        <ScanHalverwege>Benieuwd of je site met én zonder www goed bereikbaar is via https?</ScanHalverwege>
+
+        <h2 id="safari">Wat betekent &quot;Niet veilig&quot; in Safari?</h2>
+        <p>Safari, de browser op iPhone, iPad en Mac, gebruikt dezelfde woorden voor meerdere problemen. Volgens <a href="https://support.apple.com/nl-nl/102279" rel="noopener">Apple</a> (juli 2026) zie je &quot;Niet veilig&quot;, &quot;Website niet veilig&quot; of &quot;Deze verbinding is niet veilig&quot; in deze gevallen:</p>
+        <Kaartjes items={[
+          { icoon: 'doorsturen', titel: <>Geen https</>, tekst: <p>De site gebruikt nog http, de oude manier zonder versleuteling.</p> },
+          { icoon: 'mail', titel: <>Een gevoelig veld zonder https</>, tekst: <p>De pagina vraagt om een wachtwoord of creditcardgegevens, maar is niet versleuteld.</p> },
+          { icoon: 'slot', titel: <>Een certificaat dat niet klopt</>, tekst: <p>Het is verlopen of ongeldig.</p> },
+          { icoon: 'server', titel: <>Oude versleuteling</>, tekst: <p>Het certificaat is goed, maar je server gebruikt TLS 1.1 of ouder. TLS is de techniek achter het slotje.</p> },
+        ]} />
+        <p>Zoek je hoe je de melding in Safari uitzet? Daarmee verdwijnt ze hooguit op jouw toestel. Al je bezoekers zien haar nog steeds. Los het dus op bij de website.</p>
+
+        <h2 id="alleen-klant">Waarom ziet een klant de melding en ik niet?</h2>
+        <p>Dat komt vaak voor, en de klant heeft meestal gewoon gelijk. Dit zijn bekende redenen:</p>
+        <ul>
+          <li><strong>Je klant gebruikt een ander adres.</strong> Jij opent www.jouwbakkerij.nl, je klant typt jouwbakkerij.nl of volgt een oude link.</li>
+          <li><strong>Chrome weet jouw keuze nog.</strong> Klikte jij eerder op doorgaan, dan onthoudt Chrome dat 15 dagen. Bij elk bezoek begint die termijn opnieuw. Je ziet de vraag dan misschien nooit meer.</li>
+          <li><strong>Het ligt aan één apparaat.</strong> Staan de datum en tijd verkeerd, dan lijkt een goed certificaat verlopen. Ook een wifinetwerk waar je eerst moet inloggen, zoals in een hotel, kan een melding geven.</li>
+        </ul>
+        <p><strong>Zo test je het eerlijk:</strong> open een privévenster (in Chrome heet dat &quot;incognito&quot;) en typ deze vier adressen, met je eigen domeinnaam:</p>
+        <ul>
+          <li><code>http://jouwbakkerij.nl</code></li>
+          <li><code>https://jouwbakkerij.nl</code></li>
+          <li><code>http://www.jouwbakkerij.nl</code></li>
+          <li><code>https://www.jouwbakkerij.nl</code></li>
+        </ul>
+        <p>Doe het ook op een telefoon die niet van jou is. Alle vier horen zonder melding op één en hetzelfde https-adres uit te komen.</p>
+
+        <h2 id="oplossen">Website niet veilig: hoe los je het op?</h2>
+        <p>Zie je melding 1, 2 of 3 ook op een ander apparaat? Loop dan deze stappen langs. Je hoeft geen technicus te zijn, want het meeste kun je vragen.</p>
+        <Stappen items={[
+          { titel: <>Kijk of je een certificaat hebt</>, tekst: <p>Doe een <Scan />. Je ziet dan of je certificaat geldig is, of het bij je adres hoort en of http doorstuurt naar https.</p> },
+          { titel: <>Zet het aan of vernieuw het</>, tekst: <p>Log in bij je hostingpartij en zoek naar &quot;certificaat&quot; of &quot;SSL&quot;, de oude naam voor de techniek achter het slotje. Gebruik je een websitebouwer zoals Wix of JouwWeb? Kijk dan bij de instellingen van je domeinnaam of vraag het de klantenservice.</p> },
+          { titel: <>Stuur iedereen door naar https</>, tekst: <p>Ook wie een oude http-link volgt, moet op het veilige adres uitkomen. Zoek naar &quot;HTTPS forceren&quot; of &quot;doorsturen naar https&quot; en zet dat aan. Zie je die knop niet, vraag er dan om.</p> },
+          { titel: <>Controleer formulieren en foto&apos;s</>, tekst: <p>Zie je de melding maar op één pagina? Dan staat daar misschien een formulier dat gegevens nog via http verstuurt. Vraag je webbouwer om dat adres, en oude http-adressen van foto&apos;s, te veranderen in https.</p> },
+          { titel: <>Test opnieuw</>, tekst: <p>Open alle vier de adressen nog eens in een privévenster.</p> },
+        ]} />
+        <p>Staat er een code op het scherm, zoals <code>ERR_CERT_DATE_INVALID</code>? Wat die betekent, vind je in <Link href="/artikelen/ssl-certificaat-en-https-uitleg#foutmelding">de uitleg over SSL-foutmeldingen</Link>. Wil je het laten oplossen, stuur dan dit bericht:</p>
+        <Bericht onderwerp={<>Bezoekers zien &quot;niet veilig&quot; op mijn website</>}>
+          <p>Hoi,</p>
+          <p>Bezoekers van [jouwdomein.nl] krijgen de melding dat de website niet veilig is. Een schermafbeelding zit erbij.</p>
+          <p>Willen jullie controleren of:</p>
+          <p>1. er een geldig certificaat is voor het adres met én zonder www;<br />2. het certificaat automatisch wordt verlengd;<br />3. alle http-adressen doorsturen naar https, ook die van oude domeinnamen;<br />4. er geen onderdelen meer via http worden geladen;<br />5. alleen TLS 1.2 en 1.3 aanstaan?</p>
+          <p>Laat me weten wat de oorzaak was en wanneer het is opgelost.</p>
+        </Bericht>
+        <Uitslag cijfer="F" tekst={<p><strong>Werkt https niet, of is je certificaat verlopen of ongeldig? Dan geeft onze scan altijd een F.</strong> Dat klinkt streng, maar is vaak met één aanpassing opgelost. Hoe we rekenen, lees je bij <Link href="/scanner">hoe we scannen</Link>.</p>} />
+
+        <h2 id="bezoeker">Wat zeg je tegen je bezoekers?</h2>
+        <p>Wees eerlijk en kort. Zolang de melding er staat, kunnen mensen beter geen wachtwoord, betaalgegevens of formulier invullen. Zeg nooit dat ze de waarschuwing mogen wegklikken.</p>
+        <p>In de groepsapp van de korfbalclub kan dit genoeg zijn: &quot;Bedankt voor het melden. Er is een probleem met de beveiligde verbinding van onze site. We laten het oplossen. Vul tot die tijd niets in op de site.&quot; Bij een rode waarschuwing vraag je mensen om de site helemaal niet te bezoeken.</p>
+        <p>Is het opgelost, kijk dan ook naar de rest. Een veilige verbinding zegt niets over oude software of zwakke wachtwoorden. Hoe je dat nagaat, lees je in <Link href="/artikelen/hoe-veilig-is-mijn-website">hoe veilig is mijn website</Link>. Kom je er niet uit? <Link href="/contact">Laat het ons weten</Link>.</p>
+      </>
+    ),
+  },
+  {
     slug: 'hoe-veilig-is-mijn-website',
     thema: 'testen',
     titel: 'Hoe veilig is mijn website? Zo test je het in twee delen',
@@ -208,7 +321,7 @@ export const ARTICLES: Article[] = [
 
         <h2 id="google-waarschuwing">Google waarschuwt voor malware of een gevaarlijke website: wat betekent dat?</h2>
         <p>Google houdt een lijst bij van sites met malware (kwaadaardige software) of misleiding. Browsers als Chrome, Firefox en Safari gebruiken die lijst en tonen dan een rood scherm.</p>
-        <p>De grijze melding &quot;Niet veilig&quot; in de adresbalk is iets anders. Die gaat over het slotje en betekent meestal <strong>niet</strong> dat je gehackt bent.</p>
+        <p>De grijze melding &quot;Niet veilig&quot; in de adresbalk is iets anders. Die gaat over het slotje en betekent meestal <strong>niet</strong> dat je gehackt bent. Twijfel je? Lees dan <Link href="/artikelen/melding-website-niet-veilig">wat je doet als je website &quot;niet veilig&quot; meldt</Link>.</p>
         <table>
           <thead>
             <tr><th>Wat je ziet</th><th>Wat het meestal betekent</th><th>Wat je doet</th></tr>
@@ -347,6 +460,7 @@ export const ARTICLES: Article[] = [
             <tr><td>Bezoekers komen binnen via http:// en worden niet doorgestuurd</td><td>Zet &quot;HTTPS forceren&quot; aan in je hostingpaneel of CMS.</td></tr>
           </tbody>
         </table>
+        <p>Weet je niet zeker welke waarschuwing je bezoekers zien, of zie je hem zelf niet? Kijk dan bij <Link href="/artikelen/melding-website-niet-veilig">de vier meldingen in Chrome en Safari</Link>.</p>
         <p>Zie je een rood scherm met &quot;Gevaarlijke website&quot;? Dat gaat niet over het slotje: dan heeft Google iets verdachts op je site gevonden. Lees dan <Link href="/artikelen/website-gehackt-controleren">hoe je controleert of je website gehackt is</Link>.</p>
 
         <h2 id="testen">Hoe test je gratis of je SSL-certificaat goed is?</h2>

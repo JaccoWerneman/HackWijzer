@@ -15,7 +15,7 @@ Elk thema heeft een doelpagina (pijler). Artikelen staan onder /artikelen/<slug>
 ## Thema 2: Gehackt of niet? — doelpagina: /artikelen/website-gehackt-controleren
 9. is mijn website gehackt → website-gehackt-controleren
 10. hoe herken je een gehackte website → website-gehackt-controleren
-11. website geeft melding niet veilig wat nu
+11. website geeft melding niet veilig wat nu → melding-website-niet-veilig
 12. website stuurt door naar vreemde site → website-gehackt-controleren
 13. google waarschuwt dat mijn website gevaarlijk is → website-gehackt-controleren (kort)
 14. wat moet ik doen als mijn website gehackt is → website-gehackt-controleren
