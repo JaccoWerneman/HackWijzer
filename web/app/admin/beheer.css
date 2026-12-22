@@ -76,3 +76,4 @@
 .bh-sessions li { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .bh-filterlinks { display: flex; gap: 16px; }
 .bh-filterlinks a[aria-current="page"] { font-weight: 700; color: var(--navy); text-decoration: none; }
+.bh-linkbox { width: 100%; font: inherit; font-size: .85rem; padding: 10px; border: 2px solid var(--line); border-radius: 8px; background: #fff; margin: 6px 0; }
