@@ -4,7 +4,7 @@ import { ArtikelKaart } from '@/components/ArtikelKaart';
 import { SITE } from '@/lib/site';
 import { ScanForm } from '@/components/ScanForm';
 import { Vergelijking } from '@/components/Vergelijking';
-import { verkoopAan } from '@/lib/aanbod';
+import { HERCONTROLE_DAGEN, verkoopAan } from '@/lib/aanbod';
 import { ARTICLES } from '@/lib/articles';
 import { Illustratie, themaVan } from '@/lib/themas';
 
@@ -14,6 +14,8 @@ export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 const faq = [
   { v: 'Is de scan echt gratis?', a: 'Ja. Je hebt geen account nodig en we vragen geen betaalgegevens.' },
+  { v: 'Wanneer krijg ik een account?', a: 'Bij de volledige check of bewaking. Voor de gratis scan heb je geen account nodig.' },
+  { v: 'Zit ik vast aan bewaking?', a: 'Nee. Per maand zeg je op wanneer je wilt. Betaal je per jaar, dan stopt het na dat jaar vanzelf.' },
   { v: 'Breken jullie in op mijn website?', a: 'Nee. De gratis scan kijkt alleen naar wat iedere bezoeker ook ziet: het certificaat, de instellingen die je server meestuurt en de software die zichtbaar is. We proberen niets uit en veranderen niets.' },
   { v: 'Mag ik ook de website van iemand anders scannen?', a: 'De gratis scan ziet alleen openbare informatie, net als een browser. Het rapport is privé: alleen wie de link heeft, kan het zien.' },
   { v: 'Betekent een A dat mijn site niet gehackt kan worden?', a: 'Nee. Een A betekent dat de zichtbare basis goed op orde is. Wat achter de schermen gebeurt, zoals wachtwoorden of fouten in de code, kan een buitenscan niet zien.' },
@@ -28,10 +30,39 @@ const controles: [string, string, string][] = [
   ['testen', 'Je domeinnaam', 'DNSSEC, een CAA-record en een security.txt waar mensen een lek kunnen melden.'],
 ];
 
+// Wat de volledige check toevoegt. Houd dit gelijk met wat worker/src/diep.js echt doet.
+const dieper: [string, string, string][] = [
+  ['lekken', 'Lekke plugins', 'We leggen je plugins, thema en scripts naast openbare lijsten met bekende lekken. Je ziet welke je moet bijwerken en naar welke versie.'],
+  ['instellingen', 'Bestanden die openstaan', 'Staat er een back-up, wachtwoordbestand of logboek per ongeluk voor iedereen klaar? Dat zie je als eerste.'],
+  ['domein', 'Vergeten testsites', 'Oude testversies en subdomeinen die je niet meer gebruikt, en domeinnamen die verdacht veel op de jouwe lijken.'],
+  ['testen', 'Een stappenplan dat past', 'Per probleem de stappen voor jouw systeem, met hoelang het duurt. Of een kant-en-klare opdracht voor een AI-agent.'],
+];
+
 const schaal: [string, string][] = [
   ['A', 'Goed op orde'], ['B', 'Kleine verbeterpunten'], ['C', 'Een paar dingen aanpakken'],
   ['D', 'Duidelijke zwakke plekken'], ['E', 'Serieuze problemen'], ['F', 'Direct actie nodig'],
 ];
+
+function Verschil() {
+  const regels: [string, string, string][] = [
+    ['groen', 'Contact Form 7 is bijgewerkt en heeft geen bekend lek meer.', 'opgelost'],
+    ['groen', 'Je back-upbestand staat niet meer open.', 'opgelost'],
+    ['rood', 'Een plugin die je gebruikt heeft een nieuw bekend lek.', 'nieuw'],
+    ['oranje', 'Je site laadt een script van een adres dat er eerst niet was.', 'gewijzigd'],
+  ];
+  return (
+    <figure className="v3-rapport v3-verschil">
+      <div className="v3-rapport-kop"><span>Mijn websites</span><span>bakkerijvoorbeeld.nl</span><span>voorbeeld</span></div>
+      <div className="v3-rapport-cijfer">
+        <span className="grade-pill g-B" aria-hidden="true">B</span>
+        <div><strong>Van een D naar een B</strong><br />Sinds de vorige check is er dit veranderd.</div>
+      </div>
+      <ol className="v3-rapport-lijst">
+        {regels.map(([k, t, w]) => <li key={t} className={k}><span>{t}</span><em>{w}</em></li>)}
+      </ol>
+    </figure>
+  );
+}
 
 function Rapport() {
   const regels: [string, string, string][] = [
@@ -91,7 +122,7 @@ export default function Home() {
 
       <section className="wrap v3-sectie">
         <div className="v3-kolom-kop">
-          <h2>Wat de scan bekijkt</h2>
+          <h2>Wat de gratis scan bekijkt</h2>
           <p>Zes onderdelen die van buitenaf zichtbaar zijn. Gebaseerd op openbare richtlijnen, zoals die van OWASP en Internet.nl. <Link href="/scanner">Precies hoe we scannen</Link></p>
         </div>
         <ul className="v3-lijst">
@@ -121,6 +152,42 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="wrap v3-sectie">
+        <div className="v3-kolom-kop">
+          <h2>De volledige check kijkt verder</h2>
+          <p>De gratis scan ziet de buitenkant. De volledige check zoekt ook naar wat erachter zit. We vragen eerst een simpel bewijs dat de site van jou is, zodat niemand andermans site kan onderzoeken.{!verkoop && ' Hij is binnenkort te koop.'}</p>
+        </div>
+        <ul className="v3-lijst">
+          {dieper.map(([th, t, u]) => (
+            <li key={t} style={{ ['--tbg' as string]: themaVan(th).bg, ['--tac' as string]: themaVan(th).ac }}>
+              <span className="v3-ill"><Illustratie thema={th} /></span>
+              <h3>{t}</h3>
+              <p>{u}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="v3-band">
+        <div className="wrap v3-sectie v3-twee">
+          <div>
+            <h2>Je site volgen in je eigen account</h2>
+            <p>Bij de volledige check krijg je een account. Daar staan je websites en rapporten bij elkaar, vink je af wat je hebt gedaan en controleer je {HERCONTROLE_DAGEN} dagen lang opnieuw of het echt is opgelost.</p>
+            <p>Met bewaking gaat dat vanzelf door. We controleren je site elke maand, of elke twee weken bij een jaarabonnement, en mailen je wat er is veranderd.</p>
+            <p>Inloggen gaat met een link in je mail. Je hoeft geen wachtwoord te onthouden.</p>
+          </div>
+          <Verschil />
+        </div>
+      </section>
+
+      <section className="wrap v3-sectie">
+        <div className="v3-kolom-kop">
+          <h2>Gratis scan, volledige check of bewaking</h2>
+          <p>De gratis scan kijkt naar de buitenkant, zoals elke bezoeker. De volledige check kijkt ook naar wat erachter zit. Met bewaking doen we die check steeds opnieuw.{!verkoop && ' Die twee zijn binnenkort te koop.'}</p>
+        </div>
+        <Vergelijking knoppen verkoop={verkoop} />
+      </section>
+
       <section className="wrap v3-sectie v3-twee">
         <div>
           <h2>Wie maakt Hackwijzer?</h2>
@@ -134,14 +201,6 @@ export default function Home() {
           <p><strong>Webwinkels</strong>, waar klanten hun gegevens invullen en een fout slotje direct vertrouwen kost.</p>
           <p><strong>Webbouwers</strong> die klanten willen laten zien hoe hun site ervoor staat. <Link href="/voor-webbouwers">Hoe dat werkt</Link></p>
         </div>
-      </section>
-
-      <section className="wrap v3-sectie">
-        <div className="v3-kolom-kop">
-          <h2>Gratis scan of volledige check</h2>
-          <p>De gratis scan kijkt naar de buitenkant, zoals elke bezoeker. De volledige check kijkt ook naar wat erachter zit, zoals lekke plugins en bestanden die openstaan. {verkoop ? 'Omdat hij dieper kijkt, vragen we eerst een simpel bewijs dat de site van jou is.' : 'Die is nog niet te koop; omdat hij dieper kijkt, vragen we straks eerst een simpel bewijs dat de site van jou is.'}</p>
-        </div>
-        <Vergelijking knoppen verkoop={verkoop} />
       </section>
 
       <section className="v3-band">

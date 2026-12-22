@@ -28,10 +28,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="logo" aria-label="Hackwijzer, naar de startpagina"><Logo /></Link>
             <nav className="nav" aria-label="Hoofdmenu">
               <Link href="/">Gratis scan</Link>
-              <Link href="/artikelen">Artikelen</Link>
+              <Link href="/artikelen" className="hide-xs">Artikelen</Link>
               <Link href="/over" className="hide-sm">Over</Link>
               <Link href="/contact" className="hide-sm">Contact</Link>
-              {verkoopAan() && <Link href="/account">Inloggen</Link>}
+              <Link href="/inloggen" className="nav-knop" prefetch={false}>Inloggen</Link>
             </nav>
           </div>
         </header>

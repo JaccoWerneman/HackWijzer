@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
 import { Vergelijking, PRIJS } from '@/components/Vergelijking';
-import { AANBOD, euro, JAAR_KORTING } from '@/lib/aanbod';
 
 type Keuze = 'eenmalig' | 'herstel' | 'maandelijks';
 
@@ -99,7 +98,6 @@ export function Upsell({ verkoop, cijfer, hostnaam, scanId, aantalProblemen }: {
           <button type="button" className={`btn btn-light${keuze === 'maandelijks' ? ' active' : ''}`} onClick={() => knop('maandelijks')}>Laat mijn site bewaken</button>
         )}
       </div>
-      <p className="form-note"><strong>Bewaking:</strong> {euro(AANBOD.jaar.cent)} per jaar, inclusief de volledige check en elke twee weken een controle ({JAAR_KORTING}% korting). Of {PRIJS.wachter} na een volledige check, met elke maand een controle.</p>
       {slecht && (
         <p className="form-note"><strong>Laat het voor je oplossen:</strong> geen zin of tijd om het zelf te doen? Wij zorgen dat de gevonden problemen worden hersteld, voor een vaste prijs ({PRIJS.herstel}). Je weet vooraf precies wat het kost.</p>
       )}
