@@ -6,14 +6,14 @@ import { db } from '@/lib/db';
 import { normalizeHost } from '@/lib/host';
 import {
   adminSecret, decrypt, DUMMY_HASH, hashPassword, newBackupCodes, normalizeBackupCode,
-  safeEqual, sha256, verifyPassword, verifyTotp,
+  newToken, safeEqual, sha256, verifyPassword, verifyTotp,
 } from '@/lib/beheer/crypto';
 import {
   anyAdmin, audit, clientInfo, completeSession, currentSession, endSession,
   recordFailure, requireAdmin, startSession, tooManyAttempts, FULL_HOURS,
 } from '@/lib/beheer/session';
 
-export type FormState = { error?: string; ok?: string; codes?: string[]; email?: string } | null;
+export type FormState = { error?: string; ok?: string; codes?: string[]; email?: string; link?: string } | null;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TE_VAAK = 'Te veel pogingen. Wacht een kwartier en probeer het dan opnieuw.';
@@ -273,5 +273,80 @@ export async function endOtherSessionAction(fd: FormData) {
     await db()`delete from hackwijzer.beheer_sessies where beheerder_id = ${s.beheerder.id} and id = ${id}`;
     await audit(s.beheerder.email, 'beheer.sessie_beeindigd', null);
   }
+  revalidatePath('/admin');
+}
+
+/* ---------- Extra beheerders: uitnodigen, aanmelden, verwijderen ---------- */
+
+const UITNODIGING_UREN = 72;
+
+export async function inviteAction(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requireAdmin();
+  const sql = db();
+  const [b] = await sql`select totp_geheim, totp_laatste_stap from hackwijzer.beheerders where id = ${s.beheerder.id}`;
+  const step = verifyTotp(decrypt(b.totp_geheim), str(fd, 'code'), Number(b.totp_laatste_stap));
+  if (step === null) return { error: 'Deze code klopt niet. Gebruik de nieuwste code uit je app.' };
+  await sql`update hackwijzer.beheerders set totp_laatste_stap = ${step} where id = ${s.beheerder.id}`;
+  const naam = str(fd, 'naam').slice(0, 80) || null;
+  const token = newToken();
+  await sql`insert into hackwijzer.beheer_uitnodigingen (token_hash, naam, gemaakt_door, verloopt_op)
+    values (${sha256(token)}, ${naam}, ${s.beheerder.id}, now() + make_interval(hours => ${UITNODIGING_UREN}))`;
+  await audit(s.beheerder.email, 'beheer.uitnodiging_gemaakt', naam);
+  revalidatePath('/admin');
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || 'https://hackwijzer.nl').replace(/\/$/, '');
+  return { link: `${base}/admin?uitnodiging=${token}` };
+}
+
+export async function revokeInviteAction(fd: FormData) {
+  const s = await requireAdmin();
+  const id = str(fd, 'id');
+  if (!UUID_RE.test(id)) return;
+  const r = await db()`delete from hackwijzer.beheer_uitnodigingen where id = ${id} and gebruikt_op is null returning naam`;
+  if (r.length) await audit(s.beheerder.email, 'beheer.uitnodiging_ingetrokken', r[0].naam);
+  revalidatePath('/admin');
+}
+
+export async function acceptInviteAction(_: FormState, fd: FormData): Promise<FormState> {
+  const { ipHash } = await clientInfo();
+  const ipKey = `uitnodiging:${ipHash}`;
+  if (await tooManyAttempts(ipKey, 10)) return { error: TE_VAAK };
+  const token = str(fd, 'token');
+  const email = str(fd, 'email').toLowerCase();
+  if (!EMAIL_RE.test(email)) return { error: 'Vul een geldig e-mailadres in.', email };
+  const pw = String(fd.get('wachtwoord') ?? '');
+  const bad = checkNewPassword(pw, String(fd.get('wachtwoord2') ?? ''));
+  if (bad) return { error: bad, email };
+
+  const sql = db();
+  const hash = await hashPassword(pw);
+  const result = await sql.begin(async (tx) => {
+    const [inv] = await tx`update hackwijzer.beheer_uitnodigingen set gebruikt_op = now()
+      where token_hash = ${sha256(token)} and gebruikt_op is null and verloopt_op > now() returning id`;
+    if (!inv) return { fout: 'verlopen' as const };
+    const [bestaat] = await tx`select 1 from hackwijzer.beheerders where email = ${email}`;
+    if (bestaat) return { fout: 'bestaat' as const };
+    const [b] = await tx`insert into hackwijzer.beheerders (email, wachtwoord_hash) values (${email}, ${hash}) returning id`;
+    await tx`update hackwijzer.beheer_uitnodigingen set beheerder_id = ${b.id} where id = ${inv.id}`;
+    return { id: b.id as string };
+  }).catch(() => ({ fout: 'bestaat' as const }));
+
+  if ('fout' in result) {
+    if (result.fout === 'verlopen') {
+      await recordFailure([ipKey]);
+      return { error: 'Deze uitnodiging is verlopen of al gebruikt. Vraag om een nieuwe link.' };
+    }
+    return { error: 'Er is al een beheerder met dit e-mailadres.', email };
+  }
+  await audit(email, 'beheer.uitnodiging_gebruikt', email);
+  await startSession(result.id);
+  redirect('/admin');
+}
+
+export async function removeAdminAction(fd: FormData) {
+  const s = await requireAdmin();
+  const id = str(fd, 'id');
+  if (!UUID_RE.test(id) || id === s.beheerder.id) return;
+  const r = await db()`delete from hackwijzer.beheerders where id = ${id} returning email`;
+  if (r.length) await audit(s.beheerder.email, 'beheer.beheerder_verwijderd', r[0].email);
   revalidatePath('/admin');
 }

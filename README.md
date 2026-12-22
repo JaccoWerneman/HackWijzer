@@ -42,6 +42,8 @@ Inloggen met e-mail en wachtwoord, daarna altijd een code uit een authenticator-
 
 Eerste keer: draai `db/003_beheer.sql`, zet `ADMIN_SECRET` in Vercel, ga naar `/admin` en vul die waarde in als instelcode. Daarna koppel je de app en bewaar je de reservecodes. Wachtwoorden staan als scrypt-hash in de database, het app-geheim versleuteld met `ADMIN_SECRET`. Na 5 foute wachtwoorden per kwartier (10 per IP) of 5 foute codes per poging is het even op slot.
 
+Extra beheerders: bij Beveiliging maak je met een code uit je app een eenmalige uitnodigingslink (3 dagen geldig, `db/005_uitnodigingen.sql`). Die stuur je zelf door; de ander kiest een eigen wachtwoord en app.
+
 Telefoon en reservecodes kwijt? Zet in de database `totp_aan = false, totp_geheim = null` voor die beheerder; bij de volgende keer inloggen koppel je opnieuw.
 
 ## Bezoekers meten

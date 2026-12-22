@@ -4,7 +4,7 @@ import { useActionState, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import {
   setupAction, loginAction, codeAction, confirmTotpAction, addBlockAction,
-  changePasswordAction, newCodesAction, type FormState,
+  changePasswordAction, newCodesAction, inviteAction, acceptInviteAction, type FormState,
 } from './actions';
 
 function Submit({ children, className = 'btn' }: { children: React.ReactNode; className?: string }) {
@@ -148,6 +148,48 @@ export function NewCodesForm() {
       <input name="code" required inputMode="numeric" autoComplete="one-time-code" placeholder="Code uit je app" aria-label="Code uit je app" maxLength={7} />
       <Submit className="btn btn-ghost">Nieuwe reservecodes maken</Submit>
       <Msg state={state} />
+    </form>
+  );
+}
+
+export function InviteForm() {
+  const [state, action] = useActionState(inviteAction, null);
+  const [copied, setCopied] = useState(false);
+  if (state?.link) {
+    return (
+      <div className="bh-codes">
+        <p><b>Uitnodigingslink</b> (werkt één keer, 3 dagen geldig). Stuur hem zelf door, bijvoorbeeld via WhatsApp. Je ziet hem maar één keer.</p>
+        <input readOnly value={state.link} className="bh-linkbox" aria-label="Uitnodigingslink" onFocus={(e) => e.currentTarget.select()} />
+        <p><button type="button" className="btn btn-ghost bh-small" onClick={() => navigator.clipboard.writeText(state.link!).then(() => setCopied(true))}>
+          {copied ? 'Gekopieerd' : 'Kopieer link'}
+        </button></p>
+      </div>
+    );
+  }
+  return (
+    <form action={action} className="bh-inline">
+      <input name="naam" placeholder="Voor wie (bijv. Jaron)" aria-label="Voor wie" maxLength={80} />
+      <input name="code" required inputMode="numeric" autoComplete="one-time-code" placeholder="Code uit je app" aria-label="Code uit je app" maxLength={7} />
+      <Submit className="btn btn-ghost">Maak uitnodigingslink</Submit>
+      <Msg state={state} />
+    </form>
+  );
+}
+
+export function AcceptInviteForm({ token }: { token: string }) {
+  const [state, action] = useActionState(acceptInviteAction, null);
+  return (
+    <form action={action} className="bh-form">
+      <input type="hidden" name="token" value={token} />
+      <label htmlFor="email">Je e-mailadres</label>
+      <input id="email" name="email" type="email" required autoComplete="username" defaultValue={state?.email} key={state?.email} />
+      <label htmlFor="wachtwoord">Kies een wachtwoord</label>
+      <input id="wachtwoord" name="wachtwoord" type="password" required minLength={12} autoComplete="new-password" />
+      <label htmlFor="wachtwoord2">Nog een keer hetzelfde wachtwoord</label>
+      <input id="wachtwoord2" name="wachtwoord2" type="password" required minLength={12} autoComplete="new-password" />
+      <p className="bh-hint">Minstens 12 tekens. Een wachtwoordzin werkt prima, bijvoorbeeld drie losse woorden.</p>
+      <Msg state={state} />
+      <Submit>Account aanmaken</Submit>
     </form>
   );
 }
