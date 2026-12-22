@@ -6,8 +6,8 @@ import { fetchFollow, requestOnce, USER_AGENT } from './http.js';
 import { resolvePublic, pinnedLookup } from './safety.js';
 import { grade } from './grade.js';
 
-const resolver = new Resolver({ timeout: 4000, tries: 2 });
-resolver.setServers(['1.1.1.1', '8.8.8.8']);
+export const resolver = new Resolver({ timeout: 4000, tries: 2 });
+resolver.setServers(process.env.SCANNER_DNS?.split(',') || ['1.1.1.1', '8.8.8.8']); // SCANNER_DNS alleen voor tests
 
 const dev = () => process.env.SCANNER_DEV_SKIP_DNS === '1';
 
@@ -30,12 +30,12 @@ function tlsProbe(host, addrs, opts = {}) {
   });
 }
 
-function baseDomain(host) {
+export function baseDomain(host) {
   return host.replace(/^www\./, '');
 }
 
 // Geeft [] als er echt geen record is, en null als de DNS-opvraging zelf mislukte.
-async function txt(name, { nxIsEmpty = false } = {}) {
+export async function txt(name, { nxIsEmpty = false } = {}) {
   try { return (await resolver.resolveTxt(name)).map((r) => r.join('')); } catch (e) {
     if (e.code === 'ENODATA' || (nxIsEmpty && e.code === 'ENOTFOUND')) return [];
     return null;
@@ -58,7 +58,7 @@ async function caaPresent(domain) {
 }
 
 let wpLatest = { at: 0, version: null };
-async function latestWordPress() {
+export async function latestWordPress() {
   if (Date.now() - wpLatest.at < 6 * 3600e3 && wpLatest.version) return wpLatest.version;
   try {
     const r = await fetch('https://api.wordpress.org/core/version-check/1.7/', { signal: AbortSignal.timeout(5000) });
@@ -68,7 +68,7 @@ async function latestWordPress() {
   return wpLatest.version;
 }
 
-function cmpVersion(a, b) {
+export function cmpVersion(a, b) {
   const pa = a.split('.').map((x) => parseInt(x, 10) || 0);
   const pb = b.split('.').map((x) => parseInt(x, 10) || 0);
   for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
@@ -177,8 +177,9 @@ export function oordeelWww({ host, alt, altTls, eindHost, hoofdHost }) {
   return null; // komt ergens anders uit: geen oordeel
 }
 
-export async function runPassiveScan(host, { onStep = () => {} } = {}) {
-  const results = []; // { sleutel, detail }
+// De metingen van de gratis scan, nog zonder cijfer. De volledige check (diep.js) bouwt hierop verder.
+export async function verzamelBasis(host, { onStep = () => {} } = {}) {
+  const results = []; // { sleutel, detail, data? }
   const add = (sleutel, detail = null) => results.push({ sleutel, detail });
   const meta = { host, gescand_op: new Date().toISOString(), user_agent: USER_AGENT };
 
@@ -326,14 +327,24 @@ export async function runPassiveScan(host, { onStep = () => {} } = {}) {
     } catch { add('securitytxt'); }
   }
 
-  const findings = results.map(({ sleutel, detail }) => {
+  return { results, meta, page };
+}
+
+// Zet metingen om in bevindingen met uitleg, en berekent het cijfer.
+export function maakRapport(results, meta) {
+  const findings = results.map(({ sleutel, detail, data }) => {
     const c = CATALOG[sleutel];
     return {
       sleutel, detail, groep: c.groep, groep_titel: GROUPS[c.groep], ok: !!c.ok,
       ernst: c.ok ? 'ok' : c.ernst, titel: c.titel, uitleg: c.uitleg || null, oplossing: c.oplossing || null,
-      aftrek: c.aftrek || 0, plafond: c.plafond || null,
+      aftrek: c.aftrek || 0, plafond: c.plafond || null, ...(data ? { data } : {}),
     };
   });
   const { punten, cijfer } = grade(findings);
   return { cijfer, punten, findings, meta };
+}
+
+export async function runPassiveScan(host, opties = {}) {
+  const { results, meta } = await verzamelBasis(host, opties);
+  return maakRapport(results, meta);
 }

@@ -10,6 +10,11 @@ export const GROUPS = {
   software: 'Zichtbare software',
   inhoud: 'Inhoud van de pagina',
   mail: 'E-mail, domein en contactpunt',
+  // Alleen in de volledige check:
+  plugins: 'Plugins, thema en CMS',
+  bestanden: 'Bestanden die openstaan',
+  toegang: 'Inloggen en beheer',
+  omgeving: 'Subdomeinen en lijkende domeinnamen',
 };
 
 export const CATALOG = {
@@ -193,4 +198,148 @@ export const CATALOG = {
     oplossing: 'Zet een bestand op /.well-known/security.txt met een contactadres. Op securitytxt.org kun je er gratis een maken.',
   },
   'securitytxt.ok': { groep: 'mail', ok: true, titel: 'Er is een security.txt' },
+
+  // ---------- Alleen in de volledige check (diep.js) ----------
+  'plugins.lek': {
+    groep: 'plugins', ernst: 'kritiek', aftrek: 25, plafond: 'E',
+    titel: 'Je site gebruikt onderdelen met een bekend lek',
+    uitleg: 'Van deze versies staat openbaar beschreven hoe je erin komt. Zulke lekken worden automatisch op grote schaal geprobeerd, ook bij kleine sites.',
+    oplossing: 'Maak een back-up en werk de genoemde onderdelen vandaag bij naar een versie waarin het lek gedicht is.',
+  },
+  'plugins.geen-oplossing': {
+    groep: 'plugins', ernst: 'kritiek', aftrek: 25, plafond: 'E',
+    titel: 'Een onderdeel heeft een bekend lek waar geen update voor is',
+    uitleg: 'De maker heeft dit lek niet gedicht. Bijwerken helpt dus niet; zolang het onderdeel op je site staat, blijft het gat open.',
+    oplossing: 'Schakel het onderdeel uit, verwijder het en kies een alternatief dat wel wordt onderhouden.',
+  },
+  'plugins.gestopt': {
+    groep: 'plugins', ernst: 'middel', aftrek: 6,
+    titel: 'Een plugin wordt niet meer onderhouden',
+    uitleg: 'De plugin is uit de WordPress-winkel gehaald of kreeg al ruim twee jaar geen update. Wordt er morgen een lek gevonden, dan komt er waarschijnlijk geen oplossing.',
+    oplossing: 'Zoek een vergelijkbare plugin die wel wordt bijgehouden en stap rustig over.',
+  },
+  'plugins.verouderd': {
+    groep: 'plugins', ernst: 'laag', aftrek: 4,
+    titel: 'Er staan updates klaar voor je plugins',
+    uitleg: 'In deze versies kennen we geen lek. Maar wie achterloopt, loopt ook achter als er wel een lek wordt gedicht.',
+    oplossing: 'Maak een back-up, werk de plugins bij en zet automatische updates aan.',
+  },
+  'plugins.ok': { groep: 'plugins', ok: true, titel: 'Geen bekende lekken in de plugins en het thema die we herkenden' },
+  'js.lek': {
+    groep: 'plugins', ernst: 'middel', aftrek: 8,
+    titel: 'Je site laadt een scriptbibliotheek met een bekend lek',
+    uitleg: 'Een bibliotheek is kant-en-klare code die je site in de browser van je bezoeker uitvoert. Of het lek bij jou te misbruiken is, hangt af van hoe je site de code gebruikt.',
+    oplossing: 'Werk de bibliotheek bij, of werk het thema of de plugin bij die hem meelevert. Test daarna je menu, formulieren en fotosliders.',
+  },
+
+  'bestand.geheim': {
+    groep: 'bestanden', ernst: 'kritiek', aftrek: 50, plafond: 'F',
+    titel: 'Een bestand met geheime gegevens is voor iedereen te openen',
+    uitleg: 'In dit soort bestanden staan vaak wachtwoorden van je database of sleutels van andere diensten. Wie het adres raadt, kan ze lezen. Wij hebben alleen gekeken wat voor bestand het is en bewaren de inhoud niet.',
+    oplossing: 'Haal het bestand direct van de server of blokkeer de toegang, en vervang alle wachtwoorden en sleutels die erin stonden.',
+  },
+  'bestand.backup': {
+    groep: 'bestanden', ernst: 'kritiek', aftrek: 50, plafond: 'F',
+    titel: 'Een back-up van je site of database is voor iedereen te downloaden',
+    uitleg: 'Een back-up bevat meestal alles: klantgegevens, wachtwoorden en instellingen. Is hij al door iemand gedownload, dan kan dat een datalek zijn dat je binnen 72 uur moet melden.',
+    oplossing: 'Haal de back-up direct weg, vraag je hostingpartij in de logboeken te kijken of iemand hem heeft gedownload, en vervang de wachtwoorden.',
+  },
+  'bestand.broncode': {
+    groep: 'bestanden', ernst: 'hoog', aftrek: 25, plafond: 'E',
+    titel: 'De map met je broncode (Git of SVN) staat open',
+    uitleg: 'Hiermee kan iemand vaak de volledige code van je site ophalen, met oude versies en soms wachtwoorden erin.',
+    oplossing: 'Blokkeer de map op de server en vervang wachtwoorden die ooit in de code hebben gestaan.',
+  },
+  'bestand.info': {
+    groep: 'bestanden', ernst: 'hoog', aftrek: 12, plafond: 'C',
+    titel: 'Een technisch bestand vertelt te veel over je server',
+    uitleg: 'Logboeken en testpagina’s laten zien welke software, mappen en soms e-mailadressen of foutmeldingen je site heeft. Handig voor een bouwer, maar ook voor een aanvaller.',
+    oplossing: 'Verwijder het bestand of blokkeer de toegang.',
+  },
+  'bestand.maplijst': {
+    groep: 'bestanden', ernst: 'middel', aftrek: 6,
+    titel: 'Bezoekers kunnen door mappen op je server bladeren',
+    uitleg: 'Iedereen ziet de lijst met alle bestanden in deze map, ook die je nergens hebt gelinkt, zoals facturen of oude documenten.',
+    oplossing: 'Zet de mapweergave (directory listing) uit bij je hostingpartij.',
+  },
+  'bestand.ok': { groep: 'bestanden', ok: true, titel: 'We vonden geen back-ups, wachtwoordbestanden of broncode die openstaan' },
+
+  'toegang.database': {
+    groep: 'toegang', ernst: 'hoog', aftrek: 15, plafond: 'D',
+    titel: 'De beheerpagina van je database is voor iedereen bereikbaar',
+    uitleg: 'Met één geraden of gelekt wachtwoord kan iemand bij alle gegevens van je site.',
+    oplossing: 'Verwijder de pagina, of maak hem alleen bereikbaar vanaf je eigen internetadres.',
+  },
+  'toegang.registratie': {
+    groep: 'toegang', ernst: 'middel', aftrek: 5,
+    titel: 'Iedereen kan zelf een account aanmaken op je site',
+    uitleg: 'Bij een webshop of ledensite is dat de bedoeling. Bij een gewone bedrijfssite niet: veel lekken in plugins werken juist voor wie een gewoon account heeft.',
+    oplossing: 'Heb je geen leden of klantaccounts? Zet in WordPress bij Instellingen, Algemeen het vinkje "Iedereen kan registreren" uit.',
+  },
+  'toegang.namen': {
+    groep: 'toegang', ernst: 'middel', aftrek: 5,
+    titel: 'De inlognamen van je site zijn op te vragen',
+    uitleg: 'Een aanvaller hoeft dan alleen nog je wachtwoord te raden. We noemen de namen niet in dit rapport.',
+    oplossing: 'Sluit de openbare gebruikerslijst af en zorg dat elk account een sterk, uniek wachtwoord en tweestapsverificatie heeft.',
+  },
+  'toegang.xmlrpc': {
+    groep: 'toegang', ernst: 'laag', aftrek: 3,
+    titel: 'Een oude toegangsdeur van WordPress (XML-RPC) staat open',
+    uitleg: 'Via dit bestand kan iemand snel achter elkaar wachtwoorden proberen. De meeste sites gebruiken het niet meer.',
+    oplossing: 'Blokkeer xmlrpc.php, tenzij je de WordPress-app of Jetpack gebruikt.',
+  },
+  'toegang.login': {
+    groep: 'toegang', ernst: 'info', aftrek: 1,
+    titel: 'Je inlogpagina staat op het standaardadres',
+    uitleg: 'Dat is normaal en geen lek. Het betekent wel dat robots er de hele dag wachtwoorden proberen.',
+    oplossing: 'Zet tweestapsverificatie aan voor alle beheerders en beperk het aantal inlogpogingen.',
+  },
+  'formulier.onveilig': {
+    groep: 'toegang', ernst: 'hoog', aftrek: 15, plafond: 'D',
+    titel: 'Een formulier verstuurt gegevens onbeveiligd',
+    uitleg: 'Wat bezoekers in dit formulier invullen, gaat leesbaar over het internet, ook al heeft je site een slotje.',
+    oplossing: 'Laat het verzendadres van het formulier met https:// beginnen.',
+  },
+  'toegang.ok': { groep: 'toegang', ok: true, titel: 'Geen onnodig openstaande beheerpagina’s gevonden' },
+
+  'mail.dkim': {
+    groep: 'mail', ernst: 'laag', aftrek: 3,
+    titel: 'We vonden geen DKIM-handtekening voor je mail',
+    uitleg: 'DKIM is een digitale handtekening onder je mail. We zochten op de gebruikelijke plekken; gebruikt je mailprovider een eigen naam, dan kunnen we hem gemist hebben.',
+    oplossing: 'Zoek in het paneel van je mailprovider naar DKIM, zet het aan en neem het record over in je DNS.',
+  },
+  'mail.dkim.ok': { groep: 'mail', ok: true, titel: 'Je mail heeft een DKIM-handtekening' },
+  'mail.spf-open': {
+    groep: 'mail', ernst: 'hoog', aftrek: 10,
+    titel: 'Je SPF-record laat iedereen namens jou mailen',
+    uitleg: 'Het record eindigt op +all of ?all. Daarmee staat er in feite dat elke server ter wereld jouw mail mag versturen.',
+    oplossing: 'Laat het record eindigen op ~all, en later op -all als al je mail goed aankomt.',
+  },
+  'mail.spf-lang': {
+    groep: 'mail', ernst: 'middel', aftrek: 5,
+    titel: 'Je SPF-record is te lang en werkt daardoor niet',
+    uitleg: 'Een SPF-record mag naar hooguit 10 andere adressen verwijzen. Bij meer keuren ontvangers het hele record af, en komt je mail vaker in de spam.',
+    oplossing: 'Haal diensten weg die je niet meer gebruikt.',
+  },
+
+  'subdomein.wees': {
+    groep: 'omgeving', ernst: 'hoog', aftrek: 15, plafond: 'D',
+    titel: 'Een subdomein wijst naar een dienst die niet meer bestaat',
+    uitleg: 'Als iemand anders die naam bij de dienst claimt, staat zijn pagina op jouw adres. Zo worden nepinlogpagina’s gemaakt die echt lijken.',
+    oplossing: 'Verwijder het genoemde CNAME-record uit je DNS.',
+  },
+  'subdomein.test': {
+    groep: 'omgeving', ernst: 'middel', aftrek: 6,
+    titel: 'Een test- of oude versie van je site staat openbaar',
+    uitleg: 'Testsites worden zelden bijgewerkt en bevatten vaak een kopie van je echte gegevens. Via zo’n vergeten versie komen aanvallers soms ook bij je echte site.',
+    oplossing: 'Verwijder de oude versie, of zet er een wachtwoord op.',
+  },
+  'subdomein.ok': { groep: 'omgeving', ok: true, titel: 'Geen vergeten testsites gevonden op de gebruikelijke adressen' },
+  'lijkend.actief': {
+    groep: 'omgeving', ernst: 'info', aftrek: 0,
+    titel: 'Er bestaan domeinnamen die erg op de jouwe lijken',
+    uitleg: 'Vaak is dat toeval of een ander bedrijf met dezelfde naam. Maar oplichters gebruiken zulke namen ook voor nepfacturen. Dit telt niet mee voor je cijfer.',
+    oplossing: 'Bekijk de lijst. Herken je een naam niet en lijkt de site op die van jou, waarschuw dan je klanten en meld het bij de registrar.',
+  },
+  'lijkend.ok': { groep: 'omgeving', ok: true, titel: 'Geen verdacht lijkende domeinnamen gevonden' },
 };

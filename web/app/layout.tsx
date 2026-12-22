@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Source_Sans_3, Source_Serif_4 } from 'next/font/google';
 import { Logo } from '@/components/Logo';
 import { SITE } from '@/lib/site';
+import { verkoopAan } from '@/lib/aanbod';
 import { ARTICLES } from '@/lib/articles';
 import './globals.css';
 
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/artikelen">Artikelen</Link>
               <Link href="/over" className="hide-sm">Over</Link>
               <Link href="/contact" className="hide-sm">Contact</Link>
+              {verkoopAan() && <Link href="/account">Inloggen</Link>}
             </nav>
           </div>
         </header>
@@ -55,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <li><Link href="/voor-webbouwers">Voor webbouwers</Link></li>
                   <li><Link href="/badge">Badge voor je website</Link></li>
                   <li><Link href="/contact">Contact</Link></li>
+                  {verkoopAan() && <><li><Link href="/account">Mijn account</Link></li><li><Link href="/herroepen">Aankoop ongedaan maken</Link></li></>}
                   <li><Link href="/privacy">Privacyverklaring</Link></li>
                   <li><Link href="/voorwaarden">Voorwaarden en disclaimer</Link></li>
                 </ul>

@@ -775,7 +775,7 @@ export const ARTICLES: Article[] = [
 
         <h2 id="hackwijzer">Wat biedt Hackwijzer?</h2>
         <p>De <Scan /> is gratis en zonder account. Je krijgt binnen een minuut een cijfer van A tot F, met uitleg per punt.</p>
-        <p>Binnenkort komt daar een volledige check bij van € 39 eenmalig. Die kijkt ook achter de voordeur, zoals naar bekende lekken in je plugins en bestanden die per ongeluk openstaan.</p>
+        <p>Binnenkort komt daar een volledige check bij van € 39,95 eenmalig. Die kijkt ook achter de voordeur, zoals naar bekende lekken in je plugins en bestanden die per ongeluk openstaan.</p>
         <p>Na je gratis scan kun je je er alvast voor aanmelden. Dat kan ook voor maandelijkse bewaking (€ 9 per maand) of hulp bij het oplossen (vanaf € 149). Vragen? <Link href="/contact">Laat het ons weten</Link>.</p>
       </>
     ),

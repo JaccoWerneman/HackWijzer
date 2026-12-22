@@ -47,7 +47,7 @@ const ICO: Record<string, string> = { ok: '✓', info: 'i', laag: '!', middel: '
 
 const BEZIG = (s: Scan | null) => !s || s.status === 'wacht' || s.status === 'bezig';
 
-export function Report({ id, initial = null, voorbeeld = false }: { id: string; initial?: Scan | null; voorbeeld?: boolean }) {
+export function Report({ id, initial = null, voorbeeld = false, verkoop = false }: { id: string; initial?: Scan | null; voorbeeld?: boolean; verkoop?: boolean }) {
   const [scan, setScan] = useState<Scan | null>(initial);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<'link' | 'bericht' | null>(null);
@@ -191,12 +191,12 @@ export function Report({ id, initial = null, voorbeeld = false }: { id: string; 
         <section className="upsell no-print">
           <p className="eyebrow">Dit was de gratis versie</p>
           <h2>Gratis scan of volledige check?</h2>
-          <Vergelijking binnenkort />
+          <Vergelijking verkoop={verkoop} />
           <h2>Bekijk nu je eigen website</h2>
           <ScanForm />
         </section>
       ) : (
-        <Upsell cijfer={scan.cijfer} hostnaam={scan.hostnaam} scanId={scan.id} aantalProblemen={problems.filter((f) => f.ernst !== 'info').length} />
+        <Upsell verkoop={verkoop} cijfer={scan.cijfer} hostnaam={scan.hostnaam} scanId={scan.id} aantalProblemen={problems.filter((f) => f.ernst !== 'info').length} />
       )}
       {!voorbeeld && <BadgeBlok hostnaam={scan.hostnaam} cijfer={scan.cijfer} op={scan.klaar_op ?? scan.resultaat.meta.gescand_op} />}
 

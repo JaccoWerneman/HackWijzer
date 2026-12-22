@@ -1,0 +1,77 @@
+/* Klantaccount, inloggen en bestellen. Alle klassen beginnen met kl-. */
+.kl-smal { max-width: 620px; }
+.kl-form { display: grid; gap: 8px; margin: 22px 0; }
+.kl-form > label { font-weight: 600; margin-top: 10px; }
+.kl-form input:not([type=radio], [type=checkbox]), .kl-rij-form input { font: inherit; width: 100%; padding: 13px 15px; border: 2px solid var(--navy); border-radius: 6px; background: #fff; color: var(--text); }
+.kl-form .btn, .kl-rij-form .btn { justify-self: start; border-radius: 6px; margin-top: 10px; }
+.kl-form .form-note, .kl-form .form-error { margin: 2px 0 0; }
+.kl-vink { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; font-weight: 400 !important; }
+.kl-vink input { width: 20px; height: 20px; margin: 4px 0 0; accent-color: var(--green-dark); }
+.kl-keuzes { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; min-width: 0; }
+.kl-keuzes legend { font-weight: 600; margin-bottom: 8px; }
+.kl-keuze { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 14px; align-items: start; border: 2px solid var(--line); border-radius: 6px; padding: 16px; background: #fff; cursor: pointer; }
+.kl-keuze.gekozen { border-color: var(--green-dark); }
+.kl-keuze:focus-within { outline: 3px solid var(--green); outline-offset: 2px; }
+.kl-keuze input { width: 20px; height: 20px; margin: 4px 0 0; accent-color: var(--green-dark); }
+.kl-keuze-tekst span { display: block; color: var(--muted); font-size: .95rem; line-height: 1.45; }
+.kl-keuze-prijs { text-align: right; white-space: nowrap; }
+.kl-keuze-prijs strong { font-size: 1.15rem; }
+.kl-keuze-prijs span { display: block; color: var(--muted); font-size: .88rem; }
+.kl-korting { grid-column: 2 / -1; font-size: .92rem; font-weight: 600; color: var(--green-dark); }
+
+.kl { padding-bottom: 40px; }
+.kl-kop { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.kl-kop h1 { margin-bottom: 0; } .kl-kop .form-note { margin-top: 4px; }
+.kl .btn { border-radius: 6px; }
+.kl-sites { list-style: none; padding: 0; margin: 28px 0 16px; border-top: 1px solid var(--line); }
+.kl-sites li { max-width: none; }
+.kl-site { display: flex; align-items: center; gap: 18px; padding: 16px 4px; border-bottom: 1px solid var(--line); text-decoration: none; color: inherit; }
+.kl-site:hover { background: var(--soft); color: inherit; }
+.kl-cijfer { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 6px; color: #fff; font-family: var(--font-head); font-weight: 700; font-size: 1.7rem; }
+.kl-leeg { background: var(--soft); color: var(--muted); border: 1px solid var(--line); }
+.kl-site-tekst { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.kl-site-tekst strong { display: block; font-size: 1.12rem; }
+.kl-site-tekst > span { color: var(--muted); font-size: .95rem; }
+.kl-trend { flex: none; text-align: right; font-size: .85rem; color: var(--muted); }
+.kl-verloop { display: block; color: var(--green-dark); margin-left: auto; }
+.kl-rij-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.kl-rij-form input { flex: 1 1 220px; max-width: 340px; border-color: var(--line); }
+.kl-rij-form .btn { margin: 0; padding: 12px 20px; }
+.kl-rij-form .form-error { flex-basis: 100%; margin: 0; }
+.kl-lijst { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.kl-lijst li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); max-width: none; }
+.kl-link { background: none; border: 0; padding: 4px 0; font: inherit; color: var(--green-dark); text-decoration: underline; cursor: pointer; }
+.kl-instelling { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.kl-instelling .btn { padding: 9px 18px; font-size: .97rem; }
+.kl-weg { margin-top: 40px; color: var(--muted); } .kl-weg summary { cursor: pointer; }
+
+.kl-host { font-size: clamp(1.6rem, 4.5vw, 2.4rem); overflow-wrap: anywhere; }
+.kl-voortgang { display: flex; align-items: center; gap: 18px; padding: 20px 0; } .kl-voortgang .spinner { margin: 0; flex: none; width: 36px; height: 36px; border-width: 4px; } .kl-voortgang p { margin: 0; }
+.kl-start { margin: 20px 0; } .kl-start .form-note { margin-top: 8px; }
+.kl-bewijs h2 { margin-top: 1em; }
+.kl-bewijs details { border-top: 1px solid var(--line); padding: 14px 0; }
+.kl-bewijs summary { cursor: pointer; font-weight: 600; }
+.kl-bewijs pre { background: var(--soft); border-radius: 4px; padding: 12px 14px; overflow-x: auto; font-size: .88rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.kl-bewijs .btn-ghost, .kl-code .btn { padding: 8px 14px; font-size: .92rem; }
+.kl-code { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 18px 0; } .kl-code code { font-size: 1.05rem; overflow-wrap: anywhere; }
+.kl-betekenis { font-size: 1.25rem; color: var(--text) !important; }
+.kl .report-head .big-grade { border-radius: 8px; }
+.kl-verschil { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 0; margin: 20px 0; }
+.kl-verschil h2 { margin: 0 0 6px; font-size: 1.35rem; } .kl-verschil h3 { font-size: 1.05rem; margin: 14px 0 4px; } .kl-verschil p { margin: 0; } .kl-verschil ul { margin: 0; }
+.kl-ok { list-style: none; padding: 0; } .kl-ok li { position: relative; padding: 4px 0 4px 26px; } .kl-ok li::before { content: '✓'; position: absolute; left: 2px; color: var(--green-dark); font-weight: 700; } .kl-ok .form-note { display: block; margin: 0; overflow-wrap: anywhere; }
+.kl-drie { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.kl-drie h3 { margin: 0 0 4px; } .kl-drie p { margin: 0 0 12px; font-size: .97rem; color: var(--muted); } .kl-drie .btn { width: 100%; padding: 10px 12px; font-size: .95rem; margin-bottom: 8px; }
+.kl .finding { border-radius: 6px; }
+.kl .finding .ttl { font-weight: 600; } .kl-wie { display: block; font-weight: 400; font-size: .88rem; color: var(--muted); }
+.kl-vooraf { background: #F6EBC9; border-radius: 4px; padding: 10px 12px; margin: 6px 0 10px !important; }
+.kl-stappen { padding-left: 1.3em; margin: 6px 0; } .kl-stappen li { margin: 6px 0; overflow-wrap: anywhere; }
+.kl-lekken { padding-left: 1.1em; font-size: .95rem; }
+.kl-punt-voet { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+.kl-goed { margin: 24px 0; } .kl-goed summary { cursor: pointer; font-weight: 600; }
+.kl .notice ul { margin: 6px 0 0; padding-left: 1.2em; }
+@media (max-width: 640px) {
+  .kl-drie { grid-template-columns: 1fr; gap: 18px; }
+  .kl-site { flex-wrap: wrap; gap: 12px; } .kl-trend { display: none; }
+  .kl-keuze { grid-template-columns: auto 1fr; } .kl-keuze-prijs { grid-column: 2; text-align: left; } .kl-keuze-prijs span { display: inline; margin-left: 6px; } .kl-korting { grid-column: 2; }
+  .kl .finding summary { flex-wrap: wrap; } .kl .finding .ttl { flex-basis: 70%; } .kl .finding .body { padding-left: 16px; }
+}

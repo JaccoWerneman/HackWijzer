@@ -1,9 +1,10 @@
 // Vergelijking gratis basisscan vs. volledige check. Gebruikt op de voorpagina, op /voorbeeld en onder elk rapport.
 // Houd de regels kloppend met wat het rapport echt doet: wat in elk gratis rapport zit, staat bij beide aangevinkt.
 import Link from 'next/link';
+import { AANBOD, euro, HERCONTROLE_DAGEN } from '@/lib/aanbod';
 import { WachtlijstMini } from './WachtlijstMini';
 
-export const PRIJS = { volledig: '€39', herstel: 'vanaf €149', wachter: '€9 per maand' };
+export const PRIJS = { volledig: euro(AANBOD.eenmalig.cent), herstel: 'vanaf € 149', wachter: `${euro(AANBOD.maand.cent)} per maand` };
 
 // [regel, ook in de gratis scan?]
 const REGELS: [string, boolean][] = [
@@ -15,15 +16,17 @@ const REGELS: [string, boolean][] = [
   ['Bekende lekken in je plugins, thema en CMS (zoals WordPress)', false],
   ['Gevoelige bestanden die per ongeluk openstaan, zoals back-ups', false],
   ['Inlog- en beheerpagina’s die voor iedereen bereikbaar zijn', false],
+  ['Vergeten testsites en domeinnamen die op de jouwe lijken', false],
   ['Je mailinstellingen volledig, ook DKIM', false],
   ['Stappenplan per probleem voor jouw platform', false],
-  ['Herscan binnen 30 dagen zonder extra kosten', false],
+  ['Kant-en-klare opdracht voor een AI-agent', false],
+  [`${HERCONTROLE_DAGEN} dagen opnieuw controleren of het echt is opgelost`, false],
 ];
 
 const Ja = () => <span className="vk ja" role="img" aria-label="zit erin">✓</span>;
 const Nee = () => <span className="vk nee" role="img" aria-label="zit er niet in">–</span>;
 
-export function Vergelijking({ knoppen = false }: { knoppen?: boolean; binnenkort?: boolean }) {
+export function Vergelijking({ knoppen = false, verkoop = false }: { knoppen?: boolean; binnenkort?: boolean; /** staat de verkoop aan? */ verkoop?: boolean }) {
   return (
     <div className="vgl" role="table" aria-label="Gratis basisscan vergeleken met de volledige check">
       <div className="vgl-rij vgl-kop" role="row">
@@ -36,7 +39,7 @@ export function Vergelijking({ knoppen = false }: { knoppen?: boolean; binnenkor
         <span role="columnheader" className="vgl-plan pro">
           <strong>Volledige check</strong>
           <span className="vgl-prijs">{PRIJS.volledig} <small>eenmalig</small></span>
-          <span className="vgl-badge">Aanrader · binnenkort</span>
+          <span className="vgl-badge">{verkoop ? 'Aanrader' : 'Aanrader · binnenkort'}</span>
         </span>
       </div>
       {REGELS.map(([t, gratis]) => (
@@ -50,7 +53,7 @@ export function Vergelijking({ knoppen = false }: { knoppen?: boolean; binnenkor
         <div className="vgl-rij vgl-voet" role="row">
           <span role="cell" className="vgl-regel" />
           <span role="cell" className="vgl-cel"><Link href="/#scan" className="btn btn-ghost">Start gratis scan</Link></span>
-          <span role="cell" className="vgl-cel pro"><WachtlijstMini /></span>
+          <span role="cell" className="vgl-cel pro">{verkoop ? <Link href="/bestellen" className="btn btn-green">Volledige check</Link> : <WachtlijstMini />}</span>
         </div>
       )}
     </div>

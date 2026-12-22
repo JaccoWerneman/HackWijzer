@@ -14,7 +14,7 @@ export function badgeHost(ruw: string) {
 export async function badgeStand(host: string): Promise<BadgeStand | null> {
   const sql = db();
   const [s] = await sql`select cijfer, klaar_op from hackwijzer.scans
-    where hostnaam = ${host} and status = 'klaar' and klaar_op is not null
+    where hostnaam = ${host} and type <> 'diep' and status = 'klaar' and klaar_op is not null
       and aangemaakt_op > now() - ${BADGE_DAGEN} * interval '1 day'
       and not exists (select 1 from hackwijzer.blocklist where hostnaam in (${host}, ${host.replace(/^www\./, '')}))
     order by aangemaakt_op desc limit 1`;

@@ -12,5 +12,9 @@ services:
     envVars:
       - key: DATABASE_URL
         sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_VAN
+        sync: false
       - key: NODE_VERSION
         value: "22"
