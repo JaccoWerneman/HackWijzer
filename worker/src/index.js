@@ -80,7 +80,7 @@ async function runOne(scan) {
   }
 }
 
-// Zijn de tabellen uit db/005_klanten.sql er al? Zo kan de worker eerder live dan de database.
+// Zijn de tabellen uit db/006_klanten.sql er al? Zo kan de worker eerder live dan de database.
 let klantTabellen = false;
 async function klantWerk() {
   if (!klantTabellen) {

@@ -12,7 +12,7 @@ const STATUS: Record<string, string> = { open: 'Niet betaald', betaald: 'Betaald
 export async function Klanten() {
   const sql = db();
   const [t] = await sql`select to_regclass('hackwijzer.klanten') is not null as er`;
-  if (!t.er) return <p>De tabellen voor klanten staan nog niet in de database. Draai eerst <code>db/005_klanten.sql</code>.</p>;
+  if (!t.er) return <p>De tabellen voor klanten staan nog niet in de database. Draai eerst <code>db/006_klanten.sql</code>.</p>;
   const [bestellingen, klanten, [c]] = await Promise.all([
     sql`select b.*, k.email from hackwijzer.bestellingen b left join hackwijzer.klanten k on k.id = b.klant_id order by (b.herroepen_op is not null and b.status = 'betaald') desc, b.aangemaakt_op desc limit 100`,
     sql`select k.id, k.email, k.aangemaakt_op, k.laatst_ingelogd_op, (select string_agg(hostnaam, ', ' order by hostnaam) from hackwijzer.websites w where w.klant_id = k.id) as sites from hackwijzer.klanten k order by k.aangemaakt_op desc limit 100`,

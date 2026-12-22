@@ -40,7 +40,7 @@ Staat klaar achter de schakelaar `VERKOOP_AAN`. Zolang die uit staat, zien bezoe
 - **Stappenplan en AI-opdracht:** `web/lib/stappenplan.ts`. Tekst van de gescande site gaat eerst door `veilig()`, zodat een site geen instructies in de AI-opdracht kan zetten.
 - **Bewaking:** de worker zet zelf checks klaar voor lopende abonnementen. `web/vercel.json` maakt hem elke ochtend wakker.
 
-Aanzetten: draai `db/005_klanten.sql`, zet `RESEND_API_KEY` en `MAIL_VAN` in Vercel en Render, sluit de betaling aan en zet `VERKOOP_AAN=1`. Rapporten van volledige checks staan alleen in het account, nooit op `/rapport/<id>`.
+Aanzetten: draai `db/006_klanten.sql`, zet `RESEND_API_KEY` en `MAIL_VAN` in Vercel en Render, sluit de betaling aan en zet `VERKOOP_AAN=1`. Rapporten van volledige checks staan alleen in het account, nooit op `/rapport/<id>`.
 
 ## Grenzen van de gratis scan
 
