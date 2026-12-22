@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
+import { telBezoek } from '@/lib/bezoek';
 import { db } from '@/lib/db';
 import { normalizeHost } from '@/lib/host';
 import { ipHash } from '@/lib/iphash';
@@ -37,5 +38,6 @@ export async function POST(req: NextRequest) {
     values (${email}, ${host}, ${scanId}, ${interesse}, ${iph})
     on conflict (lower(email), coalesce(hostnaam, '')) do update set interesse = excluded.interesse`;
   await sql`insert into hackwijzer.audit_log (actor, actie, doel, ip_hash) values ('bezoeker', 'wachtlijst', ${host}, ${iph})`;
+  after(() => telBezoek(req, { soort: 'aanmelding' }));
   return NextResponse.json({ ok: true });
 }

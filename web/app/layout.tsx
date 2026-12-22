@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Source_Sans_3, Source_Serif_4 } from 'next/font/google';
+import { BezoekTeller } from '@/components/BezoekTeller';
 import { Logo } from '@/components/Logo';
 import { SITE } from '@/lib/site';
 import { ARTICLES } from '@/lib/articles';
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </div>
         </footer>
+        <BezoekTeller />
       </body>
     </html>
   );

@@ -77,3 +77,25 @@
 .bh-filterlinks { display: flex; gap: 16px; }
 .bh-filterlinks a[aria-current="page"] { font-weight: 700; color: var(--navy); text-decoration: none; }
 .bh-linkbox { width: 100%; font: inherit; font-size: .85rem; padding: 10px; border: 2px solid var(--line); border-radius: 8px; background: #fff; margin: 6px 0; }
+
+/* Tabblad Bezoekers */
+.bz-card { min-width: 0; }
+.bh-stats + .bh-muted { margin: 12px 0 18px; }
+.bz-min { color: var(--orange); }
+.bz-bars { display: flex; gap: 2px; margin-top: 34px; }
+.bz-bar { flex: 1 1 0; min-width: 0; position: relative; }
+.bz-vlak { display: flex; align-items: flex-end; justify-content: center; height: 150px; border-bottom: 1px solid var(--line); }
+.bz-vlak span { width: 100%; max-width: 28px; background: var(--green); border-radius: 4px 4px 0 0; }
+.bz-bar:hover .bz-vlak span, .bz-bar:focus-visible .bz-vlak span { background: var(--navy); }
+.bz-label { display: block; height: 1.6em; font-size: .75rem; color: var(--muted); white-space: nowrap; margin-top: 4px; }
+.bz-tip { display: none; position: absolute; top: -30px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; font-size: .8rem; padding: 3px 9px; border-radius: 6px; white-space: nowrap; z-index: 2; }
+.bz-bar:first-child .bz-tip, .bz-bar:nth-child(2) .bz-tip, .bz-bar:nth-child(3) .bz-tip { left: 0; transform: none; }
+.bz-bar:last-child .bz-tip, .bz-bar:nth-last-child(2) .bz-tip, .bz-bar:nth-last-child(3) .bz-tip { left: auto; right: 0; transform: none; }
+.bz-bar:hover .bz-tip, .bz-bar:focus-visible .bz-tip { display: block; }
+.bz-lijst { width: 100%; border-collapse: collapse; font-size: .94rem; }
+.bz-lijst th { text-align: right; font-size: .82rem; font-weight: 600; color: var(--muted); padding: 0 0 6px 14px; }
+.bz-lijst td { text-align: right; vertical-align: top; padding: 6px 0 6px 14px; font-variant-numeric: tabular-nums; }
+.bz-lijst th:first-child, .bz-lijst td:first-child { text-align: left; padding-left: 0; width: 100%; overflow-wrap: anywhere; }
+.bz-sub { color: var(--muted); font-size: .82rem; margin-left: 8px; }
+.bz-streep { display: block; height: 4px; margin-top: 4px; }
+.bz-streep span { display: block; height: 100%; background: var(--green); border-radius: 0 4px 4px 0; }
