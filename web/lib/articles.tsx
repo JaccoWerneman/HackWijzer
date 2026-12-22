@@ -490,7 +490,8 @@ export const ARTICLES: Article[] = [
         <ScanHalverwege>Benieuwd welke van de vijf op jouw site spelen? De scan laat zien wat er van buiten zichtbaar is.</ScanHalverwege>
 
         <h2 id="slotje">3. Wat als het slotje niet goed staat?</h2>
-        <p>Het slotje betekent dat gegevens versleuteld worden verstuurd, via https. Daar is een certificaat voor nodig: een digitaal bewijs dat bij jouw adres hoort. Zonder goed certificaat kan iemand meelezen wat bezoekers invullen, en zet de browser &quot;Niet veilig&quot; bij je site. Ook een site die nog oude versleuteling (TLS 1.0 of 1.1) toestaat, is zwakker dan nodig.</p>
+        <p>Het slotje betekent dat gegevens versleuteld worden verstuurd, via https. Daar is een certificaat voor nodig: een digitaal bewijs dat bij jouw adres hoort.</p>
+        <p>Zonder goed certificaat kan iemand meelezen wat bezoekers invullen, en zet de browser &quot;Niet veilig&quot; bij je site. Ook een site die nog oude versleuteling (TLS 1.0 of 1.1) toestaat, is zwakker dan nodig.</p>
         <p><strong>Wat kun je nu doen?</strong> Zorg voor een geldig certificaat dat automatisch verlengt, stuur alle bezoekers door naar https en laat oude versleuteling uitzetten. Hoe dat gaat, lees je in <Link href="/artikelen/ssl-certificaat-en-https-uitleg">SSL, HTTPS en het slotje in gewone taal</Link>.</p>
 
         <h2 id="headers">4. Wat zijn security headers, simpel uitgelegd?</h2>
@@ -654,7 +655,8 @@ export const ARTICLES: Article[] = [
         <h2 id="aansprakelijk">Ben ik aansprakelijk als mijn website gehackt wordt?</h2>
         <p>Dat hangt van de situatie af. Wel ben jij verantwoordelijk voor de gegevens die je via je website verzamelt, ook als je webbouwer het technische werk doet.</p>
         <p>Verwerk je persoonsgegevens, bijvoorbeeld via een contactformulier? Dan vraagt artikel 32 van de AVG om &quot;passende technische en organisatorische maatregelen&quot;. Een kleine vereniging hoeft dus niet hetzelfde te doen als een ziekenhuis. De checklist hierboven is een redelijk vertrekpunt.</p>
-        <p>Lekken er persoonsgegevens, dan meld je dat in principe uiterlijk binnen 72 uur bij de Autoriteit Persoonsgegevens, tenzij er waarschijnlijk geen risico is voor de mensen om wie het gaat (<a href="https://edpb.europa.eu/sme-data-protection-guide/data-breaches_nl" rel="noopener">mkb-gids van de EDPB</a>, de Europese privacytoezichthouders). Is het risico hoog, dan vertel je het ook aan de mensen zelf. Kun je laten zien dat je de basis op orde had, dan sta je sterker.</p>
+        <p>Lekken er persoonsgegevens, dan meld je dat in principe uiterlijk binnen 72 uur bij de Autoriteit Persoonsgegevens, tenzij er waarschijnlijk geen risico is voor de mensen om wie het gaat (<a href="https://edpb.europa.eu/sme-data-protection-guide/data-breaches_nl" rel="noopener">mkb-gids van de EDPB</a>, de Europese privacytoezichthouders).</p>
+        <p>Is het risico hoog, dan vertel je het ook aan de mensen zelf. Kun je laten zien dat je de basis op orde had, dan sta je sterker.</p>
         <p>Dit is geen juridisch advies: vraag het bij twijfel na bij een jurist. Wat je doet als het al mis is, lees je in <Link href="/artikelen/website-gehackt-controleren">hoe je controleert of je website gehackt is</Link>.</p>
 
         <h2 id="hackwijzer">Wat biedt Hackwijzer?</h2>
@@ -736,7 +738,8 @@ export const ARTICLES: Article[] = [
         </ul>
 
         <h2 id="backups">Hoe maak je een goede back-up?</h2>
-        <p><strong>7. Bewaar hem op een andere plek.</strong> Een back-up op dezelfde server is als een reservesleutel die binnen aan de kapstok hangt: je hebt er niets aan als je buitengesloten bent. Na een hack kan ook die back-up besmet of verdwenen zijn. Kies een back-up die je hostingpartij los van je site bewaart, of een plugin die naar externe opslag kopieert.</p>
+        <p><strong>7. Bewaar hem op een andere plek.</strong> Een back-up op dezelfde server is als een reservesleutel die binnen aan de kapstok hangt: je hebt er niets aan als je buitengesloten bent. Na een hack kan ook die back-up besmet of verdwenen zijn.</p>
+        <p>Kies een back-up die je hostingpartij los van je site bewaart, of een plugin die naar externe opslag kopieert.</p>
         <p>Een goede back-up bevat je bestanden én je database, waar je pagina&apos;s en bestellingen in staan. Test af en toe of terugzetten werkt.</p>
         <p>Gaat het toch mis? Lees dan <Link href="/artikelen/website-gehackt-controleren">hoe je controleert of je website gehackt is en wat je meteen doet</Link>.</p>
 
