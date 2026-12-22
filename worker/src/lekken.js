@@ -48,7 +48,7 @@ const ernstigsteEerst = (a, b) => (b.score || 0) - (a.score || 0);
 
 /** Bij WordPress zelf is de naam van een lek alleen het versienummer; de omschrijving staat bij de bron. */
 export function kernLek(v) {
-  const tekst = (v.source || []).map((s) => String(s.description || '').replace(/^\[\w+\]\s*/, '').trim()).find(Boolean);
+  const tekst = (v.source || []).map((s) => String(s.description || '').replace(/^\[\w+\]\s*/, '').replace(/\s+/g, ' ').trim()).find(Boolean);
   return { ...kort(v), ...(tekst ? { titel: tekst.length > 160 ? `${tekst.slice(0, 157)}...` : tekst } : {}) };
 }
 
