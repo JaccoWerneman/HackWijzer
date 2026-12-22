@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArtikelKaart } from '@/components/ArtikelKaart';
 import { SITE } from '@/lib/site';
 import { ScanForm } from '@/components/ScanForm';
-import { HeroGesplitst, HeroCentraal, HeroTekening } from '@/components/HeroVarianten';
+import { HeroGesplitst } from '@/components/HeroVoorpagina';
 import { Vergelijking } from '@/components/Vergelijking';
 import { HERCONTROLE_DAGEN, verkoopAan } from '@/lib/aanbod';
 import { ARTICLES } from '@/lib/articles';
@@ -73,32 +73,6 @@ function Verschil() {
   );
 }
 
-function Rapport() {
-  const regels: [string, string, string][] = [
-    ['rood', 'Bezoekers worden niet automatisch naar de beveiligde versie (https) gestuurd.', '+15'],
-    ['rood', 'WordPress 6.2 is verouderd en heeft bekende lekken.', '+15'],
-    ['oranje', 'Geen DMARC: oplichters kunnen makkelijk mail uit jouw naam sturen.', '+5'],
-    ['groen', 'Certificaat geldig tot 14 maart 2027.', ''],
-  ];
-  return (
-    <figure className="v3-rapport">
-      <div className="v3-rapport-kop">
-        <span>Rapport</span><span>bakkerijvoorbeeld.nl</span><span>voorbeeld</span>
-      </div>
-      <div className="v3-rapport-cijfer">
-        <span className="grade-pill g-D" aria-hidden="true">D</span>
-        <div><strong>63 van de 100 punten</strong><br />Duidelijke zwakke plekken. Begin bovenaan.</div>
-      </div>
-      <ol className="v3-rapport-lijst">
-        {regels.map(([k, t, p]) => (
-          <li key={t} className={k}><span>{t}</span>{p && <em>{p} punten</em>}</li>
-        ))}
-      </ol>
-      <figcaption>Per punt lees je waarom het belangrijk is en wat je doet, met een bericht dat je zo naar je webbouwer stuurt. <Link href="/voorbeeld">Bekijk het hele voorbeeld</Link></figcaption>
-    </figure>
-  );
-}
-
 export default function Home() {
   const verkoop = verkoopAan();
   const siteLd = {
@@ -114,10 +88,8 @@ export default function Home() {
     mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.v, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   };
   return (
-    <div className="v3 var-a" data-hero="1">
-      <div data-hv="1"><HeroGesplitst /></div>
-      <div data-hv="2"><HeroCentraal /></div>
-      <div data-hv="3"><HeroTekening /></div>
+    <div className="v3 var-a">
+      <HeroGesplitst />
 
       <section className="wrap v3-sectie">
         <div className="v3-kolom-kop">
