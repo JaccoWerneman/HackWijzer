@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SITE } from '@/lib/site';
+import { AANBOD, euro, HERCONTROLE_DAGEN, verkoopAan } from '@/lib/aanbod';
 
 export const metadata: Metadata = {
   title: 'Gebruiksvoorwaarden en disclaimer',
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
+  const verkoop = verkoopAan();
   return (
     <div className="wrap narrow page">
       <h1>Gebruiksvoorwaarden en disclaimer</h1>
@@ -35,13 +37,27 @@ export default function Page() {
       <p>De badge mag je alleen gebruiken op de website die gescand is, en niet als keurmerk of bewijs dat een site veilig is.</p>
 
       <h2>5. Aansprakelijkheid</h2>
-      <p>Hackwijzer is een gratis dienst. Voor zover de wet dat toestaat, zijn we niet aansprakelijk voor schade die ontstaat door het gebruik van Hackwijzer of doordat je op een rapport hebt vertrouwd, zoals schade door een hack, gegevensverlies of gemiste inkomsten. Ook zijn we niet aansprakelijk als de dienst tijdelijk niet beschikbaar is.</p>
+      <p>{verkoop ? '' : 'Hackwijzer is een gratis dienst. '}Voor zover de wet dat toestaat, zijn we niet aansprakelijk voor schade die ontstaat door het gebruik van Hackwijzer of doordat je op een rapport hebt vertrouwd, zoals schade door een hack, gegevensverlies of gemiste inkomsten. Ook zijn we niet aansprakelijk als de dienst tijdelijk niet beschikbaar is.</p>
 
       <h2>6. Bezwaar tegen een scan</h2>
       <p>Ben je eigenaar of beheerder van een website en wil je niet dat Hackwijzer die scant? Mail ons via <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. We zetten je domein dan op een lijst die we nooit meer scannen.</p>
 
       <h2>7. Wijzigingen</h2>
-      <p>We kunnen deze voorwaarden aanpassen, bijvoorbeeld als er betaalde diensten bijkomen. De nieuwste versie staat altijd op deze pagina. Voor betaalde diensten gelden straks aanvullende voorwaarden.</p>
+      <p>We kunnen deze voorwaarden aanpassen, bijvoorbeeld als er betaalde diensten bijkomen. De nieuwste versie staat altijd op deze pagina.{!verkoop && ' Voor betaalde diensten gelden straks aanvullende voorwaarden.'}</p>
+
+      {verkoop && <>
+        <h2 id="betaald">Aanvullend voor de volledige check en bewaking</h2>
+        <ul>
+          <li><strong>Alleen je eigen website.</strong> Je bestelt alleen voor een website die van jou is of die je met toestemming van de eigenaar beheert, en je geeft ons toestemming om die te onderzoeken. De check start pas nadat je dat hebt bewezen, en stopt als het bewijs weg is.</li>
+          <li><strong>Wat we doen.</strong> We lezen pagina&apos;s en zoeken op bekende adressen naar bestanden die openstaan. We loggen niet in, raden geen wachtwoorden, versturen geen formulieren en veranderen niets. Kleine servers merken soms even extra bezoek.</li>
+          <li><strong>Volledige check.</strong> {euro(AANBOD.eenmalig.cent)} eenmalig. Vanaf de eerste check kun je {HERCONTROLE_DAGEN} dagen lang opnieuw controleren, hooguit zes keer per dag.</li>
+          <li><strong>Bewaking per maand.</strong> {euro(AANBOD.maand.cent)} per maand, met elke maand een controle. Je zegt op in je account; je houdt toegang tot het einde van de betaalde maand.</li>
+          <li><strong>Bewaking per jaar.</strong> {euro(AANBOD.jaar.cent)} per jaar, met elke twee weken een controle. Dit stopt na een jaar vanzelf en wordt niet automatisch verlengd.</li>
+          <li><strong>Bedenktijd.</strong> Je kunt je aankoop binnen 14 dagen zonder reden <a href="/herroepen">ongedaan maken</a>. Je krijgt dan het hele bedrag binnen 14 dagen terug.</li>
+          <li><strong>Stappenplannen en AI-opdrachten.</strong> Die zijn een hulpmiddel. Je bent zelf verantwoordelijk voor wijzigingen aan je website, ook als een AI-agent ze uitvoert. Maak altijd eerst een back-up.</li>
+        </ul>
+        <p>Alle prijzen zijn inclusief btw.</p>
+      </>}
 
       <h2>8. Toepasselijk recht</h2>
       <p>Op deze voorwaarden is Nederlands recht van toepassing.</p>

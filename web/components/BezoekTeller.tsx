@@ -8,7 +8,7 @@ export function BezoekTeller() {
   const vorige = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!pad || pad === vorige.current || pad.startsWith('/admin')) return;
+    if (!pad || pad === vorige.current || /^\/(admin|account|inloggen\/)/.test(pad)) return;
     const eerste = vorige.current === null;
     vorige.current = pad;
 

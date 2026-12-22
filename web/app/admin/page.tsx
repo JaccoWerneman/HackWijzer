@@ -9,6 +9,7 @@ import {
 } from './actions';
 import { SetupForm, LoginForm, CodeForm, TotpSetupForm, BlockForm, PasswordForm, NewCodesForm, InviteForm, AcceptInviteForm } from './forms';
 import { Bezoekers } from './Bezoekers';
+import { Klanten } from './Klanten';
 import './beheer.css';
 
 export const dynamic = 'force-dynamic';
@@ -17,6 +18,7 @@ const TABS = [
   ['overzicht', 'Overzicht'],
   ['bezoekers', 'Bezoekers'],
   ['scans', 'Scans'],
+  ['klanten', 'Klanten'],
   ['blokkeren', 'Blokkeerlijst'],
   ['beveiliging', 'Beveiliging'],
   ['logboek', 'Logboek'],
@@ -141,6 +143,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         {tab === 'overzicht' && <Overzicht />}
         {tab === 'bezoekers' && <Bezoekers periode={sp.periode} />}
         {tab === 'scans' && <Scans q={sp.q} status={sp.status} />}
+        {tab === 'klanten' && <Klanten />}
         {tab === 'blokkeren' && <Blokkeren />}
         {tab === 'beveiliging' && <Beveiliging s={s} />}
         {tab === 'logboek' && <Logboek alleenBeheer={sp.alleen === 'beheer'} />}
@@ -170,7 +173,7 @@ async function Overzicht() {
     left join (select (aangemaakt_op at time zone 'Europe/Amsterdam')::date as dag, count(*) as n
                  from hackwijzer.scans where aangemaakt_op > now() - interval '15 days' group by 1) x on x.dag = d::date
     order by d`;
-  const laatste = await sql<ScanRow[]>`select id, hostnaam, status, cijfer, aangemaakt_op from hackwijzer.scans order by aangemaakt_op desc limit 8`;
+  const laatste = await sql<ScanRow[]>`select id, hostnaam, status, cijfer, aangemaakt_op, type from hackwijzer.scans order by aangemaakt_op desc limit 8`;
   const totaal = cijfers.reduce((a, r) => a + r.n, 0);
   const maxDag = Math.max(1, ...perDag.map((r) => r.n));
 
@@ -248,7 +251,7 @@ function ScanTable({ rows, compact = false }: { rows: readonly ScanRow[] | ScanR
           {rows.map((r) => (
             <tr key={r.id}>
               <td className="bh-nowrap">{when(r.aangemaakt_op)}</td>
-              <td><Link href={`/rapport/${r.id}`} target="_blank">{r.hostnaam}</Link>{r.type && r.type !== 'gratis' && <span className="bh-tag">{r.type}</span>}
+              <td>{r.type === 'diep' ? r.hostnaam : <Link href={`/rapport/${r.id}`} target="_blank">{r.hostnaam}</Link>}{r.type && r.type !== 'gratis' && <span className="bh-tag">{r.type}</span>}
                 {!compact && r.fout && <div className="bh-muted">{r.fout}</div>}</td>
               <td>{r.cijfer ? <span className={`bh-g g-${r.cijfer}`}>{r.cijfer}</span> : '–'}</td>
               <td><span className={`bh-status s-${r.status}`}>{STATUS[r.status] ?? r.status}</span></td>
@@ -395,6 +398,10 @@ async function BeheerTeam({ s }: { s: Sessie }) {
 
 const ACTIES: Record<string, string> = {
   'scan.gratis': 'Gratis scan aangevraagd',
+  'klant.herroepen': 'Klant maakte aankoop ongedaan',
+  'beheer.bestelling_betaald': 'Bestelling op betaald gezet',
+  'beheer.bestelling_terugbetaald': 'Bestelling op terugbetaald gezet',
+  'beheer.inloglink_gemaakt': 'Inloglink voor klant gemaakt',
   'beheer.aangemaakt': 'Beheerder aangemaakt',
   'beheer.ingelogd': 'Ingelogd',
   'beheer.ingelogd_met_reservecode': 'Ingelogd met reservecode',

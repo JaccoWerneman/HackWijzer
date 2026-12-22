@@ -1,18 +1,20 @@
 import type { Metadata } from 'next';
 import { SITE } from '@/lib/site';
+import { verkoopAan } from '@/lib/aanbod';
 
 export const metadata: Metadata = {
   title: 'Privacyverklaring',
-  description: 'Hoe Hackwijzer omgaat met je gegevens: geen accounts, geen tracking-cookies en zo min mogelijk opslag.',
+  description: 'Hoe Hackwijzer omgaat met je gegevens: geen tracking-cookies en zo min mogelijk opslag.',
   alternates: { canonical: '/privacy' },
 };
 
 export default function Page() {
+  const verkoop = verkoopAan();
   return (
     <div className="wrap narrow page">
       <h1>Privacyverklaring</h1>
       <h2>Kort samengevat</h2>
-      <p>We houden het graag netjes en simpel. Hackwijzer heeft <strong>geen accounts</strong> en gebruikt <strong>geen tracking-cookies</strong> of advertentienetwerken. We verzamelen alleen wat nodig is om de website te laten werken, je scan uit te voeren en te tellen hoeveel mensen de site bezoeken.</p>
+      <p>We houden het graag netjes en simpel. {verkoop ? <>De gratis scan werkt <strong>zonder account</strong> en we gebruiken</> : <>Hackwijzer heeft <strong>geen accounts</strong> en gebruikt</>} <strong>geen tracking-cookies</strong> of advertentienetwerken. We verzamelen alleen wat nodig is om de website te laten werken, je scan uit te voeren en te tellen hoeveel mensen de site bezoeken.</p>
       <h2>Wie is verantwoordelijk?</h2>
       <p>Hackwijzer is een initiatief van {SITE.eigenaar}. Je bereikt ons via <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
       <h2>Welke gegevens verwerken we?</h2>
@@ -22,15 +24,20 @@ export default function Page() {
         <li><strong>Technische serverlogs.</strong> Zoals vrijwel elke website houdt onze hostingpartij kortstondig technische gegevens bij (zoals je IP-adres en tijdstip van bezoek) om misbruik, overbelasting en storingen te voorkomen.</li>
         <li><strong>Bezoekersaantallen.</strong> We tellen zelf hoeveel mensen Hackwijzer bezoeken, zonder cookies en zonder diensten als Google Analytics. Per bekeken pagina bewaren we welke pagina het was, het tijdstip, via welke site of campagne je binnenkwam, het land en of je een telefoon, tablet of computer gebruikt. Ook tellen we of er een scan of aanmelding volgde, zonder het webadres of e-mailadres erbij. Om niemand dubbel te tellen, maken we van je IP-adres en browsergegevens een code met een geheim dat elke dag verandert. Het IP-adres zelf slaan we hierbij niet op. Het geheim van een dag wissen we bij de eerste telling op een volgende dag. Daarna kunnen we de code niet meer aan jou koppelen en herkennen we je dus niet als je terugkomt. We bewaren deze tellingen <strong>24 maanden</strong>. Wil je niet meetellen? Zet dan in je browser &quot;Global Privacy Control&quot; of &quot;Do Not Track&quot; aan, dan slaan we je over.</li>
         <li><strong>Als je je aanmeldt voor de volledige check of een andere dienst.</strong> Dan bewaren we je e-mailadres, het webadres waarvoor je je aanmeldt en welke dienst je interesseert. We gebruiken dit alleen om je te laten weten wanneer die dienst beschikbaar is. We bewaren het tot je je afmeldt, en hooguit <strong>12 maanden</strong>. Afmelden kan altijd met een mailtje.</li>
+        {verkoop && <>
+          <li><strong>Als je een account hebt.</strong> Dan bewaren we je e-mailadres, je websites, de rapporten van je volledige checks, welke punten je hebt afgevinkt en wanneer en met welk soort apparaat je inlogde. Rapporten van volledige checks kun alleen jij zien en bewaren we hooguit <strong>2 jaar</strong>. Je kunt je account met alle rapporten zelf verwijderen.</li>
+          <li><strong>Als je iets bestelt.</strong> Dan bewaren we wat je bestelde, voor welke website, wanneer en voor welk bedrag. Bestelgegevens moeten we van de Belastingdienst <strong>7 jaar</strong> bewaren, ook als je je account verwijdert. Je e-mailadres halen we er dan af. Nooit betaalde bestellingen verdwijnen na 30 dagen.</li>
+          <li><strong>Wat de volledige check vindt.</strong> Vinden we een bestand dat openstaat, dan bewaren we alleen het adres en het soort bestand, nooit de inhoud. Om bekende lekken op te zoeken sturen we namen en versies van plugins en scripts naar openbare databanken (WordPress.org, WPVulnerability en OSV), zonder je webadres of e-mailadres.</li>
+        </>}
         <li><strong>Als je zegt of een rapport duidelijk was.</strong> Dan bewaren we je antwoord, bij welk rapport het hoort en eventueel je opmerking. Zet daar geen persoonlijke gegevens in. We gebruiken dit alleen om onze uitleg te verbeteren.</li>
         <li><strong>Als een website onze badge toont.</strong> De badge en de pagina erachter tonen alleen het webadres, het cijfer (A of B) en de scandatum, nooit het rapport zelf. Bezoek je een site met de badge, dan haalt je browser het plaatje bij ons op. Daarbij krijgt onze hostingpartij, zoals bij elk plaatje, je IP-adres te zien in de technische serverlogs. We plaatsen geen cookies en houden niet bij welke sites je bezoekt.</li>
         <li><strong>Als je ons mailt.</strong> Stuur je een e-mail, dan gebruiken we je naam en e-mailadres alleen om je vraag te beantwoorden.</li>
       </ul>
-      <p>De grondslag hiervoor is ons gerechtvaardigd belang: een werkende, veilige dienst leveren, misbruik voorkomen en zien of de site groeit. Voor de aanmelding is de grondslag je toestemming, die je altijd kunt intrekken.</p>
+      <p>De grondslag hiervoor is ons gerechtvaardigd belang: een werkende, veilige dienst leveren, misbruik voorkomen en zien of de site groeit. Voor de aanmelding is de grondslag je toestemming, die je altijd kunt intrekken.{verkoop && ' Voor je account en bestellingen is dat de overeenkomst die je met ons sluit.'}</p>
       <h2>Cookies</h2>
-      <p>Hackwijzer plaatst <strong>geen</strong> tracking-cookies, advertentiecookies of socialmedia-cookies. Je hebt daarom ook geen vervelende cookiebanner nodig om ons te bezoeken.</p>
+      <p>Hackwijzer plaatst <strong>geen</strong> tracking-cookies, advertentiecookies of socialmedia-cookies. Je hebt daarom ook geen vervelende cookiebanner nodig om ons te bezoeken.{verkoop && ' Log je in, dan zetten we één functionele cookie die onthoudt dat jij het bent. Die verloopt na 30 dagen.'}</p>
       <h2>Delen met derden</h2>
-      <p>We verkopen nooit gegevens aan anderen. Voor het draaien van de website en de scanner maken we gebruik van betrouwbare hosting- en databasepartijen: Vercel (website), Render (scanner) en Supabase (database, servers in de EU). Zij verwerken gegevens alleen om Hackwijzer technisch te laten draaien.</p>
+      <p>We verkopen nooit gegevens aan anderen. Voor het draaien van de website en de scanner maken we gebruik van betrouwbare hosting- en databasepartijen: Vercel (website), Render (scanner){verkoop ? ', Resend (mail versturen)' : ''} en Supabase (database, servers in de EU). Zij verwerken gegevens alleen om Hackwijzer technisch te laten draaien.</p>
       <h2>Jouw rechten</h2>
       <p>Wil je weten of we gegevens van jou hebben, of wil je iets laten aanpassen of verwijderen? Mail ons dan via <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. Ben je het niet eens met hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens.</p>
       <p className="form-note">Laatst bijgewerkt: {SITE.bijgewerkt}</p>

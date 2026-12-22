@@ -4,6 +4,9 @@ import http from 'node:http';
 import os from 'node:os';
 import postgres from 'postgres';
 import { runPassiveScan } from './scan.js';
+import { runDeepScan } from './diep.js';
+import { controleerBewijs } from './bewijs.js';
+import { checkMail, stuurMail } from './mail.js';
 import { UserError } from './safety.js';
 
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -18,23 +21,51 @@ let running = 0;
 let pollTimer = null;
 let lastPrune = 0;
 
+// Vlak voor de volledige check kijken we altijd opnieuw of het bewijs er nog staat.
+async function volledigeCheck(scan, onStep) {
+  onStep('Bewijs controleren dat de site van jou is');
+  const [w] = await sql`select w.*, exists(select 1 from hackwijzer.blocklist b
+      where b.hostnaam in (w.hostnaam, regexp_replace(w.hostnaam, '^www\\.', ''))) as geblokkeerd
+    from hackwijzer.websites w where w.id = ${scan.website_id} and w.hostnaam = ${scan.hostnaam}`;
+  if (!w) throw new UserError('Deze website staat niet meer in een account.');
+  if (w.geblokkeerd) throw new UserError('Deze website staat op de lijst met sites die we niet scannen.');
+  const b = await controleerBewijs(w.hostnaam, w.bewijs_code);
+  if (!b.ok) {
+    if (!b.onzeker) await sql`update hackwijzer.websites set bewijs_status = 'mislukt', bewijs_melding = ${b.melding} where id = ${w.id}`;
+    throw new UserError(b.onzeker ? b.melding : 'Het bewijs dat deze website van jou is, staat er niet meer. Zet de code terug en probeer het opnieuw.');
+  }
+  await sql`update hackwijzer.websites set bewijs_status = 'goed', bewijs_methode = ${b.methode}, bewijs_melding = null where id = ${w.id}`;
+  const [vorige] = await sql`select resultaat from hackwijzer.scans
+    where website_id = ${w.id} and type = 'diep' and status = 'klaar' and id <> ${scan.id} order by aangemaakt_op desc limit 1`;
+  return runDeepScan(scan.hostnaam, { onStep, vorige: vorige?.resultaat ?? null });
+}
+
+async function mailUitslag(scan, result) {
+  const [k] = await sql`select k.email, k.meldingen from hackwijzer.klanten k join hackwijzer.websites w on w.klant_id = k.id where w.id = ${scan.website_id}`;
+  if (!k || (scan.automatisch && !k.meldingen)) return;
+  const m = checkMail({ hostnaam: scan.hostnaam, websiteId: scan.website_id, cijfer: result.cijfer, w: result.wijzigingen, automatisch: scan.automatisch });
+  if (await stuurMail({ aan: k.email, ...m })) await sql`update hackwijzer.scans set gemaild_op = now() where id = ${scan.id}`;
+}
+
 async function runOne(scan) {
   running++;
+  const diep = scan.type === 'diep';
   const heartbeat = setInterval(() => {
     sql`update hackwijzer.scans set heartbeat_at = now() where id = ${scan.id}`.catch(() => {});
   }, 30_000);
+  let klok;
   try {
+    const onStep = (stap) => { sql`update hackwijzer.scans set huidige_stap = ${stap}, heartbeat_at = now() where id = ${scan.id}`.catch(() => {}); };
     const result = await Promise.race([
-      runPassiveScan(scan.hostnaam, {
-        onStep: (stap) => { sql`update hackwijzer.scans set huidige_stap = ${stap}, heartbeat_at = now() where id = ${scan.id}`.catch(() => {}); },
-      }),
-      new Promise((_, rej) => setTimeout(() => rej(new Error('De scan duurde te lang.')), 60_000)),
+      diep ? volledigeCheck(scan, onStep) : runPassiveScan(scan.hostnaam, { onStep }),
+      new Promise((_, rej) => { klok = setTimeout(() => rej(new Error('De scan duurde te lang.')), diep ? 8 * 60_000 : 60_000); }),
     ]);
     await sql`update hackwijzer.scans
       set status = 'klaar', cijfer = ${result.cijfer}, punten = ${result.punten},
           resultaat = ${sql.json(result)}, huidige_stap = null, klaar_op = now()
       where id = ${scan.id}`;
-    console.log(`klaar ${scan.hostnaam} ${result.cijfer} (${result.punten})`);
+    console.log(`klaar ${scan.hostnaam} ${scan.type} ${result.cijfer} (${result.punten})`);
+    if (diep) await mailUitslag(scan, result).catch((e) => console.error('mail:', e.message));
   } catch (e) {
     const msg = e instanceof UserError ? e.message
       : /timeout|ECONNREFUSED|ENOTFOUND|EHOSTUNREACH|ECONNRESET|reageerde niet/i.test(e.message)
@@ -43,14 +74,42 @@ async function runOne(scan) {
     await sql`update hackwijzer.scans set status = 'mislukt', fout = ${msg}, huidige_stap = null, klaar_op = now() where id = ${scan.id}`.catch(() => {});
   } finally {
     clearInterval(heartbeat);
+    clearTimeout(klok);
     running--;
     schedule(0);
   }
 }
 
+// Zijn de tabellen uit db/006_klanten.sql er al? Zo kan de worker eerder live dan de database.
+let klantTabellen = false;
+async function klantWerk() {
+  if (!klantTabellen) {
+    const [r] = await sql`select to_regclass('hackwijzer.abonnementen') is not null as er`;
+    if (!r.er) return;
+    klantTabellen = true;
+  }
+  // Bewijs van eigendom nalopen voor klanten die op "Controleer" klikten.
+  for (const w of await sql`select id, hostnaam, bewijs_code from hackwijzer.websites where bewijs_status = 'controleren' limit 5`) {
+    const b = await controleerBewijs(w.hostnaam, w.bewijs_code).catch((e) => ({ ok: false, melding: e instanceof UserError ? e.message : 'Er ging iets mis bij het controleren.' }));
+    await sql`update hackwijzer.websites set bewijs_status = ${b.ok ? 'goed' : 'mislukt'}, bewijs_methode = ${b.methode ?? null},
+        bewijs_melding = ${b.ok ? null : b.melding}, bewezen_op = case when ${b.ok} then coalesce(bewezen_op, now()) else bewezen_op end
+      where id = ${w.id} and bewijs_status = 'controleren'`;
+  }
+  // Automatische controles van lopende abonnementen in de wachtrij zetten.
+  await sql`with aan_de_beurt as (
+      update hackwijzer.abonnementen a set volgende_check_op = now() + make_interval(days => a.elke_dagen)
+       from hackwijzer.websites w
+       where w.id = a.website_id and w.bewijs_status = 'goed' and a.status in ('actief', 'opgezegd')
+         and a.loopt_tot > now() and a.volgende_check_op <= now()
+      returning a.website_id, w.hostnaam)
+    insert into hackwijzer.scans (type, hostnaam, website_id, automatisch)
+    select 'diep', hostnaam, website_id, true from aan_de_beurt on conflict do nothing`;
+}
+
 async function poll() {
   pollTimer = null;
   try {
+    await klantWerk().catch((e) => console.error('klantwerk:', e.message));
     while (running < MAX_PARALLEL) {
       const [scan] = await sql`select * from hackwijzer.claim_scan(${WORKER_ID})`;
       if (!scan) break;
@@ -58,9 +117,18 @@ async function poll() {
     }
     if (Date.now() - lastPrune > 3600e3) {
       lastPrune = Date.now();
-      // Bewaartermijnen: scans 90 dagen, logboek 12 maanden.
-      await sql`delete from hackwijzer.scans where aangemaakt_op < now() - interval '90 days'`;
+      // Bewaartermijnen: gratis scans 90 dagen, volledige checks 2 jaar, logboek 12 maanden.
+      await sql`delete from hackwijzer.scans where aangemaakt_op < now() - interval '90 days' and type <> 'diep'`;
+      await sql`delete from hackwijzer.scans where aangemaakt_op < now() - interval '2 years'`;
       await sql`delete from hackwijzer.audit_log where tijdstip < now() - interval '12 months'`;
+      if (klantTabellen) {
+        await sql`delete from hackwijzer.klant_inloglinks where verloopt_op < now() - interval '1 day'`;
+        await sql`delete from hackwijzer.klant_sessies where verloopt_op < now()`;
+        // Nooit betaalde bestellingen ruimen we na 30 dagen op, met het account als daar verder niets in zit.
+        await sql`delete from hackwijzer.bestellingen where status = 'open' and aangemaakt_op < now() - interval '30 days'`;
+        await sql`delete from hackwijzer.klanten k where k.laatst_ingelogd_op is null and k.aangemaakt_op < now() - interval '30 days'
+          and not exists (select 1 from hackwijzer.bestellingen b where b.klant_id = k.id)`;
+      }
     }
   } catch (e) {
     console.error('poll-fout:', e.message);

@@ -1,19 +1,19 @@
 import { db } from '@/lib/db';
 
-/** Haalt één scan op, of null als het id ongeldig is of niet (meer) bestaat. */
+/** Haalt één gratis scan op, of null als het id ongeldig is of niet (meer) bestaat. Volledige checks staan alleen in het account. */
 export async function getScan(id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const sql = db();
   const [s] = await sql`select id, hostnaam, status, huidige_stap, cijfer, punten, resultaat, fout, aangemaakt_op, klaar_op,
       (select count(*)::int from hackwijzer.scans w where w.status = 'wacht' and w.aangemaakt_op < s.aangemaakt_op) as voor_jou
-    from hackwijzer.scans s where id = ${id}`;
+    from hackwijzer.scans s where id = ${id} and type <> 'diep'`;
   if (!s) return null;
   const scan = JSON.parse(JSON.stringify(s));
   scan.vorige = null;
   if (scan.status === 'klaar' && scan.resultaat) {
     // Vorige afgeronde scan van hetzelfde domein, voor een voor-en-na. Alleen cijfer en aantallen, geen link.
     const [v] = await sql`select cijfer, punten, resultaat, klaar_op from hackwijzer.scans
-      where hostnaam = ${scan.hostnaam} and status = 'klaar' and aangemaakt_op < ${s.aangemaakt_op}
+      where hostnaam = ${scan.hostnaam} and type <> 'diep' and status = 'klaar' and aangemaakt_op < ${s.aangemaakt_op}
       order by aangemaakt_op desc limit 1`;
     if (v?.resultaat) {
       type F = { sleutel: string; ok: boolean; ernst: string };

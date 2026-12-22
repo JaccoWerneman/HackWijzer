@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SITE } from '@/lib/site';
+import { verkoopAan } from '@/lib/aanbod';
 
 export const metadata: Metadata = {
   title: 'Zo werkt de scanner: wat we wel en niet checken',
@@ -31,6 +32,7 @@ export default function Page() {
       <p>Onze scanner stelt zich voor als:</p>
       <p><code>Mozilla/5.0 (compatible; HackWijzer-scanner/1.0; +https://hackwijzer.nl/scanner)</code></p>
       <p>Iemand heeft via hackwijzer.nl een gratis scan van je site gestart. Per scan doen we hooguit ongeveer vijftien gewone verzoeken, alleen op poort 80 en 443.</p>
+      {verkoopAan() && <p>Bij de volledige check zijn het er meer, meestal minder dan honderdvijftig. Die draait alleen nadat de eigenaar heeft bewezen dat de site van hem is.</p>}
 
       <h2>Wat we controleren</h2>
       <table>

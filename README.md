@@ -28,6 +28,20 @@ cd worker && node src/cli.js voorbeeld.nl
 cd worker && npm test
 ```
 
+## Volledige check, accounts en bewaking
+
+Staat klaar achter de schakelaar `VERKOOP_AAN`. Zolang die uit staat, zien bezoekers de wachtlijst. Alleen een ingelogde beheerder kan dan `/bestellen` openen.
+
+- **Prijzen en aanbod:** `web/lib/aanbod.ts`, nergens anders.
+- **Bestelling:** `/bestellen` maakt klant, website en bestelling (status `open`). `activeerBestelling()` in `web/lib/klant/winkel.ts` geeft toegang. Die wordt nu met de hand aangeroepen op `/admin?tab=klanten`; straks door de betaalprovider. Wat er nog moet, staat bovenin `web/lib/betaling.ts`.
+- **Inloggen:** eenmalige link per mail, 30 minuten geldig. Alleen hashes van links en sessies staan in de database.
+- **Bewijs van eigendom:** TXT-record op `_hackwijzer.<domein>`, bestand `/.well-known/hackwijzer.txt` of meta-tag in de head (`worker/src/bewijs.js`). De worker controleert dit vlak voor elke check opnieuw.
+- **Check:** `worker/src/diep.js`. Alleen lezen, geen inlogpogingen, nooit de inhoud van gevonden bestanden bewaren. Bronnen voor bekende lekken: `worker/src/lekken.js`. Is een bron niet bereikbaar, dan staat dat in het rapport en telt een punt niet als opgelost.
+- **Stappenplan en AI-opdracht:** `web/lib/stappenplan.ts`. Tekst van de gescande site gaat eerst door `veilig()`, zodat een site geen instructies in de AI-opdracht kan zetten.
+- **Bewaking:** de worker zet zelf checks klaar voor lopende abonnementen. `web/vercel.json` maakt hem elke ochtend wakker.
+
+Aanzetten: draai `db/006_klanten.sql`, zet `RESEND_API_KEY` en `MAIL_VAN` in Vercel en Render, sluit de betaling aan en zet `VERKOOP_AAN=1`. Rapporten van volledige checks staan alleen in het account, nooit op `/rapport/<id>`.
+
 ## Grenzen van de gratis scan
 
 Alleen poort 80/443, hooguit ~10 verzoeken, geen interne IP-adressen (ook niet na doorverwijzingen), max 10 scans per IP per uur, 1 nieuwe scan per domein per uur, blocklist voor domeinen die bezwaar maken, rapporten 90 dagen bewaard en `noindex`.

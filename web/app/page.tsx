@@ -4,6 +4,7 @@ import { ArtikelKaart } from '@/components/ArtikelKaart';
 import { SITE } from '@/lib/site';
 import { ScanForm } from '@/components/ScanForm';
 import { Vergelijking } from '@/components/Vergelijking';
+import { verkoopAan } from '@/lib/aanbod';
 import { ARTICLES } from '@/lib/articles';
 import { Illustratie, themaVan } from '@/lib/themas';
 
@@ -59,6 +60,7 @@ function Rapport() {
 }
 
 export default function Home() {
+  const verkoop = verkoopAan();
   const siteLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -137,9 +139,9 @@ export default function Home() {
       <section className="wrap v3-sectie">
         <div className="v3-kolom-kop">
           <h2>Gratis scan of volledige check</h2>
-          <p>De gratis scan kijkt naar de buitenkant, zoals elke bezoeker. De volledige check kijkt ook naar wat erachter zit, zoals lekke plugins en bestanden die openstaan. Die is nog niet te koop; omdat hij dieper kijkt, vragen we straks eerst een simpel bewijs dat de site van jou is.</p>
+          <p>De gratis scan kijkt naar de buitenkant, zoals elke bezoeker. De volledige check kijkt ook naar wat erachter zit, zoals lekke plugins en bestanden die openstaan. {verkoop ? 'Omdat hij dieper kijkt, vragen we eerst een simpel bewijs dat de site van jou is.' : 'Die is nog niet te koop; omdat hij dieper kijkt, vragen we straks eerst een simpel bewijs dat de site van jou is.'}</p>
         </div>
-        <Vergelijking knoppen />
+        <Vergelijking knoppen verkoop={verkoop} />
       </section>
 
       <section className="v3-band">

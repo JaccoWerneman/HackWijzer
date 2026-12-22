@@ -1,0 +1,87 @@
+'use server';
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { db } from '@/lib/db';
+import { normalizeHost } from '@/lib/host';
+import { eisKlant, logUit } from '@/lib/klant/sessie';
+import { geblokkeerd, maakWorkerWakker, startCheck, UUID, websiteVoor } from '@/lib/klant/winkel';
+import { heeftPlan } from '@/lib/stappenplan';
+
+export type ActieState = { fout?: string } | null;
+const id = (fd: FormData, k = 'id') => { const v = String(fd.get(k) ?? ''); return UUID.test(v) ? v : null; };
+
+export async function websiteToevoegenAction(_: ActieState, fd: FormData): Promise<ActieState> {
+  const k = await eisKlant();
+  const { host, error } = normalizeHost(fd.get('url'));
+  if (!host) return { fout: error };
+  if (await geblokkeerd(host)) return { fout: 'Deze website staat op de lijst met sites die we niet scannen.' };
+  const [{ n }] = await db()`select count(*)::int as n from hackwijzer.websites where klant_id = ${k.id}`;
+  if (n >= 50) return { fout: 'Je hebt al 50 websites. Mail ons als je er meer beheert.' };
+  redirect(`/account/website/${await websiteVoor(k.id, host)}`);
+}
+
+export async function websiteWeghalenAction(_: ActieState, fd: FormData): Promise<ActieState> {
+  const k = await eisKlant();
+  const w = id(fd);
+  if (!w) return null;
+  if (fd.get('zeker') !== 'ja') return { fout: 'Vink aan dat je het zeker weet.' };
+  await db()`delete from hackwijzer.websites where id = ${w} and klant_id = ${k.id}`;
+  redirect('/account');
+}
+
+export async function bewijsAction(fd: FormData) {
+  const k = await eisKlant();
+  const w = id(fd);
+  if (!w) return;
+  await db()`update hackwijzer.websites set bewijs_status = 'controleren', bewijs_melding = null where id = ${w} and klant_id = ${k.id} and bewijs_status <> 'controleren'`;
+  await maakWorkerWakker();
+  revalidatePath(`/account/website/${w}`);
+}
+
+export async function checkAction(_: ActieState, fd: FormData): Promise<ActieState> {
+  const k = await eisKlant();
+  const w = id(fd);
+  if (!w) return null;
+  const fout = await startCheck(k.id, w);
+  if (fout) return { fout };
+  revalidatePath(`/account/website/${w}`);
+  return null;
+}
+
+export async function taakAction(websiteId: string, sleutel: string, gedaan: boolean) {
+  const k = await eisKlant();
+  if (!UUID.test(websiteId) || !heeftPlan(sleutel)) return;
+  const sql = db();
+  if (gedaan) {
+    await sql`insert into hackwijzer.taken (website_id, sleutel) select id, ${sleutel} from hackwijzer.websites where id = ${websiteId} and klant_id = ${k.id} on conflict do nothing`;
+  } else {
+    await sql`delete from hackwijzer.taken where sleutel = ${sleutel} and website_id in (select id from hackwijzer.websites where id = ${websiteId} and klant_id = ${k.id})`;
+  }
+}
+
+export async function opzeggenAction(fd: FormData) {
+  const k = await eisKlant();
+  const a = id(fd);
+  if (!a) return;
+  await db()`update hackwijzer.abonnementen set status = 'opgezegd', opgezegd_op = now() where id = ${a} and klant_id = ${k.id} and status = 'actief'`;
+  revalidatePath('/account');
+}
+
+export async function meldingenAction(fd: FormData) {
+  const k = await eisKlant();
+  await db()`update hackwijzer.klanten set meldingen = ${fd.get('aan') === '1'} where id = ${k.id}`;
+  revalidatePath('/account');
+}
+
+export async function uitloggenAction(fd: FormData) {
+  await logUit(fd.get('overal') === '1');
+  redirect('/inloggen');
+}
+
+export async function accountVerwijderenAction(_: ActieState, fd: FormData): Promise<ActieState> {
+  const k = await eisKlant();
+  if (String(fd.get('email') ?? '').trim().toLowerCase() !== k.email.toLowerCase()) return { fout: 'Typ je e-mailadres precies over om te bevestigen.' };
+  await logUit(true);
+  await db()`delete from hackwijzer.klanten where id = ${k.id}`;
+  redirect('/');
+}

@@ -50,7 +50,10 @@ export const schoneCampagne = (v: unknown) => schoon(v) || null;
 export function schoonPad(v: unknown): string | null {
   if (typeof v !== 'string' || v.length > 300 || !/^\/[a-z0-9/_.%-]*$/i.test(v)) return null;
   const pad = v.toLowerCase().replace(/\/+$/, '') || '/';
-  if (/^\/(admin|api)(\/|$)/.test(pad)) return null;
+  if (/^\/(admin|api|account)(\/|$)/.test(pad)) return null;
+  // Achter /inloggen/ staat de eenmalige sleutel uit de mail.
+  if (pad.startsWith('/inloggen/')) return '/inloggen';
+  if (pad.startsWith('/bestellen/')) return '/bestellen/[id]';
   if (pad.startsWith('/rapport/')) return '/rapport';
   if (pad.startsWith('/badge/')) return '/badge/[site]';
   // Vangnet voor latere pagina's met een id of sleutel in het adres.
