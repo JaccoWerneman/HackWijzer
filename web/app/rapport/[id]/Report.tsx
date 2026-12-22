@@ -190,7 +190,7 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false 
       {voorbeeld ? (
         <section className="upsell no-print">
           <p className="eyebrow">Dit was de gratis versie</p>
-          <h2>Gratis scan of volledige check?</h2>
+          <h2>Gratis scan, volledige check of bewaking?</h2>
           <Vergelijking verkoop={verkoop} />
           <h2>Bekijk nu je eigen website</h2>
           <ScanForm />

@@ -1,34 +1,40 @@
-// Vergelijking gratis basisscan vs. volledige check. Gebruikt op de voorpagina, op /voorbeeld en onder elk rapport.
-// Houd de regels kloppend met wat het rapport echt doet: wat in elk gratis rapport zit, staat bij beide aangevinkt.
+// Vergelijking gratis basisscan, volledige check en bewaking (het abonnement). Gebruikt op de voorpagina, op /voorbeeld en onder elk rapport.
+// Houd de regels kloppend met wat het rapport echt doet: wat in elk gratis rapport zit, staat overal aangevinkt.
 import Link from 'next/link';
-import { AANBOD, euro, HERCONTROLE_DAGEN } from '@/lib/aanbod';
+import { AANBOD, euro, HERCONTROLE_DAGEN, JAAR_KORTING } from '@/lib/aanbod';
 import { WachtlijstMini } from './WachtlijstMini';
 
 export const PRIJS = { volledig: euro(AANBOD.eenmalig.cent), herstel: 'vanaf € 149', wachter: `${euro(AANBOD.maand.cent)} per maand` };
 
-// [regel, ook in de gratis scan?]
-const REGELS: [string, boolean][] = [
-  ['Cijfer van A tot F, met uitleg per punt', true],
-  ['Slotje, https en beveiligingsinstellingen van je server', true],
-  ['Verouderde software die van buiten zichtbaar is', true],
-  ['Basiscontrole van je mail en domein (SPF, DMARC, DNSSEC)', true],
-  ['Kant-en-klaar bericht voor je webbouwer en een pdf', true],
-  ['Bekende lekken in je plugins, thema en CMS (zoals WordPress)', false],
-  ['Gevoelige bestanden die per ongeluk openstaan, zoals back-ups', false],
-  ['Inlog- en beheerpagina’s die voor iedereen bereikbaar zijn', false],
-  ['Vergeten testsites en domeinnamen die op de jouwe lijken', false],
-  ['Je mailinstellingen volledig, ook DKIM', false],
-  ['Stappenplan per probleem voor jouw platform', false],
-  ['Kant-en-klare opdracht voor een AI-agent', false],
-  [`${HERCONTROLE_DAGEN} dagen opnieuw controleren of het echt is opgelost`, false],
+type Cel = boolean | string;
+// [regel, gratis scan, volledige check, bewaking]. Een tekst komt in plaats van het vinkje.
+const alles = (t: string): [string, Cel, Cel, Cel] => [t, true, true, true];
+const betaald = (t: string): [string, Cel, Cel, Cel] => [t, false, true, true];
+const REGELS: [string, Cel, Cel, Cel][] = [
+  alles('Cijfer van A tot F, met uitleg per punt'),
+  alles('Slotje, https en beveiligingsinstellingen van je server'),
+  alles('Verouderde software die van buiten zichtbaar is'),
+  alles('Basiscontrole van je mail en domein (SPF, DMARC, DNSSEC)'),
+  alles('Kant-en-klaar bericht voor je webbouwer en een pdf'),
+  betaald('Bekende lekken in je plugins, thema en CMS (zoals WordPress)'),
+  betaald('Gevoelige bestanden die per ongeluk openstaan, zoals back-ups'),
+  betaald('Inlog- en beheerpagina’s die voor iedereen bereikbaar zijn'),
+  betaald('Vergeten testsites en domeinnamen die op de jouwe lijken'),
+  betaald('Je mailinstellingen volledig, ook DKIM'),
+  betaald('Stappenplan per probleem voor jouw platform'),
+  betaald('Kant-en-klare opdracht voor een AI-agent'),
+  ['Zelf opnieuw controleren of het echt is opgelost', false, `${HERCONTROLE_DAGEN} dagen`, 'Doorlopend'],
+  ['Automatisch opnieuw gecontroleerd, met een mail over wat er is veranderd', false, false, 'Elke maand of 2 weken'],
 ];
 
 const Ja = () => <span className="vk ja" role="img" aria-label="zit erin">✓</span>;
+const Vak = ({ v }: { v: Cel }) => (typeof v === 'string' ? <span className="vgl-tekst">{v}</span> : v ? <Ja /> : <Nee />);
 const Nee = () => <span className="vk nee" role="img" aria-label="zit er niet in">–</span>;
 
 export function Vergelijking({ knoppen = false, verkoop = false }: { knoppen?: boolean; binnenkort?: boolean; /** staat de verkoop aan? */ verkoop?: boolean }) {
   return (
-    <div className="vgl" role="table" aria-label="Gratis basisscan vergeleken met de volledige check">
+    <>
+    <div className="vgl" role="table" aria-label="Gratis scan, volledige check en bewaking vergeleken">
       <div className="vgl-rij vgl-kop" role="row">
         <span role="columnheader" className="vgl-regel">Wat je krijgt</span>
         <span role="columnheader" className="vgl-plan">
@@ -41,12 +47,18 @@ export function Vergelijking({ knoppen = false, verkoop = false }: { knoppen?: b
           <span className="vgl-prijs">{PRIJS.volledig} <small>eenmalig</small></span>
           <span className="vgl-badge">{verkoop ? 'Aanrader' : 'Aanrader · binnenkort'}</span>
         </span>
+        <span role="columnheader" className="vgl-plan">
+          <strong>Bewaking</strong>
+          <span className="vgl-prijs">{euro(AANBOD.maand.cent)} <small>per maand</small></span>
+          <span className="vgl-of">of {euro(AANBOD.jaar.cent)} per jaar</span>
+        </span>
       </div>
-      {REGELS.map(([t, gratis]) => (
+      {REGELS.map(([t, gratis, volledig, bewaking]) => (
         <div key={t} className={`vgl-rij${gratis ? '' : ' extra'}`} role="row">
           <span role="cell" className="vgl-regel">{t}</span>
-          <span role="cell" className="vgl-cel">{gratis ? <Ja /> : <Nee />}</span>
-          <span role="cell" className="vgl-cel pro"><Ja /></span>
+          <span role="cell" className="vgl-cel"><Vak v={gratis} /></span>
+          <span role="cell" className="vgl-cel pro"><Vak v={volledig} /></span>
+          <span role="cell" className="vgl-cel"><Vak v={bewaking} /></span>
         </div>
       ))}
       {knoppen && (
@@ -54,8 +66,11 @@ export function Vergelijking({ knoppen = false, verkoop = false }: { knoppen?: b
           <span role="cell" className="vgl-regel" />
           <span role="cell" className="vgl-cel"><Link href="/#scan" className="btn btn-ghost">Start gratis scan</Link></span>
           <span role="cell" className="vgl-cel pro">{verkoop ? <Link href="/bestellen" className="btn btn-green">Volledige check</Link> : <WachtlijstMini />}</span>
+          <span role="cell" className="vgl-cel">{verkoop ? <Link href="/bestellen?product=jaar" className="btn btn-ghost">Bewaking</Link> : <WachtlijstMini interesse="maandelijks" />}</span>
         </div>
       )}
     </div>
+    <p className="form-note vgl-noot"><strong>Bewaking per maand</strong> start na een volledige check en is per maand opzegbaar. <strong>Bewaking per jaar</strong> is inclusief de volledige check, controleert elke twee weken en scheelt je {JAAR_KORTING}%.</p>
+    </>
   );
 }

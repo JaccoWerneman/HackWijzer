@@ -1,8 +1,9 @@
 'use client';
 import { useState } from 'react';
 
-/** Aanmelden voor de wachtlijst van de volledige check, zonder eerst te scannen. */
-export function WachtlijstMini() {
+/** Aanmelden voor de wachtlijst van de volledige check of de bewaking, zonder eerst te scannen. */
+export function WachtlijstMini({ interesse = 'eenmalig' }: { interesse?: 'eenmalig' | 'maandelijks' }) {
+  const veld = `vgl-email-${interesse}`;
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'bezig' | 'klaar'>('idle');
@@ -11,24 +12,24 @@ export function WachtlijstMini() {
   if (status === 'klaar') return <p className="vgl-klaar"><strong>Je staat op de lijst.</strong> Je hoort het als eerste.</p>;
   if (!open) {
     return (
-      <button type="button" className="btn btn-green" onClick={() => {
+      <button type="button" className={`btn ${interesse === 'eenmalig' ? 'btn-green' : 'btn-ghost'}`} onClick={() => {
         setOpen(true);
-        fetch('/api/wachtlijst', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ klik: true, interesse: 'eenmalig', cijfer: '?' }) }).catch(() => {});
-      }}>Zet me op de wachtlijst</button>
+        fetch('/api/wachtlijst', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ klik: true, interesse, cijfer: '?' }) }).catch(() => {});
+      }}>{interesse === 'eenmalig' ? 'Wachtlijst volledige check' : 'Wachtlijst bewaking'}</button>
     );
   }
   return (
     <form className="vgl-form" noValidate onSubmit={async (e) => {
       e.preventDefault(); setStatus('bezig'); setFout(null);
       try {
-        const r = await fetch('/api/wachtlijst', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, interesse: 'eenmalig' }) });
+        const r = await fetch('/api/wachtlijst', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, interesse }) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.error || 'Er ging iets mis.');
         setStatus('klaar');
       } catch (err) { setFout((err as Error).message); setStatus('idle'); }
     }}>
-      <label htmlFor="vgl-email" className="sr-only">E-mailadres</label>
-      <input id="vgl-email" type="email" autoComplete="email" placeholder="jij@voorbeeld.nl" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
+      <label htmlFor={veld} className="sr-only">E-mailadres</label>
+      <input id={veld} type="email" autoComplete="email" placeholder="jij@voorbeeld.nl" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
       <button className="btn btn-green" type="submit" disabled={status === 'bezig'}>{status === 'bezig' ? 'Even geduld…' : 'Aanmelden'}</button>
       {fout && <p className="form-error" role="alert">{fout}</p>}
       <p className="form-note">Alleen om je te laten weten wanneer het start. <a href="/privacy">Privacy</a></p>
