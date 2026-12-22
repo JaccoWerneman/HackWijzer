@@ -25,6 +25,9 @@ const REGELS: [string, Cel, Cel, Cel][] = [
   betaald('Kant-en-klare opdracht voor een AI-agent'),
   ['Zelf opnieuw controleren of het echt is opgelost', false, `${HERCONTROLE_DAGEN} dagen`, 'Doorlopend'],
   ['Automatisch opnieuw gecontroleerd, met een mail over wat er is veranderd', false, false, 'Elke maand of 2 weken'],
+  ['Mail bij een nieuw lek in software die je gebruikt', false, false, true],
+  ['Mail als je site offline is of weer terug is', false, false, true],
+  ['Mail als je certificaat of domeinnaam bijna verloopt', false, false, true],
 ];
 
 const Ja = () => <span className="vk ja" role="img" aria-label="zit erin">✓</span>;

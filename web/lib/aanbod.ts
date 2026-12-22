@@ -3,8 +3,8 @@ export type Product = 'eenmalig' | 'maand' | 'jaar';
 
 export const AANBOD: Record<Product, { naam: string; cent: number; per: string; elkeDagen: number | null; uitleg: string }> = {
   eenmalig: { naam: 'Volledige check', cent: 3995, per: 'eenmalig', elkeDagen: null, uitleg: 'Eén volledige check met stappenplan. Daarna kun je 30 dagen lang opnieuw controleren of het is opgelost.' },
-  maand: { naam: 'Bewaking per maand', cent: 900, per: 'per maand', elkeDagen: 30, uitleg: 'Na een volledige check: elke maand een nieuwe controle en een mail met wat er is veranderd. Per maand opzegbaar.' },
-  jaar: { naam: 'Bewaking per jaar', cent: 8900, per: 'per jaar', elkeDagen: 14, uitleg: 'De volledige check zit erbij, en daarna elke twee weken een nieuwe controle.' },
+  maand: { naam: 'Bewaking per maand', cent: 900, per: 'per maand', elkeDagen: 30, uitleg: 'Na een volledige check: elke maand een nieuwe controle en een mail met wat er is veranderd. Tussendoor een waarschuwing bij een nieuw lek of als je site offline is. Per maand opzegbaar.' },
+  jaar: { naam: 'Bewaking per jaar', cent: 8900, per: 'per jaar', elkeDagen: 14, uitleg: 'De volledige check zit erbij, en daarna elke twee weken een nieuwe controle. Tussendoor een waarschuwing bij een nieuw lek of als je site offline is.' },
 };
 export const HERCONTROLE_DAGEN = 30;
 

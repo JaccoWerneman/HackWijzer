@@ -6,6 +6,7 @@ import postgres from 'postgres';
 import { runPassiveScan } from './scan.js';
 import { runDeepScan } from './diep.js';
 import { controleerBewijs } from './bewijs.js';
+import { bewakingsronde } from './bewaking.js';
 import { checkMail, stuurMail } from './mail.js';
 import { UserError } from './safety.js';
 
@@ -106,10 +107,26 @@ async function klantWerk() {
     select 'diep', hostnaam, website_id, true from aan_de_beurt on conflict do nothing`;
 }
 
+// Bewaking loopt los van de scans, zodat een trage website niemand ophoudt.
+let bewakingBezig = false, laatsteRonde = 0, bewaakt = 0;
+async function bewaking() {
+  if (bewakingBezig || Date.now() - laatsteRonde < 30_000) return;
+  bewakingBezig = true;
+  laatsteRonde = Date.now();
+  try { bewaakt = await bewakingsronde(sql); } catch (e) { console.error('bewaking:', e.message); } finally { bewakingBezig = false; }
+}
+
+// Een gratis dienst bij Render valt na 15 minuten zonder bezoek in slaap, en dan ziet niemand dat een site
+// offline gaat. Zolang er websites bewaakt worden, houden we onszelf wakker. Zonder klanten slaapt hij gewoon.
+if (process.env.RENDER_EXTERNAL_URL) {
+  setInterval(() => { if (bewaakt > 0) fetch(`${process.env.RENDER_EXTERNAL_URL}/health`, { signal: AbortSignal.timeout(10000) }).catch(() => {}); }, 10 * 60_000).unref();
+}
+
 async function poll() {
   pollTimer = null;
   try {
     await klantWerk().catch((e) => console.error('klantwerk:', e.message));
+    bewaking();
     while (running < MAX_PARALLEL) {
       const [scan] = await sql`select * from hackwijzer.claim_scan(${WORKER_ID})`;
       if (!scan) break;
@@ -121,6 +138,7 @@ async function poll() {
       await sql`delete from hackwijzer.scans where aangemaakt_op < now() - interval '90 days' and type <> 'diep'`;
       await sql`delete from hackwijzer.scans where aangemaakt_op < now() - interval '2 years'`;
       await sql`delete from hackwijzer.audit_log where tijdstip < now() - interval '12 months'`;
+      if (bewaakt) await sql`delete from hackwijzer.meldingen where opgelost_op < now() - interval '1 year'`;
       if (klantTabellen) {
         await sql`delete from hackwijzer.klant_inloglinks where verloopt_op < now() - interval '1 day'`;
         await sql`delete from hackwijzer.klant_sessies where verloopt_op < now()`;

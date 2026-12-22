@@ -37,7 +37,13 @@ export default function Page() {
       <p>Wil je de achtergrond erbij voor je klant? Bij elk punt staat een link naar een uitlegartikel, zoals <Link href="/artikelen/security-headers-uitleg">security headers instellen</Link>, <Link href="/artikelen/spf-dkim-dmarc-uitleg">SPF, DKIM en DMARC</Link> of <Link href="/artikelen/wordpress-website-beveiligen">WordPress beveiligen</Link>.</p>
 
       <h2>Komt er een pakket voor bureaus?</h2>
-      <p>Daar werken we aan: meerdere klantsites in één overzicht, automatisch elke maand scannen en een seintje als een site achteruitgaat. Het is er nog niet, en de prijs staat nog niet vast. Beheer je meerdere sites en wil je meedenken of als eerste meedoen? <a href={mail}>Mail ons</a> en zet erbij hoeveel sites je ongeveer beheert.</p>
+      <p>Ja. Dit zit erin:</p>
+      <ul>
+        <li><strong>Een rapport met je eigen logo.</strong> Je klant krijgt een pdf in gewone taal met jouw naam, logo en contactgegevens: het cijfer, wat er is opgelost en wat aandacht vraagt. Technische details die niet op straat horen, laten we weg.</li>
+        <li><strong>Al je klantsites in één overzicht,</strong> met het cijfer en het verloop per site.</li>
+        <li><strong>Een mail als er iets misgaat:</strong> een nieuw lek in gebruikte software, een site die offline is, of een certificaat of domeinnaam die bijna verloopt.</li>
+      </ul>
+      <p>Het pakket is nog niet te koop en de prijs staat nog niet vast. Beheer je meerdere sites en wil je meedenken of als eerste meedoen? <a href={mail}>Mail ons</a> en zet erbij hoeveel sites je ongeveer beheert.</p>
 
       <div className="notice warn"><p><strong>Eerlijk over wat een scan kan.</strong> De gratis scan kijkt alleen naar de buitenkant, op één moment. Een goed cijfer is geen garantie dat een site niet gehackt kan worden. Zie de <Link href="/voorwaarden">voorwaarden en disclaimer</Link>.</p></div>
 

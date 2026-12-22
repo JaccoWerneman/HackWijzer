@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { db } from '@/lib/db';
 import { normalizeHost } from '@/lib/host';
+import { bewakingAan } from '@/lib/klant/bewaking';
 import { eisKlant, logUit } from '@/lib/klant/sessie';
 import { geblokkeerd, maakWorkerWakker, startCheck, UUID, websiteVoor } from '@/lib/klant/winkel';
 import { heeftPlan } from '@/lib/stappenplan';
@@ -70,6 +71,15 @@ export async function opzeggenAction(fd: FormData) {
 export async function meldingenAction(fd: FormData) {
   const k = await eisKlant();
   await db()`update hackwijzer.klanten set meldingen = ${fd.get('aan') === '1'} where id = ${k.id}`;
+  revalidatePath('/account');
+}
+
+export async function waarschuwingenAction(fd: FormData) {
+  const k = await eisKlant();
+  if (!(await bewakingAan())) return;
+  const aan = fd.get('aan') === '1';
+  await db()`insert into hackwijzer.klant_instellingen (klant_id, waarschuwingen) values (${k.id}, ${aan})
+    on conflict (klant_id) do update set waarschuwingen = excluded.waarschuwingen, bijgewerkt_op = now()`;
   revalidatePath('/account');
 }
 

@@ -4,7 +4,7 @@
 import { randomBytes } from 'node:crypto';
 import { baseDomain, cmpVersion, latestWordPress, maakRapport, resolver, txt, verzamelBasis, wwwVariant } from './scan.js';
 import { fetchFollow, requestOnce } from './http.js';
-import { jsLekken, wpCoreLekken, wpLekken, wpWinkel } from './lekken.js';
+import { jsLekken, lekId, wpCoreLekken, wpLekken, wpWinkel } from './lekken.js';
 
 const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
 const PAUZE = Number(process.env.SCAN_PAUZE_MS ?? 120);
@@ -57,6 +57,12 @@ export function vindWpOnderdelen(html) {
     if (!uit.has(`${soort}/${slug}`)) uit.set(`${soort}/${slug}`, { soort, slug });
   }
   return [...uit.values()];
+}
+
+/** Versie uit de readme.txt van een plugin of de style.css van een thema. */
+export function leesVersie(soort, tekst) {
+  if (isHtml(tekst)) return null;
+  return (tekst.match(soort === 'plugin' ? /^\s*Stable tag:\s*v?(\d[\w.]*)/im : /^\s*\*?\s*Version:\s*v?(\d[\w.]*)/im) || [])[1] || null;
 }
 
 const REST_PLUGINS = { 'contact-form-7': 'contact-form-7', yoast: 'wordpress-seo', wc: 'woocommerce', elementor: 'elementor', rankmath: 'seo-by-rank-math', wordfence: 'wordfence', 'really-simple-security': 'really-simple-ssl', jetpack: 'jetpack', redirection: 'redirection', litespeed: 'litespeed-cache', complianz: 'complianz-gdpr' };
@@ -205,6 +211,8 @@ export async function runDeepScan(host, { onStep = () => {}, vorige = null } = {
   const { results, meta, page } = await verzamelBasis(host, { onStep });
   const add = (sleutel, detail = null, data = null) => results.push({ sleutel, detail, ...(data ? { data } : {}) });
   const gemist = [];
+  const lekIds = []; // alles wat we vonden; de bewaking meldt later alleen wat hier niet in staat
+  const onthoud = (o, l) => lekIds.push(...l.map((x) => lekId(o, x)));
   meta.soort = 'volledig';
   const domein = baseDomain(host);
 
@@ -249,9 +257,7 @@ export async function runDeepScan(host, { onStep = () => {}, vorige = null } = {
     const lek = [], dicht = [], gestopt = [], oud = [];
     for (const o of onderdelen.slice(0, 30)) {
       const bestand = await haal(`/wp-content/${o.soort}s/${o.slug}/${o.soort === 'plugin' ? 'readme.txt' : 'style.css'}`);
-      if (bestand?.status === 200 && !isHtml(bestand.body)) {
-        o.versie = (bestand.body.match(o.soort === 'plugin' ? /^\s*Stable tag:\s*v?(\d[\w.]*)/im : /^\s*\*?\s*Version:\s*v?(\d[\w.]*)/im) || [])[1] || null;
-      }
+      if (bestand?.status === 200) o.versie = leesVersie(o.soort, bestand.body);
       if (o.soort === 'plugin') {
         const w = await wpWinkel(o.slug);
         if (w === null) bronWeg = true;
@@ -264,6 +270,7 @@ export async function runDeepScan(host, { onStep = () => {}, vorige = null } = {
       if (!o.versie) continue;
       const l = await wpLekken(o.soort, o.slug, o.versie);
       if (l === null) { bronWeg = true; continue; }
+      onthoud(o, l);
       const open = l.filter((x) => x.onopgelost), fix = l.filter((x) => !x.onopgelost);
       if (fix.length) lek.push({ ...o, lekken: fix.slice(0, 5) });
       if (open.length) dicht.push({ ...o, lekken: open.slice(0, 5) });
@@ -271,6 +278,7 @@ export async function runDeepScan(host, { onStep = () => {}, vorige = null } = {
     const wp = meta.software?.find((s) => s.naam === 'WordPress');
     if (wp?.versie) {
       const l = await wpCoreLekken(wp.versie);
+      if (l) onthoud({ soort: 'core', slug: 'wordpress' }, l);
       if (l === null) bronWeg = true;
       else if (l.length) lek.unshift({ soort: 'core', slug: 'wordpress', naam: 'WordPress', versie: wp.versie, nieuwste: await latestWordPress(), lekken: l.slice(0, 5) });
     }
@@ -290,9 +298,11 @@ export async function runDeepScan(host, { onStep = () => {}, vorige = null } = {
   // 3. Scriptbibliotheken. Oude jQuery telt al mee bij 'verouderde software'.
   onStep('Scripts vergelijken met bekende lekken');
   const jsLek = [];
-  for (const l of libs.filter((x) => !(x.naam === 'jquery' && cmpVersion(x.versie, '3.5.0') < 0))) {
+  const teToetsen = libs.filter((x) => !(x.naam === 'jquery' && cmpVersion(x.versie, '3.5.0') < 0));
+  for (const l of teToetsen) {
     const r = await jsLekken(l.naam, l.versie);
     if (r === null) { gemist.push({ wat: `De scriptbibliotheek ${l.naam} kon niet worden gecontroleerd.`, groepen: ['plugins'] }); continue; }
+    onthoud({ soort: 'script', slug: l.naam }, r);
     if (r.length) jsLek.push({ soort: 'script', slug: l.naam, naam: l.naam, versie: l.versie, lekken: r.slice(0, 5) });
   }
   if (jsLek.length) add('js.lek', jsLek.map((l) => `${l.naam} ${l.versie}`).join(', '), jsLek);
@@ -399,6 +409,8 @@ export async function runDeepScan(host, { onStep = () => {}, vorige = null } = {
 
   meta.platform = { ...platform, dns: NAAM(DNS_PARTIJ, (ns || []).join(' ')), mail: NAAM(MAIL_PARTIJ, (mxNamen || []).join(' ')) };
   meta.onderdelen = onderdelen.map(({ soort, slug, naam, versie, nieuwste }) => ({ soort, slug, naam: naam || null, versie: versie || null, nieuwste: nieuwste || null }));
+  meta.scripts_versies = teToetsen;
+  meta.lek_ids = lekIds;
   meta.niet_gecontroleerd = gemist;
   meta.vingerafdruk = {
     scripts: partijen, plugins: onderdelen.map((o) => o.slug).sort(), subdomeinen: subs,

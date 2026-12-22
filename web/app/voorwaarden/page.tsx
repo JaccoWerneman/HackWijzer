@@ -53,6 +53,7 @@ export default function Page() {
           <li><strong>Volledige check.</strong> {euro(AANBOD.eenmalig.cent)} eenmalig. Vanaf de eerste check kun je {HERCONTROLE_DAGEN} dagen lang opnieuw controleren, hooguit zes keer per dag.</li>
           <li><strong>Bewaking per maand.</strong> {euro(AANBOD.maand.cent)} per maand, met elke maand een controle. Je zegt op in je account; je houdt toegang tot het einde van de betaalde maand.</li>
           <li><strong>Bewaking per jaar.</strong> {euro(AANBOD.jaar.cent)} per jaar, met elke twee weken een controle. Dit stopt na een jaar vanzelf en wordt niet automatisch verlengd.</li>
+          <li><strong>Waarschuwingen.</strong> Bij bewaking mailen we als we een nieuw lek zien in software die op je site zichtbaar is, als je site niet bereikbaar lijkt en als je certificaat of domeinnaam bijna verloopt. Dit is een hulpmiddel. We kunnen iets missen of te laat zien, en een mail kan in je spam belanden. Je blijft zelf verantwoordelijk voor updates en verlenging.</li>
           <li><strong>Bedenktijd.</strong> Je kunt je aankoop binnen 14 dagen zonder reden <a href="/herroepen">ongedaan maken</a>. Je krijgt dan het hele bedrag binnen 14 dagen terug.</li>
           <li><strong>Stappenplannen en AI-opdrachten.</strong> Die zijn een hulpmiddel. Je bent zelf verantwoordelijk voor wijzigingen aan je website, ook als een AI-agent ze uitvoert. Maak altijd eerst een back-up.</li>
         </ul>

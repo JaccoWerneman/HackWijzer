@@ -38,6 +38,14 @@ const dieper: [string, string, string][] = [
   ['testen', 'Een stappenplan dat past', 'Per probleem de stappen voor jouw systeem, met hoelang het duurt. Of een kant-en-klare opdracht voor een AI-agent.'],
 ];
 
+// Waarschuwingen bij bewaking. Houd dit gelijk met wat worker/src/bewaking.js echt doet.
+const tussendoor: [string, string, string][] = [
+  ['lekken', 'Een nieuw lek', 'Wordt er een lek bekend in een plugin, thema of script dat we op je site zagen, dan mailen we je wat je moet doen. Meestal binnen een dag nadat het op de openbare lijsten staat.'],
+  ['instellingen', 'Je site is offline', 'We kijken elke tien minuten of je site het doet. Zo niet, dan mailen we je, en nog een keer als hij terug is.'],
+  ['slotje', 'Je certificaat verloopt', 'Normaal verlengt het slotje zichzelf. Gebeurt dat niet, dan hoor je het voordat bezoekers een waarschuwing zien.'],
+  ['domein', 'Je domeinnaam loopt af', 'Een mail als je domeinnaam bijna afloopt of als opgezegd te boek staat. Bij .nl is de einddatum niet openbaar en zien we alleen een opzegging.'],
+];
+
 const schaal: [string, string][] = [
   ['A', 'Goed op orde'], ['B', 'Kleine verbeterpunten'], ['C', 'Een paar dingen aanpakken'],
   ['D', 'Duidelijke zwakke plekken'], ['E', 'Serieuze problemen'], ['F', 'Direct actie nodig'],
@@ -182,8 +190,24 @@ export default function Home() {
 
       <section className="wrap v3-sectie">
         <div className="v3-kolom-kop">
+          <h2>Een mail als er tussendoor iets misgaat</h2>
+          <p>Een lek of storing wacht niet op de volgende controle. Met bewaking letten we daarom ook tussendoor op.{!verkoop && ' Bewaking is binnenkort te koop.'}</p>
+        </div>
+        <ul className="v3-lijst">
+          {tussendoor.map(([th, t, u]) => (
+            <li key={t} style={{ ['--tbg' as string]: themaVan(th).bg, ['--tac' as string]: themaVan(th).ac }}>
+              <span className="v3-ill"><Illustratie thema={th} /></span>
+              <h3>{t}</h3>
+              <p>{u}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="wrap v3-sectie">
+        <div className="v3-kolom-kop">
           <h2>Gratis scan, volledige check of bewaking</h2>
-          <p>De gratis scan kijkt naar de buitenkant, zoals elke bezoeker. De volledige check kijkt ook naar wat erachter zit. Met bewaking doen we die check steeds opnieuw.{!verkoop && ' Die twee zijn binnenkort te koop.'}</p>
+          <p>De gratis scan kijkt naar de buitenkant, zoals elke bezoeker. De volledige check kijkt ook naar wat erachter zit. Met bewaking doen we die check steeds opnieuw en waarschuwen we je tussendoor.{!verkoop && ' Die twee zijn binnenkort te koop.'}</p>
         </div>
         <Vergelijking knoppen verkoop={verkoop} />
       </section>
@@ -199,7 +223,7 @@ export default function Home() {
           <h3>Voor wie</h3>
           <p><strong>Zzp’ers en kleine bedrijven</strong> zonder IT-afdeling, die willen weten of het goed zit en wat ze hun webbouwer moeten vragen.</p>
           <p><strong>Webwinkels</strong>, waar klanten hun gegevens invullen en een fout slotje direct vertrouwen kost.</p>
-          <p><strong>Webbouwers</strong> die klanten willen laten zien hoe hun site ervoor staat. <Link href="/voor-webbouwers">Hoe dat werkt</Link></p>
+          <p><strong>Webbouwers</strong> die klanten willen laten zien hoe hun site ervoor staat. Binnenkort ook met een rapport met je eigen logo. <Link href="/voor-webbouwers">Hoe dat werkt</Link></p>
         </div>
       </section>
 
