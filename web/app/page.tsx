@@ -4,7 +4,6 @@ import { ArtikelKaart } from '@/components/ArtikelKaart';
 import { SITE } from '@/lib/site';
 import { ScanForm } from '@/components/ScanForm';
 import { Vergelijking } from '@/components/Vergelijking';
-import { Icon, VoorbeeldRapport } from '@/components/HomeExtras';
 import { ARTICLES } from '@/lib/articles';
 
 const UITGELICHT = ['website-gehackt-controleren', 'meest-voorkomende-website-lekken', 'ssl-certificaat-en-https-uitleg'];
@@ -17,6 +16,46 @@ const faq = [
   { v: 'Mag ik ook de website van iemand anders scannen?', a: 'De gratis scan ziet alleen openbare informatie, net als een browser. Het rapport is privé: alleen wie de link heeft, kan het zien.' },
   { v: 'Betekent een A dat mijn site niet gehackt kan worden?', a: 'Nee. Een A betekent dat de zichtbare basis goed op orde is. Wat achter de schermen gebeurt, zoals wachtwoorden of fouten in de code, kan een buitenscan niet zien.' },
 ];
+
+const controles: [string, string][] = [
+  ['Het slotje', 'Is het certificaat geldig, voor welk adres, en hoe lang nog? Gebruikt je server nog oude versleuteling?'],
+  ['Doorsturen naar https', 'Komt iemand die http:// of www intikt netjes op de beveiligde versie uit?'],
+  ['Serverinstellingen', 'Welke beveiligingsinstellingen stuurt je server mee, en welke ontbreken?'],
+  ['Zichtbare software', 'Laat je site zien welke versie van WordPress, PHP of jQuery hij draait, en is die verouderd?'],
+  ['Mail uit jouw naam', 'Staan SPF en DMARC goed, zodat oplichters minder makkelijk mail namens jou sturen?'],
+  ['Je domeinnaam', 'DNSSEC, een CAA-record en een security.txt waar mensen een lek kunnen melden.'],
+];
+
+const schaal: [string, string][] = [
+  ['A', 'Goed op orde'], ['B', 'Kleine verbeterpunten'], ['C', 'Een paar dingen aanpakken'],
+  ['D', 'Duidelijke zwakke plekken'], ['E', 'Serieuze problemen'], ['F', 'Direct actie nodig'],
+];
+
+function Rapport() {
+  const regels: [string, string, string][] = [
+    ['rood', 'Bezoekers worden niet automatisch naar de beveiligde versie (https) gestuurd.', '+15'],
+    ['rood', 'WordPress 6.2 is verouderd en heeft bekende lekken.', '+15'],
+    ['oranje', 'Geen DMARC: oplichters kunnen makkelijk mail uit jouw naam sturen.', '+5'],
+    ['groen', 'Certificaat geldig tot 14 maart 2027.', ''],
+  ];
+  return (
+    <figure className="v3-rapport">
+      <div className="v3-rapport-kop">
+        <span>Rapport</span><span>bakkerijvoorbeeld.nl</span><span>voorbeeld</span>
+      </div>
+      <div className="v3-rapport-cijfer">
+        <span className="grade-pill g-D" aria-hidden="true">D</span>
+        <div><strong>63 van de 100 punten</strong><br />Duidelijke zwakke plekken. Begin bovenaan.</div>
+      </div>
+      <ol className="v3-rapport-lijst">
+        {regels.map(([k, t, p]) => (
+          <li key={t} className={k}><span>{t}</span>{p && <em>{p} punten</em>}</li>
+        ))}
+      </ol>
+      <figcaption>Per punt lees je waarom het belangrijk is en wat je doet, met een bericht dat je zo naar je webbouwer stuurt. <Link href="/voorbeeld">Bekijk het hele voorbeeld</Link></figcaption>
+    </figure>
+  );
+}
 
 export default function Home() {
   const siteLd = {
@@ -31,105 +70,74 @@ export default function Home() {
     '@type': 'FAQPage',
     mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.v, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   };
-  const controles = [
-    { I: Icon.slot, t: 'Het slotje', u: 'Geldig certificaat en moderne versleuteling' },
-    { I: Icon.wereld, t: 'Doorsturen naar https', u: 'Ook met en zonder www' },
-    { I: Icon.server, t: 'Beveiligingsinstellingen', u: 'De headers die je server meestuurt' },
-    { I: Icon.update, t: 'Verouderde software', u: 'WordPress, PHP en jQuery met bekende lekken' },
-    { I: Icon.mail, t: 'Nepmail uit jouw naam', u: 'SPF en DMARC voor je domein' },
-    { I: Icon.schild, t: 'Je domeinnaam', u: 'DNSSEC, CAA en een meldpunt' },
-  ];
-  const krijg = [
-    ['Een cijfer van A tot F', 'In één oogopslag hoe je site ervoor staat.'],
-    ['Wat je eerst aanpakt', 'Per punt hoeveel punten het oplevert, zodat je weet waar je begint.'],
-    ['Uitleg in gewone taal', 'Wat het is, waarom het ertoe doet en wat je doet. Met een artikel als je meer wilt weten.'],
-    ['Een bericht voor je webbouwer', 'Met één klik gekopieerd, inclusief de oplossing per punt. Of bewaar het rapport als pdf.'],
-  ];
-  const voorWie = [
-    { I: Icon.persoon, t: 'Zzp’ers en kleine bedrijven', u: 'Geen IT-afdeling? Je hoort in gewone taal of het goed zit en wat je moet vragen.' },
-    { I: Icon.winkel, t: 'Webwinkels', u: 'Klanten vullen bij jou hun gegevens in. Een fout slotje of oude software kost vertrouwen.' },
-    { I: Icon.code, t: 'Webbouwers', u: 'Laat klanten zien hoe hun site ervoor staat, bij oplevering of in het onderhoudsgesprek.', link: '/voor-webbouwers' },
-  ];
   return (
-    <>
-      <section className="h2-hero">
-        <div className="wrap h2-hero-grid">
+    <div className="v3">
+      <section className="v3-hero">
+        <div className="wrap v3-hero-grid">
           <div>
-            <p className="h2-kicker">Gratis website-veiligheidscheck</p>
-            <h1>Is je website veilig? <span>Zie het in één minuut.</span></h1>
-            <p className="h2-lead">Vul je webadres in. Je krijgt een cijfer van A tot F en per punt, in gewoon Nederlands, wat je eraan kunt doen.</p>
-            <div id="scan" className="h2-form"><ScanForm autoFocus notitie={false} /></div>
-            <ul className="h2-trust">
-              <li><Icon.schild /> Gratis, zonder account</li>
-              <li><Icon.slot /> Alleen wat iedere bezoeker ziet</li>
-              <li><Icon.persoon /> Je rapport is privé</li>
-            </ul>
+            <h1>Hoe staat de beveiliging van je website ervoor?</h1>
+            <p className="v3-lead">Vul je webadres in. Hackwijzer bekijkt in ongeveer een minuut wat iedere bezoeker van je site kan zien, en geeft je een cijfer van A tot F. Per punt staat erbij wat je kunt doen.</p>
+            <div id="scan" className="v3-form"><ScanForm autoFocus label="Scan starten" notitie={false} /></div>
+            <p className="v3-klein">Gratis en zonder account. We proberen niet in te breken en veranderen niets aan je site.</p>
           </div>
-          <div className="h2-sample">
-            <VoorbeeldRapport />
-          </div>
+          <Rapport />
         </div>
       </section>
 
-      <section className="h2-band">
-        <div className="wrap">
-          <p className="h2-band-titel">Dit controleert de gratis scan</p>
-          <ul className="h2-controles">
-            {controles.map(({ I, t, u }) => (
-              <li key={t}><span className="h2-ico"><I /></span><span><strong>{t}</strong><small>{u}</small></span></li>
-            ))}
-          </ul>
-          <p className="h2-band-noot">Gebaseerd op openbare richtlijnen, zoals die van OWASP en Internet.nl. <Link href="/scanner">Zo scannen we</Link></p>
+      <section className="wrap v3-sectie">
+        <div className="v3-kolom-kop">
+          <h2>Wat de scan bekijkt</h2>
+          <p>Zes onderdelen die van buitenaf zichtbaar zijn. Gebaseerd op openbare richtlijnen, zoals die van OWASP en Internet.nl. <Link href="/scanner">Precies hoe we scannen</Link></p>
         </div>
+        <dl className="v3-lijst">
+          {controles.map(([t, u]) => (<div key={t}><dt>{t}</dt><dd>{u}</dd></div>))}
+        </dl>
       </section>
 
-      <section className="wrap h2-sectie">
-        <div className="h2-split">
+      <section className="v3-band">
+        <div className="wrap v3-sectie v3-twee">
           <div>
-            <p className="h2-label">Wat je krijgt</p>
-            <h2>Geen lijst vol vaktermen, maar een rapport waar je iets mee kunt</h2>
-            <ol className="h2-krijg">
-              {krijg.map(([t, u]) => <li key={t}><strong>{t}</strong><span>{u}</span></li>)}
-            </ol>
-            <p><Link href="/voorbeeld" className="btn btn-ghost">Bekijk een voorbeeldrapport</Link></p>
+            <h2>Een cijfer, en wat je ermee doet</h2>
+            <p>Je begint met 100 punten. Elk probleem kost punten, de zwaarste het meest. Geen werkend slotje is altijd een F, zichtbaar verouderde software hooguit een D.</p>
+            <p>Bij elk punt zie je hoeveel punten het oplevert als je het oplost. Zo weet je waar je begint. Het rapport kun je als pdf bewaren of met één klik als bericht naar je webbouwer sturen.</p>
+            <p><Link href="/scanner#cijfer">Zo tellen we de punten</Link></p>
           </div>
-          <div className="h2-schaal" aria-label="Wat betekent je cijfer?">
-            <p className="h2-label">Wat betekent je cijfer?</p>
-            {[['A', 'Goed op orde'], ['B', 'Kleine verbeterpunten'], ['C', 'Een paar dingen om aan te pakken'], ['D', 'Duidelijke zwakke plekken'], ['E', 'Serieuze problemen'], ['F', 'Direct actie nodig']].map(([g, t]) => (
-              <div key={g} className="h2-schaal-rij"><span className={`grade-pill g-${g}`}>{g}</span><span>{t}</span></div>
-            ))}
-            <p className="form-note">Geen werkend slotje is altijd een F. Verouderde software is hooguit een D. <Link href="/scanner#cijfer">Zo tellen we</Link></p>
-          </div>
-        </div>
-      </section>
-
-      <section className="h2-grijs">
-        <div className="wrap h2-sectie">
-          <p className="h2-label">Voor wie</p>
-          <h2>Voor iedereen met een website, zonder IT-afdeling</h2>
-          <div className="h2-wie">
-            {voorWie.map(({ I, t, u, link }) => (
-              <div key={t} className="h2-wie-item">
-                <span className="h2-ico"><I /></span>
-                <div><h3>{t}</h3><p>{u}{link && <> <Link href={link}>Lees hoe dat werkt</Link></>}</p></div>
-              </div>
+          <div className="v3-label" role="img" aria-label="Cijfers van A (goed op orde) tot F (direct actie nodig)">
+            {schaal.map(([g, t], i) => (
+              <div key={g} className={`v3-pijl g-${g}`} style={{ width: `${52 + i * 9.5}%` }} aria-hidden="true"><b>{g}</b><span>{t}</span></div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="wrap h2-sectie">
-        <p className="h2-label">Gratis beginnen</p>
-        <h2>Gratis scan of volledige check?</h2>
-        <p className="h2-intro">De gratis scan kijkt naar de buitenkant, zoals elke bezoeker. De volledige check kijkt ook naar wat erachter zit, zoals lekke plugins en bestanden die openstaan. Die start binnenkort; omdat hij dieper kijkt, vragen we eerst een simpel bewijs dat de site van jou is.</p>
+      <section className="wrap v3-sectie v3-twee">
+        <div>
+          <h2>Wie maakt Hackwijzer?</h2>
+          <p>Hackwijzer is gemaakt door Jacco, een ondernemer die zelf meerdere websites bouwt en beheert. Het idee is simpel: laten zien wat er van buitenaf zichtbaar is aan je website, in taal die je zonder IT-kennis begrijpt.</p>
+          <p>Er zit geen callcenter of verkoopteam achter. Heb je een vraag of klopt er iets niet in je rapport? Mail naar <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+          <p><Link href="/over">Meer over Hackwijzer</Link></p>
+        </div>
+        <div className="v3-voorwie">
+          <h3>Voor wie</h3>
+          <p><strong>Zzp’ers en kleine bedrijven</strong> zonder IT-afdeling, die willen weten of het goed zit en wat ze hun webbouwer moeten vragen.</p>
+          <p><strong>Webwinkels</strong>, waar klanten hun gegevens invullen en een fout slotje direct vertrouwen kost.</p>
+          <p><strong>Webbouwers</strong> die klanten willen laten zien hoe hun site ervoor staat. <Link href="/voor-webbouwers">Hoe dat werkt</Link></p>
+        </div>
+      </section>
+
+      <section className="wrap v3-sectie">
+        <div className="v3-kolom-kop">
+          <h2>Gratis scan of volledige check</h2>
+          <p>De gratis scan kijkt naar de buitenkant, zoals elke bezoeker. De volledige check kijkt ook naar wat erachter zit, zoals lekke plugins en bestanden die openstaan. Die is nog niet te koop; omdat hij dieper kijkt, vragen we straks eerst een simpel bewijs dat de site van jou is.</p>
+        </div>
         <Vergelijking knoppen />
       </section>
 
-      <section className="h2-grijs">
-        <div className="wrap h2-sectie">
-          <div className="h2-kop-rij">
-            <div><p className="h2-label">Lezen</p><h2>Beveiliging in gewone taal</h2></div>
-            <Link href="/artikelen" className="h2-alle">Alle {ARTICLES.length} artikelen →</Link>
+      <section className="v3-band">
+        <div className="wrap v3-sectie">
+          <div className="v3-kop-rij">
+            <h2>Om verder te lezen</h2>
+            <Link href="/artikelen">Alle {ARTICLES.length} artikelen</Link>
           </div>
           <div className="ak-kaarten">
             {UITGELICHT.map((slug) => ARTICLES.find((a) => a.slug === slug)).filter((a) => a !== undefined).map((a) => <ArtikelKaart key={a.slug} a={a} kop="h3" />)}
@@ -137,23 +145,21 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="wrap h2-sectie h2-faq">
-        <div className="h2-faq-in">
-          <h2>Veelgestelde vragen</h2>
-          {faq.map((f) => (<details key={f.v}><summary>{f.v}</summary><p>{f.a}</p></details>))}
-        </div>
+      <section className="wrap v3-sectie">
+        <h2>Veelgestelde vragen</h2>
+        <dl className="v3-faq">
+          {faq.map((f) => (<div key={f.v}><dt>{f.v}</dt><dd>{f.a}</dd></div>))}
+        </dl>
       </section>
 
-      <section className="h2-slot">
-        <div className="wrap">
-          <h2>Weet in één minuut waar je staat</h2>
-          <p>Gratis, zonder account, en we breken nergens in.</p>
-          <div className="h2-form"><ScanForm naam="scan-onder" notitie={false} /></div>
-          <p className="h2-disclaimer">Een goede score is geen garantie dat je website nooit gehackt kan worden. Zie het als een eerste gezondheidscheck. <Link href="/voorwaarden">Disclaimer</Link></p>
-        </div>
+      <section className="wrap v3-sectie v3-slot">
+        <h2>Scan je website</h2>
+        <div className="v3-form"><ScanForm label="Scan starten" notitie={false} /></div>
+        <p className="v3-klein">Een goed cijfer is geen garantie dat je website nooit gehackt wordt. Zie het als een eerste controle. <Link href="/voorwaarden">Disclaimer</Link></p>
       </section>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteLd) }} />
-    </>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+    </div>
   );
 }
