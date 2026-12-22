@@ -2,7 +2,7 @@
 // Ook hier: alleen lezen. We loggen nergens in, raden geen wachtwoorden, versturen geen formulieren
 // en bewaren nooit de inhoud van een gevonden bestand.
 import { randomBytes } from 'node:crypto';
-import { baseDomain, cmpVersion, latestWordPress, maakRapport, resolver, txt, verzamelBasis, wwwVariant } from './scan.js';
+import { baseDomain, herkenPlatform, cmpVersion, latestWordPress, maakRapport, resolver, txt, verzamelBasis, wwwVariant } from './scan.js';
 import { fetchFollow, requestOnce } from './http.js';
 import { jsLekken, lekId, wpCoreLekken, wpLekken, wpWinkel } from './lekken.js';
 
@@ -31,19 +31,7 @@ const MAIL_PARTIJ = [
   [/zoho/i, 'Zoho'], [/protonmail/i, 'Proton'], [/mx\.cloudflare/i, 'Cloudflare Email Routing'], [/antagonist|webhostingserver/i, 'Antagonist'], [/one\.com/i, 'one.com'], [/hostinger/i, 'Hostinger'],
 ];
 
-export function herkenPlatform(headers, html) {
-  const h = (k) => String(headers[k] || '');
-  const cms = /wp-content\/|wp-includes\/|content=["']wordpress/i.test(html) ? 'wordpress'
-    : /cdn\.shopify\.com|shopify\.theme/i.test(html) || h('x-shopid') ? 'shopify'
-    : /static\.wixstatic\.com|x-wix/i.test(html) || h('x-wix-request-id') ? 'wix'
-    : /squarespace\.com|static1\.squarespace/i.test(html) ? 'squarespace'
-    : /content=["']joomla/i.test(html) || /\/media\/(jui|vendor\/joomla)/i.test(html) ? 'joomla'
-    : /content=["']drupal/i.test(html) || h('x-generator').match(/drupal/i) ? 'drupal'
-    : /\/_next\/static\//.test(html) ? 'nextjs' : null;
-  const sv = `${h('server')} ${h('x-powered-by')}`;
-  const server = h('x-vercel-id') ? 'vercel' : /netlify/i.test(sv) ? 'netlify' : /litespeed/i.test(sv) ? 'litespeed' : /apache/i.test(sv) ? 'apache' : /nginx|openresty/i.test(sv) ? 'nginx' : /iis/i.test(sv) ? 'iis' : null;
-  return { cms, server, via_cloudflare: Boolean(h('cf-ray')) };
-}
+export { herkenPlatform };
 
 /* ---------- Onderdelen uit de pagina's ---------- */
 

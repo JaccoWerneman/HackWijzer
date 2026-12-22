@@ -188,7 +188,14 @@ export const CATALOG = {
     groep: 'mail', ernst: 'info', aftrek: 1,
     titel: 'Er is geen CAA-record',
     uitleg: 'Met een CAA-record leg je vast welke partijen een certificaat voor jouw domein mogen uitgeven. Zo kan een ander er niet zomaar een aanvragen.',
-    oplossing: 'Voeg een CAA-record toe, bijvoorbeeld 0 issue "letsencrypt.org" als je certificaat van Let\'s Encrypt komt.',
+    // De site maakt dit advies preciezer als we het platform kennen, zie web/lib/advies.ts.
+    oplossing: 'Een CAA-record is niet verplicht. Wil je het toch, vraag dan eerst je hostingpartij welke uitgevers je certificaten maken en vernieuwen, ook voor subdomeinen. Zet ze er allemaal in. Vergeet je er een, dan kan het vernieuwen van je certificaat mislukken.',
+  },
+  'dns.caa.mist': {
+    groep: 'mail', ernst: 'middel', aftrek: 3,
+    titel: 'Je CAA-record kan het vernieuwen van je certificaat blokkeren',
+    uitleg: 'Je CAA-record staat niet alle uitgevers toe die Shopify gebruikt. Zolang je huidige certificaat geldig is, merk je er niets van. Daarna kan het vernieuwen mislukken en krijgen bezoekers een waarschuwing.',
+    oplossing: 'Voeg in je DNS voor elke ontbrekende uitgever een CAA-record toe. Voor Shopify zijn dat letsencrypt.org, pki.goog en ssl.com. Of verwijder de CAA-records helemaal, want verplicht zijn ze niet.',
   },
   'dns.caa.ok': { groep: 'mail', ok: true, titel: 'Er is een CAA-record' },
   'securitytxt': {

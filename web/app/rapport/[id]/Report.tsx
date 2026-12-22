@@ -11,7 +11,7 @@ import { BadgeBlok } from '@/components/BadgeBlok';
 
 type Finding = {
   sleutel: string; detail: string | null; groep: string; groep_titel: string; ok: boolean;
-  ernst: 'ok' | 'info' | 'laag' | 'middel' | 'hoog' | 'kritiek'; titel: string; uitleg: string | null; oplossing: string | null; aftrek: number; plafond?: string | null;
+  ernst: 'ok' | 'info' | 'laag' | 'middel' | 'hoog' | 'kritiek'; titel: string; uitleg: string | null; oplossing: string | null; aftrek: number; plafond?: string | null; regelt?: string;
 };
 export type Scan = {
   id: string; hostnaam: string; status: 'wacht' | 'bezig' | 'klaar' | 'mislukt' | 'geannuleerd'; huidige_stap: string | null;
@@ -106,7 +106,9 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false 
 
   const findings = scan.resultaat.findings;
   const problems = findings.filter((f) => !f.ok).sort((a, b) => b.aftrek - a.aftrek);
-  const top = problems.filter((f) => f.ernst !== 'info').slice(0, 3);
+  // Wat het platform zelf regelt, hoort niet in de lijst om aan te pakken en niet in het bericht.
+  const oplosbaar = problems.filter((f) => !f.regelt);
+  const top = oplosbaar.filter((f) => f.ernst !== 'info').slice(0, 3);
   const groups: { titel: string; items: Finding[] }[] = [];
   for (const f of findings) {
     let g = groups.find((x) => x.titel === f.groep_titel);
@@ -117,7 +119,7 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false 
   const date = new Date(scan.resultaat.meta.gescand_op).toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Amsterdam' });
   const link = voorbeeld ? `${SITE.url}/voorbeeld` : `${SITE.url}/rapport/${scan.id}`;
   const bericht = `Hoi,\n\nIk heb mijn website ${scan.hostnaam} laten controleren door Hackwijzer en kreeg een ${scan.cijfer} (${scan.punten} van de 100 punten). Kun je naar deze punten kijken?\n\n${
-    (top.length ? top : problems).map((t) => `- ${t.titel}${t.oplossing ? `\n  Wat er moet gebeuren: ${t.oplossing}` : ''}`).join('\n') || '- Er zijn geen belangrijke punten gevonden.'
+    (top.length ? top : oplosbaar).map((t) => `- ${t.titel}${t.oplossing ? `\n  Wat er moet gebeuren: ${t.oplossing}` : ''}`).join('\n') || '- Er zijn geen belangrijke punten gevonden.'
   }\n\nHet volledige rapport met uitleg per punt:\n${link}\n\nKun je me laten weten wat het kost en wanneer het klaar kan zijn?\n\nGroet,\n`;
   const mail = `mailto:?subject=${encodeURIComponent(`Veiligheidsrapport ${scan.hostnaam}`)}&body=${encodeURIComponent(bericht)}`;
   const kopieer = (tekst: string, wat: 'link' | 'bericht') => { navigator.clipboard?.writeText(tekst).then(() => setCopied(wat)).catch(() => setToonBericht(true)); };
@@ -126,6 +128,7 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false 
     window.print();
   };
   const Winst = ({ f }: { f: Finding }) => {
+    if (f.regelt) return null;
     const w = winst(findings, f);
     if (w.punten <= 0 && w.van === w.naar) return null;
     return <span className="winst">+{w.punten} {w.punten === 1 ? 'punt' : 'punten'}{w.naar !== w.van ? ` → ${w.naar}` : ''}</span>;
@@ -166,7 +169,7 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false 
           <p className="form-note">Achter elk punt zie je hoeveel punten het oplossen ervan oplevert, en of je cijfer dan stijgt.</p>
         </>
       ) : (
-        <div className="notice"><p><strong>Netjes!</strong> We vonden geen belangrijke zwakke plekken in wat van buitenaf zichtbaar is.</p></div>
+        <div className="notice"><p><strong>Netjes!</strong> {oplosbaar.length < problems.length ? 'We vonden geen belangrijke punten die je zelf kunt oplossen.' : 'We vonden geen belangrijke zwakke plekken in wat van buitenaf zichtbaar is.'}</p></div>
       )}
 
       <div className="share no-print">
@@ -196,7 +199,7 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false 
           <ScanForm />
         </section>
       ) : (
-        <Upsell verkoop={verkoop} cijfer={scan.cijfer} hostnaam={scan.hostnaam} scanId={scan.id} aantalProblemen={problems.filter((f) => f.ernst !== 'info').length} />
+        <Upsell verkoop={verkoop} cijfer={scan.cijfer} hostnaam={scan.hostnaam} scanId={scan.id} aantalProblemen={oplosbaar.filter((f) => f.ernst !== 'info').length} />
       )}
       {!voorbeeld && <BadgeBlok hostnaam={scan.hostnaam} cijfer={scan.cijfer} op={scan.klaar_op ?? scan.resultaat.meta.gescand_op} />}
 
@@ -219,7 +222,7 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false 
                 <span className={`ico ico-${f.ernst}`} aria-hidden="true">{ICO[f.ernst]}</span>
                 <span className="ttl">{f.titel}</span>
                 <Winst f={f} />
-                <span className="tag">{ERNST_LABEL[f.ernst]}</span>
+                <span className="tag">{f.regelt ? `Regelt ${f.regelt}` : ERNST_LABEL[f.ernst]}</span>
               </summary>
               <div className="body">
                 <h4>Waarom is dit belangrijk?</h4>

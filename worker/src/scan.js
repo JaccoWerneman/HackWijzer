@@ -52,9 +52,36 @@ async function dnssecEnabled(domain) {
   } catch { return null; }
 }
 
-async function caaPresent(domain) {
+async function caaRecords(domain) {
   // CAA geldt ook via bovenliggende domeinen, maar we kijken naar het domein zelf.
-  try { return (await resolver.resolveCaa(domain)).length > 0; } catch (e) { return e.code === 'ENODATA' ? false : null; }
+  try { return await resolver.resolveCaa(domain); } catch (e) { return e.code === 'ENODATA' ? [] : null; }
+}
+
+// Uitgevers die alle drie toegestaan moeten zijn, anders kan het certificaat niet vernieuwd worden.
+// Bron: https://help.shopify.com/en/manual/domains/ssl. Staat ook in web/lib/advies.ts (UITGEVERS), houd die gelijk.
+const CAA_NODIG = { shopify: ['letsencrypt.org', 'pki.goog', 'ssl.com'] };
+
+/** Welke uitgevers ontbreken in een bestaand CAA-record? Zonder issue-regel is er geen beperking. */
+export function caaMist(records, cms) {
+  const issue = (records || []).filter((r) => typeof r.issue === 'string').map((r) => r.issue.split(';')[0].trim().toLowerCase());
+  if (!issue.length || !CAA_NODIG[cms]) return null;
+  const mist = CAA_NODIG[cms].filter((u) => !issue.includes(u));
+  return mist.length ? { mist, nu: [...new Set(issue.filter(Boolean))] } : null;
+}
+
+/** Welk systeem draait er achter de site? Alleen op basis van wat de homepage laat zien. */
+export function herkenPlatform(headers, html) {
+  const h = (k) => String(headers[k] || '');
+  const cms = /wp-content\/|wp-includes\/|content=["']wordpress/i.test(html) ? 'wordpress'
+    : /cdn\.shopify\.com|shopify\.theme/i.test(html) || h('x-shopid') ? 'shopify'
+    : /static\.wixstatic\.com|x-wix/i.test(html) || h('x-wix-request-id') ? 'wix'
+    : /squarespace\.com|static1\.squarespace/i.test(html) ? 'squarespace'
+    : /content=["']joomla/i.test(html) || /\/media\/(jui|vendor\/joomla)/i.test(html) ? 'joomla'
+    : /content=["']drupal/i.test(html) || h('x-generator').match(/drupal/i) ? 'drupal'
+    : /\/_next\/static\//.test(html) ? 'nextjs' : null;
+  const sv = `${h('server')} ${h('x-powered-by')}`;
+  const server = h('x-vercel-id') ? 'vercel' : /netlify/i.test(sv) ? 'netlify' : /litespeed/i.test(sv) ? 'litespeed' : /apache/i.test(sv) ? 'apache' : /nginx|openresty/i.test(sv) ? 'nginx' : /iis/i.test(sv) ? 'iis' : null;
+  return { cms, server, via_cloudflare: Boolean(h('cf-ray')) };
 }
 
 let wpLatest = { at: 0, version: null };
@@ -270,6 +297,7 @@ export async function verzamelBasis(host, { onStep = () => {} } = {}) {
   onStep('Software herkennen');
   const sw = await detectSoftware(h, page.body || '');
   meta.software = sw.found;
+  meta.platform = herkenPlatform(h, page.body || '');
   if (sw.outdated.length) add('software.verouderd', sw.outdated.join('; '));
   if (sw.versionVisible) add('software.versie-zichtbaar', sw.found.filter((f) => f.versie).map((f) => `${f.naam} ${f.versie}`).join(', '));
   if (!sw.outdated.length) add('software.ok');
@@ -283,7 +311,7 @@ export async function verzamelBasis(host, { onStep = () => {} } = {}) {
   onStep('E-mail en domein controleren');
   const domain = baseDomain(host);
   const [spfTxt, dmarcTxt, dnssec, caa] = await Promise.all([
-    txt(domain), txt(`_dmarc.${domain}`, { nxIsEmpty: true }), dnssecEnabled(domain), caaPresent(domain),
+    txt(domain), txt(`_dmarc.${domain}`, { nxIsEmpty: true }), dnssecEnabled(domain), caaRecords(domain),
   ]);
   if (spfTxt) {
     const spf = spfTxt.find((t) => /^v=spf1/i.test(t));
@@ -297,7 +325,12 @@ export async function verzamelBasis(host, { onStep = () => {} } = {}) {
     add(p === 'none' || !p ? 'mail.dmarc-zwak' : 'mail.dmarc.ok', dmarc);
   }
   if (dnssec !== null) add(dnssec ? 'dns.dnssec.ok' : 'dns.dnssec');
-  if (caa !== null) add(caa ? 'dns.caa.ok' : 'dns.caa');
+  if (caa !== null) {
+    // Het record op het hoofddomein telt alleen zeker mee voor het hoofddomein en www.
+    const mist = [domain, `www.${domain}`].includes(host) ? caaMist(caa, meta.platform.cms) : null;
+    if (mist) add('dns.caa.mist', `Nu toegestaan: ${mist.nu.join(', ') || 'niemand'}. Ontbreekt: ${mist.mist.join(', ')}.`);
+    else add(caa.length ? 'dns.caa.ok' : 'dns.caa');
+  }
 
   // 5. Met en zonder www: werkt de andere variant ook, en stuurt die door naar hetzelfde adres?
   const alt = wwwVariant(host);

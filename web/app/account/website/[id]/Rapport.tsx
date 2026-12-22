@@ -4,7 +4,7 @@ import { agentOpdracht, berichtVoor, maakPlan, opVolgorde, type Bevinding, type 
 import { Gedaan, Kopieer, Printen } from '../../forms';
 
 const ERNST: Record<string, string> = { kritiek: 'Vandaag doen', hoog: 'Belangrijk', middel: 'Aanpakken', laag: 'Klein punt', info: 'Tip' };
-const WIE: Record<Wie, string> = { zelf: 'Kun je zelf', hosting: 'Voor je hostingpartij', webbouwer: 'Voor je webbouwer' };
+const WIE: Record<Wie, string> = { zelf: 'Kun je zelf', hosting: 'Voor je hostingpartij', webbouwer: 'Voor je webbouwer', platform: 'Regelt je platform' };
 const BETEKENIS: Record<string, string> = { A: 'Goed op orde', B: 'Kleine verbeterpunten', C: 'Een paar dingen om aan te pakken', D: 'Duidelijke zwakke plekken', E: 'Serieuze problemen', F: 'Direct actie nodig' };
 
 function Lekken({ f }: { f: Bevinding }) {
@@ -26,30 +26,34 @@ function Punt({ f, host, r, websiteId, gedaan }: { f: Bevinding; host: string; r
     <details className="finding" open={f.ernst === 'kritiek'}>
       <summary>
         <span className={`ico ico-${f.ernst}`} aria-hidden="true">{f.ernst === 'info' ? 'i' : '!'}</span>
-        <span className="ttl">{f.titel}<span className="kl-wie">{WIE[plan.wie]} · {plan.tijd}</span></span>
-        {w.punten > 0 && <span className="winst">+{w.punten} {w.punten === 1 ? 'punt' : 'punten'}{w.naar !== w.van ? ` → ${w.naar}` : ''}</span>}
-        <span className="tag">{ERNST[f.ernst]}</span>
+        <span className="ttl">{f.titel}<span className="kl-wie">{f.regelt ? `Regelt ${f.regelt}` : WIE[plan.wie]} · {plan.tijd}</span></span>
+        {!f.regelt && w.punten > 0 && <span className="winst">+{w.punten} {w.punten === 1 ? 'punt' : 'punten'}{w.naar !== w.van ? ` → ${w.naar}` : ''}</span>}
+        {!f.regelt && <span className="tag">{ERNST[f.ernst]}</span>}
       </summary>
       <div className="body">
         <p>{f.uitleg}</p>
         {f.detail && <div className="detail">{f.detail}</div>}
         <Lekken f={f} />
-        <h4>Zo los je het op</h4>
+        <h4>{f.regelt ? 'Wat kun je doen?' : 'Zo los je het op'}</h4>
         {plan.vooraf && <p className="kl-vooraf">{plan.vooraf}</p>}
-        <ol className="kl-stappen">{plan.stappen.map((s, i) => <li key={i}>{s}</li>)}</ol>
-        <h4>Is het gelukt?</h4>
+        {f.regelt ? <p>{plan.stappen[0]}</p> : <ol className="kl-stappen">{plan.stappen.map((s, i) => <li key={i}>{s}</li>)}</ol>}
+        {!f.regelt && <h4>Is het gelukt?</h4>}
         <p>{plan.controle}</p>
-        <div className="kl-punt-voet no-print">
-          <Gedaan websiteId={websiteId} sleutel={f.sleutel} start={gedaan} />
-          {f.sleutel !== 'lijkend.actief' && <Kopieer tekst={agentOpdracht(host, r, f.sleutel)} label="Kopieer voor AI-agent" className="kl-link" />}
-        </div>
+        {!f.regelt && (
+          <div className="kl-punt-voet no-print">
+            <Gedaan websiteId={websiteId} sleutel={f.sleutel} start={gedaan} />
+            {f.sleutel !== 'lijkend.actief' && <Kopieer tekst={agentOpdracht(host, r, f.sleutel)} label="Kopieer voor AI-agent" className="kl-link" />}
+          </div>
+        )}
       </div>
     </details>
   );
 }
 
 export function Rapport({ websiteId, host, r, checkId, gedaan }: { websiteId: string; host: string; r: VolledigRapport; checkId: string; gedaan: string[] }) {
-  const open = opVolgorde(r.findings);
+  const alles = opVolgorde(r.findings);
+  const open = alles.filter((f) => !f.regelt);
+  const vast = alles.filter((f) => f.regelt);
   const goed = r.findings.filter((f) => f.ok);
   const w = r.wijzigingen;
   const webbouwer = berichtVoor('webbouwer', host, r);
@@ -99,7 +103,15 @@ export function Rapport({ websiteId, host, r, checkId, gedaan }: { websiteId: st
           {open.map((f) => <Punt key={f.sleutel} f={f} host={host} r={r} websiteId={websiteId} gedaan={gedaan.includes(f.sleutel)} />)}
         </>
       )}
-      {open.length === 0 && <div className="notice"><p><strong>Netjes.</strong> We vonden geen punten om op te lossen.</p></div>}
+      {open.length === 0 && <div className="notice"><p><strong>Netjes.</strong> We vonden geen punten {vast.length ? 'die je zelf kunt oplossen' : 'om op te lossen'}.</p></div>}
+
+      {vast.length > 0 && (
+        <>
+          <h2>Dit regelt {vast[0].regelt}</h2>
+          <p>Hier kunnen jij en je webbouwer meestal niet bij. Deze punten tellen wel mee voor je cijfer, want we meten wat een bezoeker krijgt.</p>
+          {vast.map((f) => <Punt key={f.sleutel} f={f} host={host} r={r} websiteId={websiteId} gedaan={false} />)}
+        </>
+      )}
 
       {(r.meta.niet_gecontroleerd?.length ?? 0) > 0 && (
         <div className="notice warn"><p><strong>Dit konden we niet controleren</strong></p><ul>{r.meta.niet_gecontroleerd!.map((x) => <li key={x.wat}>{x.wat}</li>)}</ul></div>

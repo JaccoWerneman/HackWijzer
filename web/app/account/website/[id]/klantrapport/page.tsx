@@ -58,7 +58,7 @@ export default async function Page({ params, searchParams }: Props) {
 
         {open.length > 0 && <section>
           <h2>Wat aandacht vraagt</h2>
-          {open.map((f) => <div key={f.sleutel} className="kr-punt"><h3>{f.titel} <span>{ERNST[f.ernst]}</span></h3><p>{f.uitleg}</p></div>)}
+          {open.map((f) => <div key={f.sleutel} className="kr-punt"><h3>{f.titel} <span>{f.regelt ? `Regelt ${f.regelt}` : ERNST[f.ernst]}</span></h3><p>{f.uitleg}{f.regelt ? ` ${f.oplossing}` : ''}</p></div>)}
         </section>}
 
         <section><h2>Wat in orde is</h2><ul className="kl-ok kr-goed">{goed.map((f) => <li key={f.sleutel}>{f.titel}</li>)}</ul></section>
