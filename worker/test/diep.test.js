@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { raakt } from '../src/lekken.js';
+import { kernLek, raakt } from '../src/lekken.js';
 import { codeInHead } from '../src/bewijs.js';
 import { bestandslijst, herkenPlatform, lijkendeNamen, telSpf, vindScripts, vindWpOnderdelen, wijzigingen } from '../src/diep.js';
 import { CATALOG, GROUPS } from '../src/catalog.js';
@@ -74,4 +74,10 @@ test('catalogus is compleet', () => {
     assert.ok(GROUPS[c.groep], k);
     if (!c.ok) assert.ok(c.titel && c.uitleg && c.oplossing && c.ernst, k);
   }
+});
+
+test('lek in WordPress zelf krijgt de omschrijving van de bron als titel', () => {
+  const l = kernLek({ name: '6.4.1', source: [{ id: 'CVE-2025-1', description: '[en] Iets met XSS.' }], impact: { cvss: { score: '5.9' } } });
+  assert.deepEqual([l.titel, l.cve, l.score], ['Iets met XSS.', 'CVE-2025-1', 5.9]);
+  assert.equal(kernLek({ name: '6.4.1', source: [], impact: [] }).titel, '6.4.1');
 });

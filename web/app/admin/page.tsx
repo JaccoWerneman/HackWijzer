@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import QRCode from 'qrcode';
 import { db } from '@/lib/db';
-import { adminSecret, decrypt, encrypt, newTotpSecret, otpauthUrl } from '@/lib/beheer/crypto';
+import { adminSecret, decrypt, encrypt, newTotpSecret, otpauthUrl, sha256 } from '@/lib/beheer/crypto';
 import { anyAdmin, currentSession, type Sessie } from '@/lib/beheer/session';
 import {
   logoutAction, cancelScanAction, deleteScanAction, retryScanAction, removeBlockAction, endOtherSessionAction,
+  revokeInviteAction, removeAdminAction,
 } from './actions';
-import { SetupForm, LoginForm, CodeForm, TotpSetupForm, BlockForm, PasswordForm, NewCodesForm } from './forms';
+import { SetupForm, LoginForm, CodeForm, TotpSetupForm, BlockForm, PasswordForm, NewCodesForm, InviteForm, AcceptInviteForm } from './forms';
 import { Bezoekers } from './Bezoekers';
 import { Klanten } from './Klanten';
 import './beheer.css';
@@ -59,7 +60,25 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     );
   }
 
+  const sp = await searchParams;
   const s = await currentSession();
+  if (sp.uitnodiging && (!s || s.stap !== 'klaar')) {
+    const token = String(sp.uitnodiging).slice(0, 100);
+    const [inv] = await db()`select naam from hackwijzer.beheer_uitnodigingen
+      where token_hash = ${sha256(token)} and gebruikt_op is null and verloopt_op > now()`;
+    if (!inv) {
+      return (
+        <Shell title="Uitnodiging niet geldig">
+          <p>Deze uitnodiging is verlopen of al gebruikt. Vraag degene die je uitnodigde om een nieuwe link.</p>
+        </Shell>
+      );
+    }
+    return (
+      <Shell title="Welkom bij Beheer" intro={<p>Je bent uitgenodigd om mee te beheren. Kies je inloggegevens. Daarna koppel je een authenticator-app op je telefoon.</p>}>
+        <AcceptInviteForm token={token} />
+      </Shell>
+    );
+  }
   if (!s) {
     return (
       <Shell title="Inloggen bij Beheer">
@@ -104,7 +123,6 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     );
   }
 
-  const sp = await searchParams;
   const tab: Tab = (TABS.find(([k]) => k === sp.tab)?.[0] ?? 'overzicht') as Tab;
 
   return (
@@ -338,10 +356,40 @@ async function Beveiliging({ s }: { s: Sessie }) {
         {sessies.length > 1 && <form action={endOtherSessionAction}><input type="hidden" name="id" value="alle" /><button className="btn btn-ghost bh-small">Overal anders uitloggen</button></form>}
         <p className="bh-muted">Na 2 uur niets doen of 12 uur na inloggen moet je opnieuw inloggen.</p>
       </div>
+      <BeheerTeam s={s} />
       <div className="card">
         <h3>Wachtwoord wijzigen</h3>
         <PasswordForm />
       </div>
+    </div>
+  );
+}
+
+async function BeheerTeam({ s }: { s: Sessie }) {
+  const sql = db();
+  const team = await sql`select id, email, totp_aan, laatst_ingelogd_op from hackwijzer.beheerders order by aangemaakt_op`;
+  const open = await sql`select id, naam, verloopt_op from hackwijzer.beheer_uitnodigingen
+    where gebruikt_op is null and verloopt_op > now() order by aangemaakt_op desc`;
+  return (
+    <div className="card">
+      <h3>Wie kan in Beheer</h3>
+      <ul className="bh-sessions">
+        {team.map((b) => (
+          <li key={b.id}>
+            <span><b>{b.email}</b>{b.id === s.beheerder.id && <span className="bh-tag">jij</span>}<br />
+              <span className="bh-muted">{b.totp_aan ? `Laatst ingelogd ${when(b.laatst_ingelogd_op)}` : 'Moet de authenticator-app nog koppelen'}</span></span>
+            {b.id !== s.beheerder.id && <form action={removeAdminAction}><input type="hidden" name="id" value={b.id} /><button className="bh-link danger">Verwijderen</button></form>}
+          </li>
+        ))}
+        {open.map((u) => (
+          <li key={u.id}>
+            <span><b>Uitnodiging{u.naam ? ` voor ${u.naam}` : ''}</b><br /><span className="bh-muted">Nog niet gebruikt, geldig tot {when(u.verloopt_op)}</span></span>
+            <form action={revokeInviteAction}><input type="hidden" name="id" value={u.id} /><button className="bh-link danger">Intrekken</button></form>
+          </li>
+        ))}
+      </ul>
+      <p className="bh-muted">Iemand toevoegen? Maak een uitnodigingslink en stuur die zelf door. Die persoon kiest zelf een wachtwoord en koppelt een eigen authenticator-app. Iedereen in Beheer kan alles.</p>
+      <InviteForm />
     </div>
   );
 }
@@ -370,6 +418,10 @@ const ACTIES: Record<string, string> = {
   'beheer.scan_opnieuw': 'Scan opnieuw in de wachtrij',
   'beheer.blokkade_toegevoegd': 'Op blokkeerlijst gezet',
   'beheer.blokkade_verwijderd': 'Van blokkeerlijst gehaald',
+  'beheer.uitnodiging_gemaakt': 'Uitnodiging gemaakt',
+  'beheer.uitnodiging_ingetrokken': 'Uitnodiging ingetrokken',
+  'beheer.uitnodiging_gebruikt': 'Account aangemaakt via uitnodiging',
+  'beheer.beheerder_verwijderd': 'Beheerder verwijderd',
 };
 
 async function Logboek({ alleenBeheer }: { alleenBeheer: boolean }) {
