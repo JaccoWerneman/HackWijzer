@@ -7,6 +7,7 @@ import {
   logoutAction, cancelScanAction, deleteScanAction, retryScanAction, removeBlockAction, endOtherSessionAction,
 } from './actions';
 import { SetupForm, LoginForm, CodeForm, TotpSetupForm, BlockForm, PasswordForm, NewCodesForm } from './forms';
+import { Bezoekers } from './Bezoekers';
 import { Klanten } from './Klanten';
 import './beheer.css';
 
@@ -14,6 +15,7 @@ export const dynamic = 'force-dynamic';
 
 const TABS = [
   ['overzicht', 'Overzicht'],
+  ['bezoekers', 'Bezoekers'],
   ['scans', 'Scans'],
   ['klanten', 'Klanten'],
   ['blokkeren', 'Blokkeerlijst'],
@@ -121,6 +123,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           ))}
         </nav>
         {tab === 'overzicht' && <Overzicht />}
+        {tab === 'bezoekers' && <Bezoekers periode={sp.periode} />}
         {tab === 'scans' && <Scans q={sp.q} status={sp.status} />}
         {tab === 'klanten' && <Klanten />}
         {tab === 'blokkeren' && <Blokkeren />}
@@ -163,7 +166,7 @@ async function Overzicht() {
         <Stat label="Afgelopen 7 dagen" value={c.week} />
         <Stat label="Afgelopen 30 dagen" value={c.maand} />
         <Stat label="Verschillende sites (30 d)" value={c.domeinen} />
-        <Stat label="Verschillende bezoekers (30 d)" value={c.bezoekers} />
+        <Stat label="Verschillende aanvragers (30 d)" value={c.bezoekers} />
         <Stat label="In de wachtrij" value={c.wacht + c.bezig} note={c.bezig ? `${c.bezig} bezig` : undefined} />
         <Stat label="Mislukt (7 d)" value={c.mislukt} warn={c.mislukt > 0} href={c.mislukt ? '/admin?tab=scans&status=mislukt' : undefined} />
       </div>

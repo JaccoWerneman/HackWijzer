@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
 import { createHash } from 'node:crypto';
+import { telBezoek } from '@/lib/bezoek';
 import { db } from '@/lib/db';
 import { normalizeHost } from '@/lib/host';
 
@@ -29,7 +30,10 @@ export async function POST(req: NextRequest) {
     where hostnaam = ${host} and type = 'gratis' and status in ('wacht','bezig','klaar')
       and aangemaakt_op > now() - interval '1 hour'
     order by aangemaakt_op desc limit 1`;
-  if (recent) return NextResponse.json({ id: recent.id, hergebruikt: true });
+  if (recent) {
+    after(() => telBezoek(req, { soort: 'scan' }));
+    return NextResponse.json({ id: recent.id, hergebruikt: true });
+  }
 
   const [{ n }] = await sql`select count(*)::int as n from hackwijzer.scans
     where aanvrager_ip_hash = ${iph} and aangemaakt_op > now() - interval '1 hour'`;
@@ -39,6 +43,8 @@ export async function POST(req: NextRequest) {
 
   const [scan] = await sql`insert into hackwijzer.scans (hostnaam, aanvrager_ip_hash) values (${host}, ${iph}) returning id`;
   await sql`insert into hackwijzer.audit_log (actor, actie, doel, ip_hash) values ('bezoeker', 'scan.gratis', ${host}, ${iph})`;
+
+  after(() => telBezoek(req, { soort: 'scan' }));
 
   // Worker wakker maken (gratis Render-dienst slaapt na 15 minuten).
   if (process.env.WORKER_URL) {
