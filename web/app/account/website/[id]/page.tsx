@@ -2,9 +2,11 @@ import Link from 'next/link';
 import { db } from '@/lib/db';
 import { HERCONTROLE_DAGEN } from '@/lib/aanbod';
 import { magBestellen } from '@/app/bestellen/mag';
+import { bewakingVan, instellingenVan } from '@/lib/klant/bewaking';
 import { toegangTot } from '@/lib/klant/winkel';
 import { bewijsAction } from '../../actions';
 import { CheckKnop, Kopieer, Voortgang, WeghalenForm } from '../../forms';
+import { Bewaking } from './Bewaking';
 import { laadWebsite } from './laad';
 import { Rapport } from './Rapport';
 
@@ -38,13 +40,15 @@ function Bewijs({ w }: { w: Record<string, string> }) {
 export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ check?: string }> }) {
   const { id } = await params;
   const { check } = await searchParams;
-  const { website: w, rapport, checkId } = await laadWebsite(id, check);
+  const { klant, website: w, rapport, checkId } = await laadWebsite(id, check);
   const sql = db();
-  const [toegang, checks, taken, kanBestellen] = await Promise.all([
+  const [toegang, checks, taken, kanBestellen, bewaking, huis] = await Promise.all([
     toegangTot(id),
     sql`select id, status, cijfer, punten, fout, klaar_op, aangemaakt_op, automatisch from hackwijzer.scans where website_id = ${id} order by aangemaakt_op desc limit 60`,
     sql`select sleutel from hackwijzer.taken where website_id = ${id}`,
     magBestellen(),
+    bewakingVan(id),
+    instellingenVan(klant.id),
   ]);
   const laatste = checks[0];
   const bezig = laatste && (laatste.status === 'wacht' || laatste.status === 'bezig');
@@ -76,6 +80,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         )}
 
       {oud && <div className="notice"><p>Je bekijkt een ouder rapport. <Link href={`/account/website/${id}`}>Ga naar het nieuwste</Link></p></div>}
+      {w.bewijs_status === 'goed' && <Bewaking {...bewaking} />}
+      {rapport && huis.bureau && <p className="no-print"><Link href={`/account/website/${id}/klantrapport?check=${checkId}`} className="btn btn-ghost">Rapport voor je klant</Link></p>}
       {rapport && checkId && <Rapport websiteId={id} host={w.hostnaam} r={rapport} checkId={checkId} gedaan={taken.map((t) => t.sleutel as string)} />}
 
       {klaar.length > 1 && <>

@@ -2,6 +2,7 @@
 import { revalidatePath } from 'next/cache';
 import { audit, requireAdmin } from '@/lib/beheer/session';
 import { db } from '@/lib/db';
+import { bewakingAan } from '@/lib/klant/bewaking';
 import { maakInloglink } from '@/lib/klant/sessie';
 import { activeerBestelling, trekBestellingIn, UUID } from '@/lib/klant/winkel';
 
@@ -17,6 +18,18 @@ export async function terugbetaaldAction(fd: FormData) {
   const id = String(fd.get('id'));
   const b = UUID.test(id) ? await trekBestellingIn(id) : null;
   if (b) await audit(s.beheerder.email, 'beheer.bestelling_terugbetaald', String(b.nummer));
+  revalidatePath('/admin');
+}
+
+/** Rapport met eigen logo aan- of uitzetten voor een webbouwer. */
+export async function bureauAction(fd: FormData) {
+  const s = await requireAdmin();
+  const id = String(fd.get('id'));
+  if (!UUID.test(id) || !(await bewakingAan())) return;
+  const aan = fd.get('aan') === '1';
+  const [r] = await db()`insert into hackwijzer.klant_instellingen (klant_id, bureau) select id, ${aan} from hackwijzer.klanten where id = ${id}
+    on conflict (klant_id) do update set bureau = excluded.bureau, bijgewerkt_op = now() returning klant_id`;
+  if (r) await audit(s.beheerder.email, aan ? 'beheer.eigen_logo_aan' : 'beheer.eigen_logo_uit', id);
   revalidatePath('/admin');
 }
 

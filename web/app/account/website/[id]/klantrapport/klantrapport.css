@@ -1,0 +1,22 @@
+.kr-bericht { display: grid; gap: 8px; justify-items: start; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 16px; margin: 16px 0 32px; }
+.kr-bericht label { font-weight: 600; }
+.kr-bericht textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.kr-bericht .btn { border-radius: 6px; }
+.kr-toelichting { white-space: pre-wrap; overflow-wrap: anywhere; }
+.kr-kop { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.kr-naam { font-family: var(--font-head); font-size: 1.4rem; }
+.kr h1 { margin-bottom: 0; }
+.kr-host { font-size: 1.25rem; margin-top: 2px; overflow-wrap: anywhere; }
+.kr .big-grade { border-radius: 8px; }
+.kr-punt { border-top: 1px solid var(--line); padding: 12px 0; break-inside: avoid; }
+.kr-punt h3 { margin: 0 0 4px; font-size: 1.08rem; }
+.kr-punt h3 span { font-weight: 400; font-size: .88rem; color: var(--muted); margin-left: 8px; white-space: nowrap; }
+.kr-punt p { margin: 0; }
+.kr-goed { columns: 2; column-gap: 32px; } .kr-goed li { break-inside: avoid; }
+.kr-voet { border-top: 1px solid var(--line); margin-top: 32px; padding-top: 16px; font-size: .92rem; color: var(--muted); break-inside: avoid; }
+@media (max-width: 640px) { .kr-goed { columns: 1; } }
+@media print {
+  .kr { padding: 0; max-width: none; }
+  .kr .big-grade { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .kr h2 { break-after: avoid; }
+}

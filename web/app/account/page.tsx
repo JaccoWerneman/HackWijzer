@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { AANBOD, euro, type Product } from '@/lib/aanbod';
 import { db } from '@/lib/db';
 import { eisKlant } from '@/lib/klant/sessie';
+import { bewakingAan, instellingenVan, signalenVan } from '@/lib/klant/bewaking';
 import { BEDENKTIJD_DAGEN } from '@/lib/klant/winkel';
-import { meldingenAction, opzeggenAction, uitloggenAction } from './actions';
+import { meldingenAction, opzeggenAction, uitloggenAction, waarschuwingenAction } from './actions';
 import { AccountWegForm, ToevoegForm } from './forms';
 
 export const dynamic = 'force-dynamic';
@@ -24,7 +25,7 @@ function Verloop({ m }: { m: Meting[] }) {
 export default async function Page() {
   const k = await eisKlant();
   const sql = db();
-  const [sites, abos, bestellingen] = await Promise.all([
+  const [sites, abos, bestellingen, huis, signalen, kanWaarschuwen] = await Promise.all([
     sql`select w.id, w.hostnaam, w.bewijs_status, m.metingen, l.status as laatste_status,
         (select count(*)::int from jsonb_array_elements(r.resultaat->'findings') f where not (f->>'ok')::boolean and f->>'ernst' <> 'info') as punten_open,
         exists(select 1 from hackwijzer.bestellingen b where b.website_id = w.id and b.status = 'betaald' and b.herroepen_op is null) as besteld
@@ -38,6 +39,7 @@ export default async function Page() {
     sql`select id, nummer, hostnaam, product, bedrag_cent, status, aangemaakt_op, herroepen_op,
         (status = 'betaald' and herroepen_op is null and betaald_op > now() - make_interval(days => ${BEDENKTIJD_DAGEN})) as herroepbaar
       from hackwijzer.bestellingen where klant_id = ${k.id} order by aangemaakt_op desc limit 100`,
+    instellingenVan(k.id), signalenVan(k.id), bewakingAan(),
   ]);
 
   return (
@@ -59,6 +61,7 @@ export default async function Page() {
                 {nu ? <span className={`kl-cijfer g-${nu.cijfer}`}>{nu.cijfer}</span> : <span className="kl-cijfer kl-leeg" aria-label="nog geen cijfer">–</span>}
                 <span className="kl-site-tekst">
                   <strong>{w.hostnaam}</strong>
+                  {signalen.has(w.id) && <span className="kl-signaal">{signalen.get(w.id)}</span>}
                   <span>
                     {bezig ? 'De check loopt nu' : nu ? `${w.punten_open === 0 ? 'Geen open punten' : `${w.punten_open} ${w.punten_open === 1 ? 'punt' : 'punten'} open`} · gecontroleerd op ${datum(nu.op)}`
                       : !w.besteld ? 'Nog niet volledig gecontroleerd' : w.bewijs_status === 'goed' ? 'Klaar om te controleren' : 'Laat zien dat deze website van jou is'}
@@ -98,6 +101,12 @@ export default async function Page() {
       </>}
 
       <h2>Instellingen</h2>
+      {huis.bureau && <div className="kl-instelling"><span>{huis.naam ? `Klantrapporten staan op naam van ${huis.naam}.` : 'Zet je eigen naam en logo op klantrapporten.'}</span><Link href="/account/huisstijl" className="btn btn-ghost">{huis.naam ? 'Wijzig' : 'Stel in'}</Link></div>}
+      {kanWaarschuwen && <form action={waarschuwingenAction} className="kl-instelling">
+        <span>{huis.waarschuwingen ? 'Bij bewaking krijg je een mail bij een nieuw lek, een aflopend certificaat of domeinnaam, en als je site offline is.' : 'Je krijgt geen mail bij een nieuw lek, een aflopend certificaat of domeinnaam, of als je site offline is.'}</span>
+        <input type="hidden" name="aan" value={huis.waarschuwingen ? '0' : '1'} />
+        <button className="btn btn-ghost">{huis.waarschuwingen ? 'Zet uit' : 'Zet aan'}</button>
+      </form>}
       <form action={meldingenAction} className="kl-instelling">
         <span>{k.meldingen ? 'Je krijgt na elke automatische controle een mail.' : 'Je krijgt geen mail na een automatische controle.'}</span>
         <input type="hidden" name="aan" value={k.meldingen ? '0' : '1'} />

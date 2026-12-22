@@ -11,7 +11,7 @@ resolver.setServers(process.env.SCANNER_DNS?.split(',') || ['1.1.1.1', '8.8.8.8'
 
 const dev = () => process.env.SCANNER_DEV_SKIP_DNS === '1';
 
-function tlsProbe(host, addrs, opts = {}) {
+export function tlsProbe(host, addrs, opts = {}) {
   return new Promise((resolve) => {
     const sock = tls.connect({
       host, port: 443, servername: host,

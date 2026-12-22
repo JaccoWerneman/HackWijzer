@@ -401,6 +401,7 @@ const ACTIES: Record<string, string> = {
   'klant.herroepen': 'Klant maakte aankoop ongedaan',
   'beheer.bestelling_betaald': 'Bestelling op betaald gezet',
   'beheer.bestelling_terugbetaald': 'Bestelling op terugbetaald gezet',
+  'beheer.eigen_logo_aan': 'Rapport met eigen logo aangezet', 'beheer.eigen_logo_uit': 'Rapport met eigen logo uitgezet',
   'beheer.inloglink_gemaakt': 'Inloglink voor klant gemaakt',
   'beheer.aangemaakt': 'Beheerder aangemaakt',
   'beheer.ingelogd': 'Ingelogd',

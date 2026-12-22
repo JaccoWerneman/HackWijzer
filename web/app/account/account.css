@@ -75,3 +75,18 @@
   .kl-keuze { grid-template-columns: auto 1fr; } .kl-keuze-prijs { grid-column: 2; text-align: left; } .kl-keuze-prijs span { display: inline; margin-left: 6px; } .kl-korting { grid-column: 2; }
   .kl .finding summary { flex-wrap: wrap; } .kl .finding .ttl { flex-basis: 70%; } .kl .finding .body { padding-left: 16px; }
 }
+
+/* Bewaking en huisstijl */
+.kl-logo { display: block; max-width: 220px; max-height: 80px; object-fit: contain; object-position: left center; }
+.kl-form input[type=file] { border-color: var(--line); padding: 10px; }
+.kl-site-tekst .kl-signaal { display: block; color: #A3341F !important; font-weight: 600; }
+.kl-bewaking { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 0; margin: 20px 0; }
+.kl-bewaking h2 { margin: 0 0 10px; font-size: 1.35rem; }
+.kl-bewaking dl { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 28px; margin: 0; }
+.kl-bewaking dt { color: var(--muted); font-size: .92rem; } .kl-bewaking dd { margin: 0; font-weight: 600; }
+.kl-bewaking .mis dd { color: #A3341F; }
+.kl-bewaking details { margin-top: 14px; } .kl-bewaking summary { cursor: pointer; }
+.kl-alarm { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+.kl-alarm li { max-width: none; background: #F6EBC9; border-radius: 4px; padding: 12px 14px; overflow-wrap: anywhere; }
+.kl-alarm .form-note { display: block; margin: 4px 0 0; }
+@media (max-width: 640px) { .kl-bewaking dl { grid-template-columns: 1fr; } }

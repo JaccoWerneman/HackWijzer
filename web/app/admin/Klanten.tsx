@@ -4,7 +4,8 @@ import { betalingAangesloten } from '@/lib/betaling';
 import { db } from '@/lib/db';
 import { mailAan } from '@/lib/mail';
 import { InloglinkForm } from './InloglinkForm';
-import { betaaldAction, terugbetaaldAction } from './klant-actions';
+import { bewakingAan } from '@/lib/klant/bewaking';
+import { betaaldAction, bureauAction, terugbetaaldAction } from './klant-actions';
 
 const fmt = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'short', timeZone: 'Europe/Amsterdam' });
 const STATUS: Record<string, string> = { open: 'Niet betaald', betaald: 'Betaald', geannuleerd: 'Geannuleerd', terugbetaald: 'Terugbetaald' };
@@ -13,9 +14,10 @@ export async function Klanten() {
   const sql = db();
   const [t] = await sql`select to_regclass('hackwijzer.klanten') is not null as er`;
   if (!t.er) return <p>De tabellen voor klanten staan nog niet in de database. Draai eerst <code>db/006_klanten.sql</code>.</p>;
+  const metBureau = await bewakingAan();
   const [bestellingen, klanten, [c]] = await Promise.all([
     sql`select b.*, k.email from hackwijzer.bestellingen b left join hackwijzer.klanten k on k.id = b.klant_id order by (b.herroepen_op is not null and b.status = 'betaald') desc, b.aangemaakt_op desc limit 100`,
-    sql`select k.id, k.email, k.aangemaakt_op, k.laatst_ingelogd_op, (select string_agg(hostnaam, ', ' order by hostnaam) from hackwijzer.websites w where w.klant_id = k.id) as sites from hackwijzer.klanten k order by k.aangemaakt_op desc limit 100`,
+    sql`select k.id, k.email, k.aangemaakt_op, k.laatst_ingelogd_op, (select string_agg(hostnaam, ', ' order by hostnaam) from hackwijzer.websites w where w.klant_id = k.id) as sites, ${metBureau ? sql`coalesce((select i.bureau from hackwijzer.klant_instellingen i where i.klant_id = k.id), false)` : sql`false`} as bureau from hackwijzer.klanten k order by k.aangemaakt_op desc limit 100`,
     sql`select (select count(*)::int from hackwijzer.abonnementen where status in ('actief', 'opgezegd') and loopt_tot > now()) as abos,
       (select coalesce(sum(bedrag_cent), 0)::int from hackwijzer.bestellingen where status = 'betaald' and herroepen_op is null and betaald_op > now() - interval '30 days') as omzet`,
   ]);
@@ -58,9 +60,9 @@ export async function Klanten() {
       <h2>Klanten</h2>
       {klanten.length === 0 ? <p className="bh-empty">Nog geen klanten.</p> : (
         <div className="bh-table-wrap"><table className="bh-table">
-          <thead><tr><th>E-mailadres</th><th>Websites</th><th>Sinds</th><th>Laatst ingelogd</th><th>Inloglink</th></tr></thead>
+          <thead><tr><th>E-mailadres</th><th>Websites</th><th>Sinds</th><th>Laatst ingelogd</th><th>Eigen logo</th><th>Inloglink</th></tr></thead>
           <tbody>{klanten.map((k) => (
-            <tr key={k.id}><td>{k.email}</td><td>{k.sites ?? '–'}</td><td className="bh-nowrap">{fmt.format(k.aangemaakt_op)}</td><td className="bh-nowrap">{k.laatst_ingelogd_op ? fmt.format(k.laatst_ingelogd_op) : '–'}</td><td><InloglinkForm id={k.id} /></td></tr>
+            <tr key={k.id}><td>{k.email}</td><td>{k.sites ?? '–'}</td><td className="bh-nowrap">{fmt.format(k.aangemaakt_op)}</td><td className="bh-nowrap">{k.laatst_ingelogd_op ? fmt.format(k.laatst_ingelogd_op) : '–'}</td><td>{metBureau ? <form action={bureauAction}><input type="hidden" name="id" value={k.id} /><input type="hidden" name="aan" value={k.bureau ? '0' : '1'} />{k.bureau && 'Aan '}<button className="bh-link">{k.bureau ? 'Zet uit' : 'Zet aan'}</button></form> : 'Draai db/007'}</td><td><InloglinkForm id={k.id} /></td></tr>
           ))}</tbody>
         </table></div>
       )}

@@ -44,6 +44,9 @@ function kort(v) {
   };
 }
 
+/** Vaste naam voor een lek in een onderdeel, om te weten of de klant het al kent. */
+export const lekId = (o, l) => `${o.soort}/${o.slug}:${l.cve || l.titel}`;
+
 const ernstigsteEerst = (a, b) => (b.score || 0) - (a.score || 0);
 
 /** Bij WordPress zelf is de naam van een lek alleen het versienummer; de omschrijving staat bij de bron. */
