@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArtikelKaart } from '@/components/ArtikelKaart';
 import { SITE } from '@/lib/site';
 import { ScanForm } from '@/components/ScanForm';
+import { HeroGesplitst, HeroCentraal, HeroTekening } from '@/components/HeroVarianten';
 import { Vergelijking } from '@/components/Vergelijking';
 import { HERCONTROLE_DAGEN, verkoopAan } from '@/lib/aanbod';
 import { ARTICLES } from '@/lib/articles';
@@ -113,20 +114,10 @@ export default function Home() {
     mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.v, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   };
   return (
-    <div className="v3 var-a">
-      <section className="v3-hero">
-        <div className="wrap v3-hero-grid">
-          <div>
-            <h1>Hoe staat de beveiliging van je website <mark>ervoor?</mark></h1>
-            <p className="v3-lead">Vul je webadres in. Hackwijzer bekijkt in ongeveer een minuut wat iedere bezoeker van je site kan zien, en geeft je een cijfer van A tot F. Per punt staat erbij wat je kunt doen.</p>
-            <div id="scan" className="v3-form"><ScanForm autoFocus label="Scan starten" notitie={false} /></div>
-            <p className="v3-klein">Gratis en zonder account. We proberen niet in te breken en veranderen niets aan je site.</p>
-          </div>
-          <div className="v3-hero-beeld">
-            <Rapport />
-          </div>
-        </div>
-      </section>
+    <div className="v3 var-a" data-hero="1">
+      <div data-hv="1"><HeroGesplitst /></div>
+      <div data-hv="2"><HeroCentraal /></div>
+      <div data-hv="3"><HeroTekening /></div>
 
       <section className="wrap v3-sectie">
         <div className="v3-kolom-kop">

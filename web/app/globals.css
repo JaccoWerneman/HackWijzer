@@ -639,3 +639,88 @@ main:has(> .v3) + .site-foot { margin-top: 0; }
 .var-a .v3-verschil { transform: none; box-shadow: 0 18px 40px -28px rgba(27, 30, 34, .5); }
 .v3-twee > *, .v3-hero-grid > * { min-width: 0; }
 @media (max-width: 360px) { .v3-rapport-kop { flex-wrap: wrap; gap: 0 12px; } }
+
+/* ===== Hero-varianten (keuze 22 dec) ===== */
+[data-hero] > [data-hv] { display: none; }
+[data-hero="1"] > [data-hv="1"], [data-hero="2"] > [data-hv="2"], [data-hero="3"] > [data-hv="3"] { display: block; }
+.hv h1 { font-family: var(--font-head); font-weight: 600; font-size: clamp(2.2rem, 4.4vw, 3.3rem); line-height: 1.08; margin: 0 0 20px; letter-spacing: -0.01em; }
+.hv mark { background: none; color: inherit; }
+.hv-lead { font-size: 1.2rem; line-height: 1.55; margin: 0 0 26px; max-width: 42ch; }
+.hv-klein { font-size: .95rem; margin: 12px 0 0; color: var(--muted); }
+.hv-form .scan-form { max-width: 540px; flex-wrap: nowrap; gap: 6px; background: #fff; border: 1px solid #D6D0C2; border-radius: 12px; padding: 6px; box-shadow: 0 6px 20px -12px rgba(27, 30, 34, .35); }
+.hv-form .scan-form input { border: 0; font-size: 1.1rem; padding: 12px 12px; }
+.hv-form .scan-form .btn { border-radius: 8px; background: #0F3D2E; color: #fff; padding: 0 24px; white-space: nowrap; font-weight: 700; }
+.hv-form .scan-form .btn:hover { background: #0E7A57; color: #fff; }
+
+.hv-schaal { display: flex; gap: 4px; }
+.hv-schaal span { flex: 1; height: 30px; display: grid; place-items: center; color: #fff; font: 700 .95rem var(--font-head); border-radius: 4px; opacity: .35; }
+.hv-schaal span.actief { opacity: 1; transform: scaleY(1.2); box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1B1E22; }
+
+/* 1: gesplitst */
+.hv-1 { display: grid; grid-template-columns: 1fr 1fr; min-height: 560px; border-bottom: 1px solid var(--line); }
+.hv-1-links { display: flex; padding: 64px 48px 64px max(20px, calc(50vw - 520px)); }
+.hv-1-in { max-width: 520px; }
+.hv-1 mark { background: linear-gradient(transparent 62%, #F2C14E 62% 90%, transparent 90%); }
+.hv-1-rechts { background: #0F3D2E; display: grid; place-items: center; padding: 48px 40px; background-image: radial-gradient(#ffffff14 1.2px, transparent 1.2px); background-size: 22px 22px; }
+.hv-kaart { margin: 0; width: 100%; max-width: 420px; background: #fff; border-radius: 16px; padding: 22px; box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .55); color: var(--text); }
+.hv-kaart-kop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.hv-site { font-family: ui-monospace, Menlo, monospace; font-size: .92rem; }
+.hv-tag { font-size: .78rem; background: #F3EFE4; border-radius: 999px; padding: 3px 10px; color: var(--muted); }
+.hv-kaart-cijfer { display: flex; gap: 14px; align-items: center; margin-bottom: 16px; }
+.hv-kaart-cijfer .grade-pill { width: 64px; height: 64px; font-size: 2.1rem; border-radius: 14px; font-family: var(--font-head); }
+.hv-kaart-cijfer strong { display: block; font: 600 1.35rem var(--font-head); }
+.hv-kaart-cijfer span:not(.grade-pill) { color: var(--muted); }
+.hv-kaart .hv-schaal { margin-bottom: 18px; }
+.hv-punten { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
+.hv-punten li { display: flex; justify-content: space-between; gap: 12px; align-items: center; background: #FAF8F3; border-radius: 10px; padding: 11px 12px 11px 14px; border-left: 4px solid; font-size: 1rem; line-height: 1.35; max-width: none; }
+.hv-punten li.rood { border-left-color: #B91C1C; } .hv-punten li.oranje { border-left-color: #C2410C; }
+.hv-punten em { font-style: normal; font-weight: 700; color: var(--green-dark); white-space: nowrap; font-size: .95rem; }
+.hv-kaart figcaption { font-size: .95rem; }
+
+/* 2: centraal */
+.hv-2 { background: #E9F1EB; padding: 72px 0 64px; border-bottom: 1px solid var(--line); text-align: center; }
+.hv-2-in { display: flex; flex-direction: column; align-items: center; }
+.hv-2 h1 { max-width: 18ch; }
+.hv-2 mark { color: #0E7A57; }
+.hv-2 .hv-lead { margin-left: auto; margin-right: auto; }
+.hv-2 .hv-form { width: 100%; display: flex; justify-content: center; }
+.hv-2 .hv-form .scan-form { width: 100%; max-width: 620px; padding: 8px; }
+.hv-2-voorbeeld { margin-top: 44px; width: 100%; max-width: 900px; display: grid; grid-template-columns: 300px 1fr; gap: 20px; text-align: left; }
+.hv-2-cijfer { background: #fff; border-radius: 14px; padding: 18px; }
+.hv-2-cijfer p { margin: 12px 0 0; font-size: .95rem; color: var(--muted); }
+.hv-2-punten { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.hv-2-punten li { background: #fff; border-radius: 14px; padding: 16px; border-top: 5px solid; font-size: .98rem; line-height: 1.4; display: flex; flex-direction: column; gap: 6px; max-width: none; }
+.hv-2-punten li.rood { border-top-color: #B91C1C; } .hv-2-punten li.oranje { border-top-color: #C2410C; }
+.hv-2-punten em { font-style: normal; font-weight: 700; color: var(--green-dark); font-size: .9rem; }
+
+/* 3: tekening */
+.hv-3 { background: #173F31; color: #F6F1E4; padding: 64px 0 56px; }
+.hv-3-in { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.hv-3 h1 { color: #F6F1E4; }
+.hv-3 mark { color: #F2C14E; }
+.hv-3 .hv-lead { color: #DCE7DF; }
+.hv-3 .hv-klein { color: #B9CCC1; }
+.hv-3 .hv-form .scan-form { border-color: transparent; }
+.hv-3 .hv-form .scan-form .btn { background: #F2C14E; color: #1B1E22; }
+.hv-3 .hv-form .scan-form .btn:hover { background: #F7D27A; color: #1B1E22; }
+.hv-3-tekening { width: 100%; height: auto; display: block; }
+.hv-3-beeld p { margin: 8px 0 0; color: #DCE7DF; font-size: .95rem; text-align: center; }
+.hv-3-beeld a { color: #F2C14E; }
+
+@media (max-width: 900px) {
+  .hv-1 { grid-template-columns: 1fr; min-height: 0; }
+  .hv-1-links { justify-content: flex-start; padding: 40px 20px 32px; }
+  .hv-1-rechts { padding: 32px 20px; }
+  .hv-2-voorbeeld { grid-template-columns: 1fr; }
+  .hv-3-in { grid-template-columns: 1fr; gap: 24px; }
+  .hv-3-beeld { max-width: 420px; }
+}
+@media (max-width: 560px) {
+  .hv-form .scan-form { flex-wrap: wrap; }
+  .hv-form .scan-form input { flex-basis: 100%; }
+  .hv-form .scan-form .btn { flex: 1 1 100%; padding: 13px; }
+  .hv-2 { padding: 40px 0; }
+  .hv-2-punten { grid-template-columns: 1fr; }
+  .hv-3 { padding: 40px 0; }
+  .hv-lead { font-size: 1.08rem; }
+}
