@@ -31,7 +31,8 @@ export default function Page() {
       <p>We mogen scans weigeren of stoppen en de toegang beperken als we vermoeden dat Hackwijzer wordt misbruikt.</p>
 
       <h2>4. Rapporten</h2>
-      <p>Een rapport is alleen te zien voor wie de persoonlijke link heeft. Deel je die link, dan kan de ontvanger het rapport ook bekijken. Rapporten staan niet in zoekmachines en worden na 90 dagen verwijderd.</p>
+      <p>Een rapport is alleen te zien voor wie de persoonlijke link heeft. Deel je die link, dan kan de ontvanger het rapport ook bekijken. Rapporten staan niet in zoekmachines en worden na 90 dagen verwijderd. Gaf de laatste scan een A of B, dan zijn het webadres, het cijfer en de scandatum wel openbaar op te vragen via onze <a href="/badge">badge</a>. Wil je dat niet voor jouw website, mail ons dan.</p>
+      <p>De badge mag je alleen gebruiken op de website die gescand is, en niet als keurmerk of bewijs dat een site veilig is.</p>
 
       <h2>5. Aansprakelijkheid</h2>
       <p>Hackwijzer is een gratis dienst. Voor zover de wet dat toestaat, zijn we niet aansprakelijk voor schade die ontstaat door het gebruik van Hackwijzer of doordat je op een rapport hebt vertrouwd, zoals schade door een hack, gegevensverlies of gemiste inkomsten. Ook zijn we niet aansprakelijk als de dienst tijdelijk niet beschikbaar is.</p>

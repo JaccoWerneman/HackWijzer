@@ -491,6 +491,14 @@ main:has(> .h2-slot:last-of-type) + .site-foot { margin-top: 0; border-top: 1px 
   .article .short { font-size: 1.05rem; }
 }
 
+/* Badge voor op de eigen website */
+.badge-voorbeelden { display: flex; flex-wrap: wrap; gap: 16px; margin: 24px 0; }
+.badge-voorbeelden img, .badge-blok img { display: block; max-width: 100%; height: auto; }
+.badge-blok { border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 28px; margin: 36px 0; background: var(--soft); }
+.badge-blok h2 { margin-top: 0; }
+.badge-blok img { margin: 18px 0; }
+.badge-blok textarea { display: block; width: 100%; margin: 6px 0 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 10px; background: #fff; color: var(--text); resize: vertical; }
+
 /* ===== Voorpagina v3: rustig, als een keuringsrapport ===== */
 .v3 h1, .v3 h2, .v3 h3 { font-family: var(--font-head); letter-spacing: -0.005em; font-weight: 600; }
 .v3 h2 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); margin: 0 0 14px; }

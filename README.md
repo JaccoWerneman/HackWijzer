@@ -32,6 +32,10 @@ cd worker && npm test
 
 Alleen poort 80/443, hooguit ~10 verzoeken, geen interne IP-adressen (ook niet na doorverwijzingen), max 10 scans per IP per uur, 1 nieuwe scan per domein per uur, blocklist voor domeinen die bezwaar maken, rapporten 90 dagen bewaard en `noindex`.
 
+## Badge
+
+`/api/badge/<host>` geeft een SVG-badge, `/badge/<host>` is de pagina erachter en `/badge` legt hem uit. Alleen een A of B uit een scan van hooguit 90 dagen oud wordt getoond; anders is de badge een neutrale link naar de gratis check. De code staat in `web/lib/badge.ts` (database) en `web/lib/badge-beeld.ts` (plaatje en plakcode). Laat `rel="nofollow"` in de plakcode staan: Google ziet volgbare widgetlinks al snel als linkspam.
+
 ## Beheer (`/admin`)
 
 Inloggen met e-mail en wachtwoord, daarna altijd een code uit een authenticator-app (TOTP). Onderdelen: overzicht, scans (annuleren, opnieuw, verwijderen), blokkeerlijst, beveiliging (reservecodes, sessies, wachtwoord) en logboek.

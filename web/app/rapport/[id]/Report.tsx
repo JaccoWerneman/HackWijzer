@@ -7,6 +7,7 @@ import { Vergelijking } from '@/components/Vergelijking';
 import { winst } from '@/lib/cijfer';
 import { SITE } from '@/lib/site';
 import { Feedback } from './Feedback';
+import { BadgeBlok } from '@/components/BadgeBlok';
 
 type Finding = {
   sleutel: string; detail: string | null; groep: string; groep_titel: string; ok: boolean;
@@ -197,6 +198,7 @@ export function Report({ id, initial = null, voorbeeld = false }: { id: string; 
       ) : (
         <Upsell cijfer={scan.cijfer} hostnaam={scan.hostnaam} scanId={scan.id} aantalProblemen={problems.filter((f) => f.ernst !== 'info').length} />
       )}
+      {!voorbeeld && <BadgeBlok hostnaam={scan.hostnaam} cijfer={scan.cijfer} op={scan.klaar_op ?? scan.resultaat.meta.gescand_op} />}
 
       <h2 style={{ marginTop: '1.6em' }}>Alle resultaten van de gratis scan</h2>
 
