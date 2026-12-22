@@ -35,7 +35,7 @@ Staat klaar achter de schakelaar `VERKOOP_AAN`. Zolang die uit staat, zien bezoe
 - **Prijzen en aanbod:** `web/lib/aanbod.ts`, nergens anders.
 - **Bestelling:** `/bestellen` maakt klant, website en bestelling (status `open`). `activeerBestelling()` in `web/lib/klant/winkel.ts` geeft toegang. Die wordt nu met de hand aangeroepen op `/admin?tab=klanten`; straks door de betaalprovider. Wat er nog moet, staat bovenin `web/lib/betaling.ts`.
 - **Inloggen:** eenmalige link per mail, 30 minuten geldig. Alleen hashes van links en sessies staan in de database.
-- **Bewijs van eigendom:** TXT-record op `_hackwijzer.<domein>`, bestand `/.well-known/hackwijzer.txt` of meta-tag in de head (`worker/src/bewijs.js`). De worker controleert dit vlak voor elke check opnieuw.
+- **Bewijs van eigendom:** TXT-record op `_hackwijzer.<domein>`, bestand `/.well-known/hackwijzer.txt` of meta-tag in de head (`worker/src/bewijs.js`). De worker controleert dit vlak voor elke check opnieuw. Uitzondering: een eigen website van Hackwijzer kun je alleen rechtstreeks in de database bevestigen met `bewijs_status = 'goed'` en `bewijs_methode = 'beheer'`. Doe dit nooit voor een klant.
 - **Check:** `worker/src/diep.js`. Alleen lezen, geen inlogpogingen, nooit de inhoud van gevonden bestanden bewaren. Bronnen voor bekende lekken: `worker/src/lekken.js`. Is een bron niet bereikbaar, dan staat dat in het rapport en telt een punt niet als opgelost.
 - **Stappenplan en AI-opdracht:** `web/lib/stappenplan.ts`. Tekst van de gescande site gaat eerst door `veilig()`, zodat een site geen instructies in de AI-opdracht kan zetten.
 - **Bewaking:** de worker zet zelf checks klaar voor lopende abonnementen. `web/vercel.json` maakt hem elke ochtend wakker.

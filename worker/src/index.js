@@ -30,7 +30,10 @@ async function volledigeCheck(scan, onStep) {
     from hackwijzer.websites w where w.id = ${scan.website_id} and w.hostnaam = ${scan.hostnaam}`;
   if (!w) throw new UserError('Deze website staat niet meer in een account.');
   if (w.geblokkeerd) throw new UserError('Deze website staat op de lijst met sites die we niet scannen.');
-  const b = await controleerBewijs(w.hostnaam, w.bewijs_code);
+  // Methode 'beheer': eigen website van Hackwijzer, met de hand bevestigd in de database. Voor klanten bestaat deze weg niet:
+  // de site en de worker zetten deze waarde zelf nooit, en een klik op "Controleer" wist hem weer.
+  const eigen = w.bewijs_status === 'goed' && w.bewijs_methode === 'beheer';
+  const b = eigen ? { ok: true, methode: 'beheer' } : await controleerBewijs(w.hostnaam, w.bewijs_code);
   if (!b.ok) {
     if (!b.onzeker) await sql`update hackwijzer.websites set bewijs_status = 'mislukt', bewijs_melding = ${b.melding} where id = ${w.id}`;
     throw new UserError(b.onzeker ? b.melding : 'Het bewijs dat deze website van jou is, staat er niet meer. Zet de code terug en probeer het opnieuw.');
