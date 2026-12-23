@@ -33,14 +33,25 @@ const REGELS: [string, Cel, Cel, Cel][] = [
   ['Mail als je certificaat of domeinnaam bijna verloopt', false, MAAND, true],
 ];
 
+// Voor de voorpagina: dezelfde beloftes, samengevat. De hele lijst staat op /voorbeeld en onder elk rapport.
+const KORT: [string, Cel, Cel, Cel][] = [
+  alles('Cijfer van A tot F, met uitleg per punt'),
+  alles('Slotje, instellingen, zichtbare software, mail en domein'),
+  betaald('Bekende lekken in je plugins, thema en CMS (zoals WordPress)'),
+  betaald('Openstaande bestanden, beheerpagina’s en vergeten testsites'),
+  betaald('Stappenplan per probleem voor jouw platform'),
+  ['Automatisch opnieuw gecontroleerd', false, 'Eén keer', 'Elke maand of 2 weken'],
+  ['Mail bij een nieuw lek, storing, hack of nepsite', false, MAAND, true],
+];
+
 const Ja = () => <span className="vk ja" role="img" aria-label="zit erin">✓</span>;
 const Vak = ({ v }: { v: Cel }) => (typeof v === 'string' ? <span className="vgl-tekst">{v}</span> : v ? <Ja /> : <Nee />);
 const Nee = () => <span className="vk nee" role="img" aria-label="zit er niet in">–</span>;
 
-export function Vergelijking({ knoppen = false, verkoop = false }: { knoppen?: boolean; binnenkort?: boolean; /** staat de verkoop aan? */ verkoop?: boolean }) {
+export function Vergelijking({ knoppen = false, verkoop = false, kort = false }: { knoppen?: boolean; binnenkort?: boolean; /** staat de verkoop aan? */ verkoop?: boolean; /** samengevatte lijst voor de voorpagina */ kort?: boolean }) {
   return (
     <>
-    <div className="vgl" role="table" aria-label="Gratis scan, volledige check en bewaking vergeleken">
+    <div id="vergelijking" className="vgl" role="table" aria-label="Gratis scan, volledige check en bewaking vergeleken">
       <div className="vgl-rij vgl-kop" role="row">
         <span role="columnheader" className="vgl-regel">Wat je krijgt</span>
         <span role="columnheader" className="vgl-plan">
@@ -59,7 +70,7 @@ export function Vergelijking({ knoppen = false, verkoop = false }: { knoppen?: b
           <span className="vgl-badge">{verkoop ? 'Aanrader' : 'Aanrader · binnenkort'}</span>
         </span>
       </div>
-      {REGELS.map(([t, gratis, volledig, bewaking]) => (
+      {(kort ? KORT : REGELS).map(([t, gratis, volledig, bewaking]) => (
         <div key={t} className={`vgl-rij${gratis ? '' : ' extra'}`} role="row">
           <span role="cell" className="vgl-regel">{t}</span>
           <span role="cell" className="vgl-cel"><Vak v={gratis} /></span>
@@ -76,7 +87,11 @@ export function Vergelijking({ knoppen = false, verkoop = false }: { knoppen?: b
         </div>
       )}
     </div>
-    <p className="form-note vgl-noot">Bij de <strong>volledige check</strong> zit de eerste maand bewaking gratis. Die start bij je eerste check en stopt vanzelf. <strong>Bewaking per maand</strong> start na een volledige check en is per maand opzegbaar. <strong>Bewaking per jaar</strong> is inclusief de volledige check, controleert elke twee weken en scheelt je {JAAR_KORTING}%.</p>
+    {kort ? (
+      <p className="form-note vgl-noot">Bij de volledige check zit de eerste maand bewaking gratis. Die stopt vanzelf. <Link href="/voorbeeld#vergelijking">Bekijk alle verschillen</Link></p>
+    ) : (
+      <p className="form-note vgl-noot">Bij de <strong>volledige check</strong> zit de eerste maand bewaking gratis. Die start bij je eerste check en stopt vanzelf. <strong>Bewaking per maand</strong> start na een volledige check en is per maand opzegbaar. <strong>Bewaking per jaar</strong> is inclusief de volledige check, controleert elke twee weken en scheelt je {JAAR_KORTING}%.</p>
+    )}
     </>
   );
 }
