@@ -36,6 +36,7 @@ function groepen(verkoop: boolean): Groep[] {
         <p>De gratis scan bekijkt de buitenkant van je site. De volledige check zoekt ook naar bekende lekken in je plugins, bestanden die per ongeluk openstaan, vergeten testsites en domeinnamen die op de jouwe lijken.</p>
         <p>Per probleem krijg je een stappenplan voor jouw systeem, zoals WordPress of Shopify.</p>
       </>],
+      ['Wanneer krijg ik een account?', <p key="a">Als je de volledige check of bewaking bestelt. In je account staan je websites en rapporten bij elkaar. Inloggen gaat met een link in je mail, dus je hoeft geen wachtwoord te onthouden. Voor de gratis scan heb je geen account nodig.</p>],
       ['Hoe bewijs ik dat de website van mij is?', <>
         <p>Je krijgt een code in je account. Die zet je op één van deze drie plekken:</p>
         <ul>
