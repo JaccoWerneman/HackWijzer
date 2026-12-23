@@ -43,7 +43,7 @@ export default function Page() {
         <li><strong>Elke maand een volledige check</strong> van elke website, met een stappenplan per punt.</li>
         <li><strong>Een rapport met je eigen logo.</strong> Je klant krijgt een pdf in gewone taal met jouw naam, logo en contactgegevens: het cijfer, wat er is opgelost en wat aandacht vraagt. Technische details die niet op straat horen, laten we weg.</li>
         <li><strong>Al je klantsites in één overzicht,</strong> met het cijfer en het verloop per site.</li>
-        <li><strong>Een mail als er iets misgaat:</strong> een nieuw lek in gebruikte software, een site die offline is, of een certificaat of domeinnaam die bijna verloopt.</li>
+        <li><strong>Een mail als er iets misgaat:</strong> een nieuw lek in gebruikte software, een site die offline is, iets vreemds op de voorpagina, een nieuwe domeinnaam die op die van je klant lijkt, of een certificaat of domeinnaam die bijna verloopt.</li>
       </ul>
       <p>Voor elke website is een simpel bewijs nodig dat jij hem beheert. Beheer je meerdere sites en wil je meedenken of als eerste meedoen? <a href={mail}>Mail ons</a> en zet erbij hoeveel sites je ongeveer beheert.</p>
 

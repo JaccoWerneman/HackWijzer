@@ -41,10 +41,14 @@ Staat klaar achter de schakelaar `VERKOOP_AAN`. Zolang die uit staat, zien bezoe
 - **Bewaking:** de worker zet zelf checks klaar voor lopende abonnementen. `web/vercel.json` maakt hem elke ochtend wakker.
 
 - **Waarschuwingen tussendoor:** `worker/src/bewaking.js`, alleen bij een lopend abonnement. Online elke 10 minuten (melding na 3 mislukte pogingen), certificaat, domeinnaam (`worker/src/rdap.js`) en nieuwe lekken twee keer per dag. Elke gebeurtenis is één rij in `meldingen`; daardoor gaat er nooit twee keer dezelfde mail uit. Een lek is pas nieuw als het niet in `meta.lek_ids` van de laatste volledige check staat. Tests met database: `TEST_DATABASE_URL=... npm test`.
+- **Hackalarm:** `worker/src/hackalarm.js`. Twee keer per dag de voorpagina, bezocht alsof je uit Google komt, vergeleken met `bewaking.basis` (de stand bij het begin). Pas na twee keer kijken een melding. Klikt de klant op "Dit klopt", dan komt de sleutel in `bewaking.goedgekeurd`. Met `WEBRISK_KEY` bij de worker kijken we ook of Google de site als gevaarlijk ziet (Web Risk, 100.000 opvragingen per maand gratis). Gebruik nooit de Safe Browsing API: die is niet voor commercieel gebruik.
+- **Nepsite-alarm:** één keer per dag dezelfde lijst lijkende namen als in de volledige check. Alleen namen die eerder zijn bekeken en toen niet bestonden, geven een melding.
+- **Gratis eerste maand:** `startProefmaand()` in `web/lib/klant/winkel.ts` maakt bij de eerste check een abonnement met `proef = true`. Eén keer per website; het stopt vanzelf en de klant krijgt vijf dagen ervoor een mail.
+- **Voorproefje in het gratis rapport:** `voorproef()` in `worker/src/onderdelen.js`. Alleen aantallen, nooit namen van plugins: iedereen kan elke site gratis scannen.
 - **Wakker blijven:** de gratis Render-dienst slaapt na 15 minuten. Zolang er een abonnement loopt, houdt de worker zichzelf wakker via `RENDER_EXTERNAL_URL` (zet Render zelf). Dat past net in de 750 gratis uren per maand, als er geen andere gratis dienst in dezelfde workspace draait. Neem een betaalde dienst zodra er klanten zijn.
 - **Rapport met eigen logo:** per klant aan te zetten op `/admin?tab=klanten`. De klant stelt naam en logo in op `/account/huisstijl` en vindt per website de knop "Rapport voor je klant".
 
-Aanzetten: draai `db/006_klanten.sql` en `db/007_bewaking.sql`, zet `RESEND_API_KEY` en `MAIL_VAN` in Vercel en Render, sluit de betaling aan en zet `VERKOOP_AAN=1`. Rapporten van volledige checks staan alleen in het account, nooit op `/rapport/<id>`.
+Aanzetten: draai `db/006_klanten.sql`, `db/007_bewaking.sql` en `db/008_uitbreiding.sql`, zet `RESEND_API_KEY` en `MAIL_VAN` in Vercel en Render, sluit de betaling aan en zet `VERKOOP_AAN=1`. Rapporten van volledige checks staan alleen in het account, nooit op `/rapport/<id>`.
 
 ## Grenzen van de gratis scan
 

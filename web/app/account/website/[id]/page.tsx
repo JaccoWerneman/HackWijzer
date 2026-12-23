@@ -80,6 +80,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         )}
 
       {oud && <div className="notice"><p>Je bekijkt een ouder rapport. <Link href={`/account/website/${id}`}>Ga naar het nieuwste</Link></p></div>}
+      {toegang.proef && <div className="notice"><p>Je hebt een maand gratis bewaking, tot {datum(toegang.tot!)}. Daarna stopt die vanzelf.{kanBestellen && <> <Link href={`${bestel}&product=maand`}>Ga door met bewaking</Link></>}</p></div>}
       {w.bewijs_status === 'goed' && <Bewaking {...bewaking} />}
       {rapport && huis.bureau && <p className="no-print"><Link href={`/account/website/${id}/klantrapport?check=${checkId}`} className="btn btn-ghost">Rapport voor je klant</Link></p>}
       {rapport && checkId && <Rapport websiteId={id} host={w.hostnaam} r={rapport} checkId={checkId} gedaan={taken.map((t) => t.sleutel as string)} />}

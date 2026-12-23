@@ -12,6 +12,16 @@ export async function bewakingAan() {
   return tabellen;
 }
 
+/** Hetzelfde voor db/008_uitbreiding.sql: hackalarm, nepsite-alarm en de gratis eerste maand. */
+let uitbreiding = false;
+export async function uitbreidingAan() {
+  if (!uitbreiding) {
+    const [r] = await db()`select 1 from information_schema.columns where table_schema = 'hackwijzer' and table_name = 'abonnementen' and column_name = 'einde_gemaild_op'`;
+    uitbreiding = Boolean(r);
+  }
+  return uitbreiding;
+}
+
 export type Instellingen = { waarschuwingen: boolean; bureau: boolean; naam: string | null; contact: string | null; logo: string | null };
 
 /** logo is een data-URL, zodat hij ook in een pdf komt en nergens openbaar op te vragen is. */
@@ -23,14 +33,16 @@ export async function instellingenVan(klantId: string): Promise<Instellingen> {
   };
 }
 
-export type Soort = 'lek' | 'certificaat' | 'domein' | 'offline';
+export type Soort = 'lek' | 'certificaat' | 'domein' | 'offline' | 'gehackt' | 'nepsite';
 export type Melding = {
-  id: string; soort: Soort; titel: string; aangemaakt_op: Date; opgelost_op: Date | null;
-  detail: { soort?: string; slug?: string; naam?: string; versie?: string; lek?: Lek; tot?: string | null; sinds?: string; reden?: string };
+  id: string; sleutel: string; soort: Soort; titel: string; aangemaakt_op: Date; opgelost_op: Date | null;
+  detail: { soort?: string; slug?: string; naam?: string; versie?: string; lek?: Lek; tot?: string | null; sinds?: string; reden?: string; wat?: string; woorden?: string[]; mail?: boolean };
 };
 export type Stand = {
   online: boolean | null; online_gezien_op: Date | null; stuk_sinds: Date | null; cert_tot: Date | null;
   domein_tot: Date | null; domein_status: 'onbekend' | 'geen-datum' | 'goed' | 'opgezegd'; lekken_op: Date | null;
+  /** Leeg zolang de eerste controle nog niet is geweest. */
+  hack_op?: Date | null; google_op?: Date | null; nepsite_op?: Date | null; goedgekeurd?: string[];
 };
 
 export async function bewakingVan(websiteId: string): Promise<{ stand: Stand | null; meldingen: Melding[] }> {
@@ -39,7 +51,7 @@ export async function bewakingVan(websiteId: string): Promise<{ stand: Stand | n
   const [[stand], meldingen] = await Promise.all([
     sql`select b.* from hackwijzer.bewaking b where b.website_id = ${websiteId}
       and exists (select 1 from hackwijzer.abonnementen a where a.website_id = b.website_id and a.status in ('actief', 'opgezegd') and a.loopt_tot > now())`,
-    sql`select id, soort, titel, detail, aangemaakt_op, opgelost_op from hackwijzer.meldingen where website_id = ${websiteId}
+    sql`select id, sleutel, soort, titel, detail, aangemaakt_op, opgelost_op from hackwijzer.meldingen where website_id = ${websiteId}
       order by (opgelost_op is null) desc, aangemaakt_op desc limit 40`,
   ]);
   return { stand: (stand as Stand | undefined) ?? null, meldingen: meldingen as unknown as Melding[] };

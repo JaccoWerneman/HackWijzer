@@ -18,7 +18,8 @@ export async function Klanten() {
   const [bestellingen, klanten, [c]] = await Promise.all([
     sql`select b.*, k.email from hackwijzer.bestellingen b left join hackwijzer.klanten k on k.id = b.klant_id order by (b.herroepen_op is not null and b.status = 'betaald') desc, b.aangemaakt_op desc limit 100`,
     sql`select k.id, k.email, k.aangemaakt_op, k.laatst_ingelogd_op, (select string_agg(hostnaam, ', ' order by hostnaam) from hackwijzer.websites w where w.klant_id = k.id) as sites, ${metBureau ? sql`coalesce((select i.bureau from hackwijzer.klant_instellingen i where i.klant_id = k.id), false)` : sql`false`} as bureau from hackwijzer.klanten k order by k.aangemaakt_op desc limit 100`,
-    sql`select (select count(*)::int from hackwijzer.abonnementen where status in ('actief', 'opgezegd') and loopt_tot > now()) as abos,
+    sql`select (select count(*)::int from hackwijzer.abonnementen a where status in ('actief', 'opgezegd') and loopt_tot > now() and coalesce(to_jsonb(a)->>'proef', 'false') = 'false') as abos,
+      (select count(*)::int from hackwijzer.abonnementen a where status = 'actief' and loopt_tot > now() and to_jsonb(a)->>'proef' = 'true') as proef,
       (select coalesce(sum(bedrag_cent), 0)::int from hackwijzer.bestellingen where status = 'betaald' and herroepen_op is null and betaald_op > now() - interval '30 days') as omzet`,
   ]);
   const stand: [string, boolean, string][] = [
@@ -31,6 +32,7 @@ export async function Klanten() {
       <div className="bh-stats">
         {stand.map(([n, aan, uitleg]) => <div key={n} className={`bh-stat${aan ? '' : ' warn'}`}><span className="bh-stat-l">{n}</span><strong>{aan ? 'Staat aan' : 'Staat uit'}</strong>{!aan && <span className="bh-muted">{uitleg}</span>}</div>)}
         <div className="bh-stat"><span className="bh-stat-v">{c.abos}</span><span className="bh-stat-l">Lopende abonnementen</span></div>
+        <div className="bh-stat"><span className="bh-stat-v">{c.proef}</span><span className="bh-stat-l">Gratis eerste maand</span></div>
         <div className="bh-stat"><span className="bh-stat-v">{euro(c.omzet)}</span><span className="bh-stat-l">Omzet, 30 dagen</span></div>
       </div>
 

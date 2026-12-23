@@ -16,7 +16,7 @@ export const metadata: Metadata = { alternates: { canonical: '/' } };
 const faq = [
   { v: 'Is de scan echt gratis?', a: 'Ja. Je hebt geen account nodig en we vragen geen betaalgegevens.' },
   { v: 'Wanneer krijg ik een account?', a: 'Bij de volledige check of bewaking. Voor de gratis scan heb je geen account nodig.' },
-  { v: 'Zit ik vast aan bewaking?', a: 'Nee. Per maand zeg je op wanneer je wilt. Betaal je per jaar, dan stopt het na dat jaar vanzelf.' },
+  { v: 'Zit ik vast aan bewaking?', a: 'Nee. Per maand zeg je op wanneer je wilt. Betaal je per jaar, dan stopt het na dat jaar vanzelf. Ook de gratis eerste maand bij een volledige check stopt vanzelf.' },
   { v: 'Breken jullie in op mijn website?', a: 'Nee. De gratis scan kijkt alleen naar wat iedere bezoeker ook ziet: het certificaat, de instellingen die je server meestuurt en de software die zichtbaar is. We proberen niets uit en veranderen niets.' },
   { v: 'Mag ik ook de website van iemand anders scannen?', a: 'De gratis scan ziet alleen openbare informatie, net als een browser. Het rapport is privé: alleen wie de link heeft, kan het zien.' },
   { v: 'Betekent een A dat mijn site niet gehackt kan worden?', a: 'Nee. Een A betekent dat de zichtbare basis goed op orde is. Wat achter de schermen gebeurt, zoals wachtwoorden of fouten in de code, kan een buitenscan niet zien.' },
@@ -43,6 +43,8 @@ const dieper: [string, string, string][] = [
 const tussendoor: [string, string, string][] = [
   ['lekken', 'Een nieuw lek', 'Wordt er een lek bekend in een plugin, thema of script dat we op je site zagen, dan mailen we je wat je moet doen. Meestal binnen een dag nadat het op de openbare lijsten staat.'],
   ['instellingen', 'Je site is offline', 'We kijken elke tien minuten of je site het doet. Zo niet, dan mailen we je, en nog een keer als hij terug is.'],
+  ['testen', 'Er staat iets vreemds op je site', 'Elke dag bekijken we je voorpagina. Verschijnt er een onbekend script, reclame voor gokken of pillen, of een doorverwijzing naar een andere site, dan hoor je het.'],
+  ['domein', 'Een naam die op de jouwe lijkt', 'Oplichters maken soms een nepsite met bijna dezelfde naam. Zien we zo’n nieuwe domeinnaam, dan mailen we je.'],
   ['slotje', 'Je certificaat verloopt', 'Normaal verlengt het slotje zichzelf. Gebeurt dat niet, dan hoor je het voordat bezoekers een waarschuwing zien.'],
   ['domein', 'Je domeinnaam loopt af', 'Een mail als je domeinnaam bijna afloopt of als opgezegd te boek staat. Bij .nl is de einddatum niet openbaar en zien we alleen een opzegging.'],
 ];
@@ -143,7 +145,7 @@ export default function Home() {
         <div className="wrap v3-sectie v3-twee">
           <div>
             <h2>Je site volgen in je eigen account</h2>
-            <p>Bij de volledige check krijg je een account. Daar staan je websites en rapporten bij elkaar, vink je af wat je hebt gedaan en controleer je {HERCONTROLE_DAGEN} dagen lang opnieuw of het echt is opgelost.</p>
+            <p>Bij de volledige check krijg je een account. Daar staan je websites en rapporten bij elkaar, vink je af wat je hebt gedaan en controleer je {HERCONTROLE_DAGEN} dagen lang opnieuw of het echt is opgelost. De eerste maand bewaking krijg je erbij.</p>
             <p>Met bewaking gaat dat vanzelf door. We controleren je site elke maand, of elke twee weken bij een jaarabonnement, en mailen je wat er is veranderd.</p>
             <p>Inloggen gaat met een link in je mail. Je hoeft geen wachtwoord te onthouden.</p>
           </div>

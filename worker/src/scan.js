@@ -3,8 +3,11 @@ import tls from 'node:tls';
 import { Resolver } from 'node:dns/promises';
 import { CATALOG, GROUPS } from './catalog.js';
 import { fetchFollow, requestOnce, USER_AGENT } from './http.js';
-import { resolvePublic, pinnedLookup } from './safety.js';
+import { voorproef } from './onderdelen.js';
+import { baseDomain, resolvePublic, pinnedLookup } from './safety.js';
 import { grade } from './grade.js';
+
+export { baseDomain };
 
 export const resolver = new Resolver({ timeout: 4000, tries: 2 });
 resolver.setServers(process.env.SCANNER_DNS?.split(',') || ['1.1.1.1', '8.8.8.8']); // SCANNER_DNS alleen voor tests
@@ -28,10 +31,6 @@ export function tlsProbe(host, addrs, opts = {}) {
     sock.on('timeout', () => { sock.destroy(); resolve({ ok: false, error: 'timeout' }); });
     sock.on('error', (e) => resolve({ ok: false, error: e.code || e.message }));
   });
-}
-
-export function baseDomain(host) {
-  return host.replace(/^www\./, '');
 }
 
 // Geeft [] als er echt geen record is, en null als de DNS-opvraging zelf mislukte.
@@ -300,6 +299,7 @@ export async function verzamelBasis(host, { onStep = () => {} } = {}) {
   const sw = await detectSoftware(h, page.body || '');
   meta.software = sw.found;
   meta.platform = herkenPlatform(h, page.body || '');
+  meta.voorproef = voorproef(meta.platform.cms, page.body || '', page.url);
   if (sw.outdated.length) add('software.verouderd', sw.outdated.join('; '));
   if (sw.versionVisible) add('software.versie-zichtbaar', sw.found.filter((f) => f.versie).map((f) => `${f.naam} ${f.versie}`).join(', '));
   if (!sw.outdated.length) add('software.ok');

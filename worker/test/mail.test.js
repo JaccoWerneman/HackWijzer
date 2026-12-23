@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { checkMail, herstelMail, waarschuwingMail } from '../src/mail.js';
+import { checkMail, herstelMail, proefEindeMail, waarschuwingMail } from '../src/mail.js';
 
 test('de opmaak is in de worker en op de site gelijk', () => {
   const lees = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -15,6 +15,10 @@ test('elke mail heeft platte tekst en opmaak, met dezelfde link', () => {
     waarschuwingMail([{ ...basis, soort: 'offline', detail: { sinds: '2026-12-22T10:00:00Z', reden: 'Geen antwoord.' } }]),
     waarschuwingMail([{ ...basis, soort: 'certificaat', detail: { tot: '2099-01-01' } }]),
     waarschuwingMail([{ ...basis, soort: 'domein', detail: {} }]),
+    waarschuwingMail([{ ...basis, soort: 'nepsite', detail: { naam: 'aa.nl', mail: false } }]),
+    ...[{ wat: 'script', naam: 'b.nl' }, { wat: 'doorverwijzing', naam: 'b.nl' }, { wat: 'woorden', woorden: ['x', 'y'] }, { wat: 'japans' }, { wat: 'verstopt' }, { wat: 'google' }]
+      .map((detail) => waarschuwingMail([{ ...basis, soort: 'gehackt', titel: 'Titel', detail }])),
+    proefEindeMail({ ...basis, loopt_tot: '2027-01-22' }),
     herstelMail([{ ...basis, opgelost_op: '2026-12-22T11:00:00Z', detail: { sinds: '2026-12-22T10:00:00Z' } }]),
   ];
   for (const m of mails) {

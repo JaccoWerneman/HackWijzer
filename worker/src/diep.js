@@ -4,6 +4,7 @@
 import { randomBytes } from 'node:crypto';
 import { baseDomain, herkenPlatform, cmpVersion, latestWordPress, maakRapport, resolver, txt, verzamelBasis, wwwVariant } from './scan.js';
 import { fetchFollow, requestOnce } from './http.js';
+import { vindScripts, vindWpOnderdelen } from './onderdelen.js';
 import { jsLekken, lekId, wpCoreLekken, wpLekken, wpWinkel } from './lekken.js';
 
 const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -31,21 +32,9 @@ const MAIL_PARTIJ = [
   [/zoho/i, 'Zoho'], [/protonmail/i, 'Proton'], [/mx\.cloudflare/i, 'Cloudflare Email Routing'], [/antagonist|webhostingserver/i, 'Antagonist'], [/one\.com/i, 'one.com'], [/hostinger/i, 'Hostinger'],
 ];
 
-export { herkenPlatform };
+export { herkenPlatform, vindScripts, vindWpOnderdelen };
 
 /* ---------- Onderdelen uit de pagina's ---------- */
-
-export function vindWpOnderdelen(html) {
-  const uit = new Map();
-  const re = /\/wp-content\/(plugins|themes)\/([a-z0-9][a-z0-9._-]{0,80})\/([^"'\s<>)]*)/gi;
-  let m;
-  while ((m = re.exec(html))) {
-    const soort = m[1].toLowerCase() === 'plugins' ? 'plugin' : 'theme';
-    const slug = m[2].toLowerCase();
-    if (!uit.has(`${soort}/${slug}`)) uit.set(`${soort}/${slug}`, { soort, slug });
-  }
-  return [...uit.values()];
-}
 
 /** Versie uit de readme.txt van een plugin of de style.css van een thema. */
 export function leesVersie(soort, tekst) {
@@ -54,22 +43,6 @@ export function leesVersie(soort, tekst) {
 }
 
 const REST_PLUGINS = { 'contact-form-7': 'contact-form-7', yoast: 'wordpress-seo', wc: 'woocommerce', elementor: 'elementor', rankmath: 'seo-by-rank-math', wordfence: 'wordfence', 'really-simple-security': 'really-simple-ssl', jetpack: 'jetpack', redirection: 'redirection', litespeed: 'litespeed-cache', complianz: 'complianz-gdpr' };
-
-const JS_NPM = { jquery: 'jquery', bootstrap: 'bootstrap', angular: 'angular', angularjs: 'angular', lodash: 'lodash', moment: 'moment', vue: 'vue', dompurify: 'dompurify', handlebars: 'handlebars', swiper: 'swiper', axios: 'axios', 'jquery-ui': 'jquery-ui', select2: 'select2', underscore: 'underscore' };
-
-export function vindScripts(html, basis) {
-  const libs = new Map();
-  const partijen = new Set();
-  for (const m of html.matchAll(/<script\b[^>]*\ssrc=["']([^"']+)["']/gi)) {
-    let u;
-    try { u = new URL(m[1], basis); } catch { continue; }
-    if (baseDomain(u.hostname) !== baseDomain(new URL(basis).hostname)) partijen.add(u.hostname);
-    const pad = decodeURIComponent(u.pathname.replace(/%(?![0-9a-f]{2})/gi, '%25')).toLowerCase();
-    const l = pad.match(/(?:^|\/)([a-z][a-z0-9-]*?)(?:\.js)?(?:@|\/|-|\.)v?(\d+\.\d+\.\d+)(?=[/.]|$)/);
-    if (l && JS_NPM[l[1]]) libs.set(JS_NPM[l[1]], l[2]);
-  }
-  return { libs: [...libs].map(([naam, versie]) => ({ naam, versie })), partijen: [...partijen].sort() };
-}
 
 function interneLinks(html, origin, max = 4) {
   const uit = new Set();
@@ -141,7 +114,7 @@ export async function telSpf(record, haalTxt, gezien = new Set()) {
 const TESTNAMEN = ['test', 'staging', 'dev', 'acc', 'acceptatie', 'beta', 'demo', 'oud', 'old', 'nieuw', 'new', 'backup', 'temp', 'tijdelijk', 'preview', 'wp', 'website'];
 const OVERIG = ['shop', 'blog', 'portal', 'app', 'mijn', 'docs', 'help', 'status', 'mail', 'webmail', 'cloud', 'intranet'];
 
-async function vraag(type, naam) {
+export async function vraag(type, naam) {
   try { return await resolver.resolve(naam, type); } catch (e) { return ['ENOTFOUND', 'ENODATA'].includes(e.code) ? [] : null; }
 }
 
@@ -169,6 +142,22 @@ export function lijkendeNamen(domein) {
   }
   uit.delete(domein);
   return [...uit].filter((d) => /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.[a-z.]+$/.test(d)).slice(0, 60);
+}
+
+/** Welke lijkende namen zijn in gebruik? onzeker = namen waarvan de DNS-vraag mislukte. */
+export async function zoekLijkend(domein, { eigenIp, eigenNs } = {}) {
+  const ips = zet(eigenIp), servers = zet(eigenNs?.map((n) => n.toLowerCase()));
+  const onzeker = [], bekeken = lijkendeNamen(domein);
+  const gevonden = (await perStuk(bekeken, 8, async (naam) => {
+    const a = await vraag('A', naam);
+    if (a === null) { onzeker.push(naam); return null; }
+    if (!a.length) return null;
+    if (a.some((ip) => ips.has(ip))) return null; // komt op dezelfde server uit: van de klant zelf
+    const m = await vraag('MX', naam);
+    const n = await vraag('NS', naam);
+    return { naam, mail: Boolean(m?.some((x) => x.exchange && x.exchange !== '.')), zelfde_dns: Boolean(servers.size && n?.length && n.every((x) => servers.has(x.toLowerCase()))) };
+  })).filter(Boolean).sort((a, b) => Number(b.mail) - Number(a.mail));
+  return { gevonden, onzeker, bekeken };
 }
 
 /* ---------- Vergelijken met de vorige check ---------- */
@@ -381,16 +370,7 @@ export async function runDeepScan(host, { onStep = () => {}, vorige = null } = {
     }
 
     onStep('Zoeken naar domeinnamen die op de jouwe lijken');
-    const eigenNs = zet(ns?.map((n) => n.toLowerCase()));
-    const eigenIp = zet(meta.ip);
-    const gelijkend = (await perStuk(lijkendeNamen(domein), 8, async (naam) => {
-      const a = await vraag('A', naam);
-      if (!a?.length) return null;
-      if (a.some((ip) => eigenIp.has(ip))) return null; // komt op dezelfde server uit: van de klant zelf
-      const m = await vraag('MX', naam);
-      const n = await vraag('NS', naam);
-      return { naam, mail: Boolean(m?.some((x) => x.exchange && x.exchange !== '.')), zelfde_dns: Boolean(eigenNs.size && n?.length && n.every((x) => eigenNs.has(x.toLowerCase()))) };
-    })).filter(Boolean).sort((a, b) => Number(b.mail) - Number(a.mail));
+    const gelijkend = (await zoekLijkend(domein, { eigenIp: meta.ip, eigenNs: ns })).gevonden;
     if (gelijkend.length) add('lijkend.actief', gelijkend.map((g) => `${g.naam}${g.mail ? ' (kan mail versturen en ontvangen)' : ''}`).join(', '), gelijkend.slice(0, 25));
     else add('lijkend.ok');
   }

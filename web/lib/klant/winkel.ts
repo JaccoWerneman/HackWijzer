@@ -1,10 +1,11 @@
 import 'server-only';
 import { randomBytes } from 'node:crypto';
 import { db } from '@/lib/db';
-import { AANBOD, HERCONTROLE_DAGEN, type Product } from '@/lib/aanbod';
+import { AANBOD, HERCONTROLE_DAGEN, PROEF_CHECK_NA_DAGEN, type Product } from '@/lib/aanbod';
 import { stuurMail } from '@/lib/mail';
 import { maakMail } from '@/lib/mailopmaak';
 import { SITE } from '@/lib/site';
+import { uitbreidingAan } from './bewaking';
 import { maakInloglink } from './sessie';
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -45,6 +46,7 @@ export async function maakBestelling(klantId: string, host: string, product: Pro
  * tot die tijd kan het met de hand op /admin. Twee keer aanroepen heeft geen effect.
  */
 export async function activeerBestelling(id: string, betaalRef: string | null) {
+  const metProef = await uitbreidingAan();
   const klant = await db().begin(async (sql) => {
     const [b] = await sql`update hackwijzer.bestellingen set status = 'betaald', betaald_op = now(), betaal_ref = ${betaalRef}
       where id = ${id} and status = 'open' and klant_id is not null and website_id is not null returning *`;
@@ -59,6 +61,11 @@ export async function activeerBestelling(id: string, betaalRef: string | null) {
           bestelling_id = excluded.bestelling_id, product = excluded.product, status = 'actief', opgezegd_op = null,
           elke_dagen = least(hackwijzer.abonnementen.elke_dagen, excluded.elke_dagen),
           loopt_tot = greatest(hackwijzer.abonnementen.loopt_tot, now()) + ${duur}::interval`;
+      // Gaat iemand door na de gratis maand, dan is het vanaf nu een gewoon abonnement.
+      if (metProef) {
+        await sql`update hackwijzer.abonnementen set proef = false, volgende_check_op = least(volgende_check_op, now() + make_interval(days => elke_dagen))
+          where website_id = ${b.website_id} and status = 'actief' and proef`;
+      }
     }
     const [k] = await sql`select id, email from hackwijzer.klanten where id = ${b.klant_id}`;
     return { id: k.id as string, email: k.email as string, nummer: Number(b.nummer), hostnaam: b.hostnaam as string, product: b.product as Product, cent: b.bedrag_cent as number };
@@ -134,20 +141,28 @@ export async function trekBestellingIn(id: string) {
   });
 }
 
-export type Toegang = { mag: boolean; tot: Date | null; via: 'abonnement' | 'eenmalig' | null; bestellingId: string | null };
+export type Toegang = { mag: boolean; tot: Date | null; via: 'abonnement' | 'eenmalig' | null; bestellingId: string | null; /** de gratis eerste maand */ proef: boolean };
 
 export async function toegangTot(websiteId: string): Promise<Toegang> {
   const sql = db();
-  const [a] = await sql`select loopt_tot from hackwijzer.abonnementen where website_id = ${websiteId} and status in ('actief', 'opgezegd') and loopt_tot > now()`;
-  if (a) return { mag: true, tot: a.loopt_tot, via: 'abonnement', bestellingId: null };
+  const [a] = await sql`select * from hackwijzer.abonnementen where website_id = ${websiteId} and status in ('actief', 'opgezegd') and loopt_tot > now()`;
+  if (a) return { mag: true, tot: a.loopt_tot, via: 'abonnement', bestellingId: null, proef: a.proef === true };
   const [b] = await sql`select id, toegang_tot from hackwijzer.bestellingen where website_id = ${websiteId} and product = 'eenmalig' and status = 'betaald'
       and herroepen_op is null and (toegang_tot is null or toegang_tot > now()) order by toegang_tot nulls last limit 1`;
-  return b ? { mag: true, tot: b.toegang_tot, via: 'eenmalig', bestellingId: b.id } : { mag: false, tot: null, via: null, bestellingId: null };
+  return b ? { mag: true, tot: b.toegang_tot, via: 'eenmalig', bestellingId: b.id, proef: false } : { mag: false, tot: null, via: null, bestellingId: null, proef: false };
 }
 
 export function maakWorkerWakker() {
   if (!process.env.WORKER_URL) return Promise.resolve();
   return fetch(`${process.env.WORKER_URL.replace(/\/$/, '')}/wake`, { signal: AbortSignal.timeout(2500) }).then(() => {}, () => {});
+}
+
+/** Gratis eerste maand bewaking bij een volledige check. Eén keer per website, en hij stopt vanzelf. */
+async function startProefmaand(klantId: string, websiteId: string, bestellingId: string) {
+  if (!(await uitbreidingAan())) return;
+  await db()`insert into hackwijzer.abonnementen (klant_id, website_id, bestelling_id, product, elke_dagen, loopt_tot, volgende_check_op, proef)
+    select ${klantId}, ${websiteId}, ${bestellingId}, 'maand', ${AANBOD.maand.elkeDagen}, now() + interval '1 month', now() + make_interval(days => ${PROEF_CHECK_NA_DAGEN}), true
+    where not exists (select 1 from hackwijzer.abonnementen where website_id = ${websiteId}) on conflict do nothing`;
 }
 
 /** Zet een volledige check in de wachtrij, of geeft uitleg waarom het niet kan. */
@@ -162,7 +177,8 @@ export async function startCheck(klantId: string, websiteId: string): Promise<st
   if (n >= CHECKS_PER_DAG) return `Je hebt vandaag al ${CHECKS_PER_DAG} keer gecontroleerd. Morgen kan het weer.`;
   const rij = await sql`insert into hackwijzer.scans (type, hostnaam, website_id) values ('diep', ${w.hostnaam}, ${websiteId}) on conflict do nothing returning id`;
   if (rij.length && t.bestellingId) {
-    await sql`update hackwijzer.bestellingen set toegang_tot = now() + make_interval(days => ${HERCONTROLE_DAGEN}) where id = ${t.bestellingId} and toegang_tot is null`;
+    const [eerste] = await sql`update hackwijzer.bestellingen set toegang_tot = now() + make_interval(days => ${HERCONTROLE_DAGEN}) where id = ${t.bestellingId} and toegang_tot is null returning id`;
+    if (eerste) await startProefmaand(klantId, websiteId, eerste.id).catch((e) => console.error('proefmaand:', (e as Error).message));
   }
   await maakWorkerWakker();
   return null;

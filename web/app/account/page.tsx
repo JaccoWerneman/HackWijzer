@@ -81,8 +81,8 @@ export default async function Page() {
         <ul className="kl-lijst">
           {abos.map((a) => (
             <li key={a.id}>
-              <span><strong>{a.hostnaam}</strong><br />{a.elke_dagen === 14 ? 'Elke twee weken een controle' : 'Elke maand een controle'}. {a.status === 'opgezegd' ? `Opgezegd, loopt nog tot ${datum(a.loopt_tot)}.` : `Betaald tot ${datum(a.loopt_tot)}.`}</span>
-              {a.status === 'actief' && a.product === 'maand' && <form action={opzeggenAction}><input type="hidden" name="id" value={a.id} /><button className="kl-link">Opzeggen</button></form>}
+              <span><strong>{a.hostnaam}</strong><br />{a.proef ? `Gratis eerste maand, tot ${datum(a.loopt_tot)}. Stopt vanzelf.` : <>{a.elke_dagen === 14 ? 'Elke twee weken een controle' : 'Elke maand een controle'}. {a.status === 'opgezegd' ? `Opgezegd, loopt nog tot ${datum(a.loopt_tot)}.` : `Betaald tot ${datum(a.loopt_tot)}.`}</>}</span>
+              {a.status === 'actief' && a.product === 'maand' && !a.proef && <form action={opzeggenAction}><input type="hidden" name="id" value={a.id} /><button className="kl-link">Opzeggen</button></form>}
             </li>
           ))}
         </ul>
@@ -103,7 +103,7 @@ export default async function Page() {
       <h2>Instellingen</h2>
       {huis.bureau && <div className="kl-instelling"><span>{huis.naam ? `Klantrapporten staan op naam van ${huis.naam}.` : 'Zet je eigen naam en logo op klantrapporten.'}</span><Link href="/account/huisstijl" className="btn btn-ghost">{huis.naam ? 'Wijzig' : 'Stel in'}</Link></div>}
       {kanWaarschuwen && <form action={waarschuwingenAction} className="kl-instelling">
-        <span>{huis.waarschuwingen ? 'Bij bewaking krijg je een mail bij een nieuw lek, een aflopend certificaat of domeinnaam, en als je site offline is.' : 'Je krijgt geen mail bij een nieuw lek, een aflopend certificaat of domeinnaam, of als je site offline is.'}</span>
+        <span>{huis.waarschuwingen ? 'Bij bewaking krijg je een mail bij een nieuw lek, een aflopend certificaat of domeinnaam, als je site offline is, als er iets vreemds op verschijnt en bij een nieuwe domeinnaam die op de jouwe lijkt.' : 'Je krijgt tussendoor geen waarschuwingen, ook niet als je site offline is of er iets vreemds op verschijnt.'}</span>
         <input type="hidden" name="aan" value={huis.waarschuwingen ? '0' : '1'} />
         <button className="btn btn-ghost">{huis.waarschuwingen ? 'Zet uit' : 'Zet aan'}</button>
       </form>}
