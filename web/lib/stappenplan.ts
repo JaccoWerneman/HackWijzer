@@ -1,14 +1,14 @@
 // Stappenplan per bevinding, afgestemd op wat de volledige check over de site weet.
 // Twee vormen uit dezelfde bron: stappen voor een mens, en een opdracht (Markdown) voor een AI-agent.
 import { winst } from './cijfer';
-import { caaUitgevers, cmsNaam, regeltPlatform } from './advies';
+import { caaUitgevers, cmsNaam, DMARC_EIGEN_MAIL, heeftRua, KADER_UITLEG, regeltPlatform, type Kader } from './advies';
 
 export type Lek = { titel: string; cve: string | null; score: number | null; onopgelost: boolean; opgelost_in: string | null };
 export type Onderdeel = { soort: string; slug: string; naam?: string | null; versie?: string | null; nieuwste?: string | null; lekken?: Lek[]; reden?: string };
 export type Bevinding = {
   sleutel: string; detail: string | null; groep: string; groep_titel: string; ok: boolean;
   ernst: 'ok' | 'info' | 'laag' | 'middel' | 'hoog' | 'kritiek'; titel: string; uitleg: string | null; oplossing: string | null;
-  aftrek: number; plafond?: string | null; data?: unknown; regelt?: string;
+  aftrek: number; plafond?: string | null; data?: unknown; regelt?: string; kader?: Kader;
 };
 export type Platform = { cms: string | null; server: string | null; via_cloudflare: boolean; dns: string | null; mail: string | null };
 export type Wijzigingen = {
@@ -144,7 +144,8 @@ const PLANNEN: Record<string, (c: Ctx) => Plan> = {
   'hsts.ontbreekt': (c) => header(c, 'Strict-Transport-Security', 'max-age=31536000', 'Doe dit pas als je hele site via https werkt. Browsers onthouden deze instelling een jaar.'),
   'hsts.kort': (c) => header(c, 'Strict-Transport-Security', 'max-age=31536000'),
   'header.csp': (c) => {
-    const p = header(c, 'Content-Security-Policy', "frame-ancestors 'self'; object-src 'none'; base-uri 'self'", 'Deze korte versie is veilig om mee te beginnen. Een strengere versie kan delen van je site blokkeren en moet je eerst testen.');
+    const p = header(c, 'Content-Security-Policy', `frame-ancestors '${c.f.kader === 'deny' ? 'none' : 'self'}'; object-src 'none'; base-uri 'self'`,
+      `${c.f.kader ? `${KADER_UITLEG[c.f.kader]} ` : ''}Deze korte versie is veilig om mee te beginnen. Een strengere versie kan delen van je site blokkeren en moet je eerst testen.`);
     return { ...p, agent: { ...p.agent, doe: [...p.agent.doe, 'Wil de eigenaar verder, maak dan een strengere versie eerst als `Content-Security-Policy-Report-Only` en verzamel een week meldingen.'], stop: [...p.agent.stop, 'Je zou `script-src` toevoegen zonder alle scripts van de site (betalen, statistieken, chat, video) te hebben nagelopen.'] } };
   },
   'header.frame': (c) => header(c, 'X-Frame-Options', 'SAMEORIGIN', 'Wordt je site bewust in een andere site getoond, bijvoorbeeld een boekingsmodule bij een partner, dan werkt dat hierna niet meer.'),
@@ -187,8 +188,21 @@ const PLANNEN: Record<string, (c: Ctx) => Plan> = {
     [c.p.mail === 'Google Workspace' ? 'Ga in de Google-beheerconsole naar Apps, Google Workspace, Gmail, "E-mail verifiëren" en genereer een record.' : c.p.mail === 'Microsoft 365' ? 'Ga in Microsoft Defender naar "Email authentication settings", tabblad DKIM, en zet het aan voor je domein. Microsoft toont twee CNAME-records.' : 'Zoek in het paneel van je mailprovider naar DKIM en zet het aan.', 'Neem het record precies over in je DNS.', 'Ga terug naar je mailprovider en bevestig dat het record er staat.'],
     ['DKIM staat al aan onder een selector die wij niet kennen. Kijk in de kop van een verstuurde mail bij `DKIM-Signature`, achter `s=`.'], 'Verstuur een testmail en controleer in de kop op `dkim=pass`.'),
   'mail.dmarc': (c) => dnsPlan(c, `Voeg een TXT-record toe op \`_dmarc.${c.domein}\` met de waarde \`v=DMARC1; p=none; rua=mailto:<adres van de eigenaar>\`.`,
-    [`Voeg een TXT-record toe met de naam _dmarc en de waarde: v=DMARC1; p=none; rua=mailto:jouwadres@${c.domein}`, 'Vul bij rua een eigen mailadres in. Daar komen overzichten binnen van wie er namens jou mailt.', 'Komt al je eigen mail na twee tot vier weken goed door, verander p=none dan in p=quarantine. Pas dan houdt het nepmail tegen.'], ['SPF en DKIM werken nog niet. Begin dan niet met `p=quarantine` of `p=reject`, want dan kan echte mail verdwijnen.'], `dig +short TXT _dmarc.${c.domein}`),
-  'mail.dmarc-zwak': (c) => dnsPlan(c, `Verander \`p=none\` op \`_dmarc.${c.domein}\` in \`p=quarantine\`.`, ['Kijk eerst in de DMARC-overzichten of al je eigen mail goedgekeurd wordt.', 'Zoek het TXT-record _dmarc en verander p=none in p=quarantine.', 'Gaat het een maand goed, dan kun je naar p=reject.'], ['De overzichten laten nog eigen mail zien die wordt afgekeurd, of niemand heeft ze bekeken.'], `dig +short TXT _dmarc.${c.domein}`),
+    [`Voeg een TXT-record toe met de naam _dmarc en de waarde: v=DMARC1; p=none; rua=mailto:jouwadres@${c.domein}`, 'Vul bij rua een eigen mailadres in. Daar komen overzichten binnen van wie er namens jou mailt.', DMARC_EIGEN_MAIL, 'Komt al je eigen mail na twee tot vier weken goed door, verander p=none dan in p=quarantine. Pas dan houdt het nepmail tegen.'], ['SPF en DKIM werken nog niet. Begin dan niet met `p=quarantine` of `p=reject`, want dan kan echte mail verdwijnen.'], `dig +short TXT _dmarc.${c.domein}`),
+  'mail.dmarc-zwak': (c) => {
+    const rua = heeftRua(c.f.detail);
+    return dnsPlan(c,
+      rua ? `Lees eerst de DMARC-overzichten van de laatste twee tot vier weken. Wordt alle eigen mail goedgekeurd, verander dan \`p=none\` op \`_dmarc.${c.domein}\` in \`p=quarantine\`. Laat de rest van het record staan.`
+        : `Doe dit in twee stappen. Voeg nu alleen \`rua=mailto:<adres van de eigenaar>\` toe aan het record op \`_dmarc.${c.domein}\` en laat \`p=none\` staan. Verander \`p=none\` pas in \`p=quarantine\` als de overzichten twee tot vier weken laten zien dat alle eigen mail wordt goedgekeurd.`,
+      [
+        ...(rua ? ['Kijk in de DMARC-overzichten van de laatste twee tot vier weken of al je eigen mail wordt goedgekeurd. Ze gaan naar het adres achter rua.']
+          : [`Zoek het TXT-record _dmarc en maak er dit van: ${(c.f.detail || 'v=DMARC1; p=none').replace(/[;\s]+$/, '')}; rua=mailto:jouwadres@${c.domein}`, 'Vul bij rua een eigen mailadres in. Daar komen overzichten binnen van wie er namens jou mailt. Nu worden ze nergens heen gestuurd.', 'Wacht twee tot vier weken en kijk of al je eigen mail wordt goedgekeurd.']),
+        DMARC_EIGEN_MAIL,
+        'Is alles goedgekeurd? Verander dan p=none in p=quarantine.', 'Gaat dat een maand goed, dan kun je naar p=reject.',
+      ],
+      ['De overzichten laten nog eigen mail zien die wordt afgekeurd, of niemand heeft ze bekeken.', 'De eigenaar mailt zelf met een adres op dit domein vanuit bijvoorbeeld Gmail, iCloud of Outlook, en je weet niet of die dienst SPF of DKIM voor dit domein goed heeft staan.'],
+      `dig +short TXT _dmarc.${c.domein}`);
+  },
   'dns.dnssec': (c) => ({
     wie: 'zelf', tijd: '10 minuten',
     stappen: ['Log in bij de partij waar je je domeinnaam hebt gekocht.', 'Zoek bij je domein naar DNSSEC en zet het aan.', `Staat je DNS ergens anders${c.p.dns ? ` (wij zien ${c.p.dns})` : ''}? Zet het dan eerst daar aan en neem de gegevens over bij de verkoper van je domein.`], controle: OPNIEUW,
