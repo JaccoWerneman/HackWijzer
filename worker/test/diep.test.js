@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { kernLek, raakt } from '../src/lekken.js';
 import { codeInHead } from '../src/bewijs.js';
 import { bestandslijst, herkenPlatform, lijkendeNamen, telSpf, vindScripts, vindWpOnderdelen, wijzigingen } from '../src/diep.js';
+import { caaMist } from '../src/scan.js';
 import { CATALOG, GROUPS } from '../src/catalog.js';
 import { checkMail } from '../src/mail.js';
 
@@ -80,4 +81,15 @@ test('lek in WordPress zelf krijgt de omschrijving van de bron als titel', () =>
   const l = kernLek({ name: '6.4.1', source: [{ id: 'CVE-2025-1', description: '[en] Iets met XSS.' }], impact: { cvss: { score: '5.9' } } });
   assert.deepEqual([l.titel, l.cve, l.score], ['Iets met XSS.', 'CVE-2025-1', 5.9]);
   assert.equal(kernLek({ name: '6.4.1', source: [], impact: [] }).titel, '6.4.1');
+});
+
+test('CAA-record dat Shopify blokkeert wordt herkend', () => {
+  const le = { critical: 0, issue: 'letsencrypt.org' };
+  assert.deepEqual(caaMist([le], 'shopify'), { mist: ['pki.goog', 'ssl.com'], nu: ['letsencrypt.org'] });
+  assert.equal(caaMist([le, { critical: 0, issue: 'pki.goog; cansignhttpexchanges=yes' }, { critical: 0, issue: 'ssl.com' }], 'shopify'), null);
+  // Een lege waarde (;) blokkeert iedereen; alleen iodef beperkt niets; bij andere platforms weten we het niet zeker.
+  assert.deepEqual(caaMist([{ critical: 0, issue: ';' }], 'shopify').nu, []);
+  assert.equal(caaMist([{ critical: 0, iodef: 'mailto:a@b.nl' }], 'shopify'), null);
+  assert.equal(caaMist([le], 'wordpress'), null);
+  assert.equal(caaMist([], 'shopify'), null);
 });

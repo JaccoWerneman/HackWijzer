@@ -1073,7 +1073,7 @@ export const ARTICLES: Article[] = [
           { icoon: 'code', titel: <>HttpOnly</>, tekst: <p>Scripts op de pagina kunnen het cookie niet lezen, dus ook kwaadaardige code niet.</p> },
           { icoon: 'doorsturen', titel: <>SameSite=Lax</>, tekst: <p>Het cookie gaat meestal niet mee als een andere site iets bij jouw site opvraagt.</p> },
         ]} />
-        <p>Bij WordPress en de meeste webwinkelsoftware regelt je webbouwer dit in de instellingen of op de server.</p>
+        <p>Bij WordPress regelt je webbouwer dit in de instellingen of op de server. Heb je een winkel of site bij Shopify, Wix of Squarespace, dan zet het platform deze cookies en kun je ze meestal niet aanpassen.</p>
 
         <h2 id="aanzetten">Hoe zet je security headers aan?</h2>
         <p>Dat hangt af van waar je site draait. Dit deel is voor wie bij de serverinstellingen kan. Kun jij dat niet? Sla de code over en stuur het bericht hieronder.</p>
@@ -1128,7 +1128,7 @@ add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
         <KortAntwoord stappen={[
           <><strong>Controleer</strong> met een scan of ze aanstaan.</>,
           <><strong>Zet DNSSEC aan</strong> bij je domeinprovider, vaak met één knop.</>,
-          <><strong>Voeg een CAA-record toe:</strong> één regel in je DNS.</>,
+          <><strong>Voeg CAA-records toe:</strong> één regel per uitgever in je DNS.</>,
         ]}>
           <p>DNSSEC zorgt dat bezoekers van jouw domeinnaam niet ongemerkt naar een vals adres worden gestuurd. Een CAA-record legt vast wie een certificaat (het slotje) voor jouw domein mag uitgeven. Allebei zijn ze gratis.</p>
         </KortAntwoord>
@@ -1172,20 +1172,22 @@ add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
         <Bericht onderwerp={<>DNSSEC en CAA voor mijn domein</>}>
           <p>Hoi,</p>
           <p>Staat DNSSEC aan voor mijn domein [jouwdomein.nl]? Zo niet, kunnen jullie het aanzetten?</p>
-          <p>Kunnen jullie ook een CAA-record toevoegen voor de partij die mijn certificaat uitgeeft, [bijvoorbeeld letsencrypt.org]?</p>
+          <p>Kunnen jullie ook CAA-records toevoegen voor alle partijen die certificaten maken en vernieuwen voor mijn domein en subdomeinen? Mijn website draait bij [naam van je hostingpartij of platform]. Weten jullie niet zeker welke partijen dat zijn, voeg het dan nog niet toe.</p>
           <p>Laat je me weten als ik zelf iets moet doen?</p>
         </Bericht>
 
         <h2 id="caa">Wat is een CAA-record?</h2>
         <p>Er zijn tientallen erkende partijen die certificaten uitgeven, de bestanden achter het slotje. Zonder CAA-record mag volgens <a href="https://letsencrypt.org/docs/caa/" rel="noopener">Let&apos;s Encrypt</a> elk van die partijen er een voor jouw domein uitgeven, als de aanvrager kan aantonen dat hij het domein beheert.</p>
-        <p>Met een CAA-record zeg je: &quot;alleen deze partij mag dat&quot;. Erkende partijen moeten dat controleren voordat ze iets uitgeven, volgens de internetstandaard <a href="https://datatracker.ietf.org/doc/html/rfc8659.html" rel="noopener">RFC 8659</a>. Het is geen ijzeren slot, maar het maakt misbruik een stuk lastiger.</p>
+        <p>Met CAA-records zeg je: &quot;alleen deze partijen mogen dat&quot;. Erkende partijen moeten dat controleren voordat ze iets uitgeven, volgens de internetstandaard <a href="https://datatracker.ietf.org/doc/html/rfc8659.html" rel="noopener">RFC 8659</a>. Het is geen ijzeren slot, maar het maakt misbruik een stuk lastiger.</p>
 
         <h2 id="caa-instellen">Hoe stel je een CAA-record in?</h2>
         <Stappen items={[
-          { titel: <>Zoek uit wie je certificaat uitgeeft</>, tekst: <p>Klik op het slotje in je browser en kijk bij &quot;Certificaat&quot; naar de uitgever. Bij veel hostingpartijen is dat Let&apos;s Encrypt.</p> },
-          { titel: <>Voeg de regel toe in je DNS</>, tekst: <p>Voor Let&apos;s Encrypt is dat <code>jouwdomein.nl CAA 0 issue &quot;letsencrypt.org&quot;</code>. Gebruik je meer partijen, bijvoorbeeld ook Cloudflare, zet dan voor elke partij een regel.</p> },
+          { titel: <>Zoek uit wie je certificaten uitgeeft</>, tekst: <p>Vraag je hostingpartij of platform welke uitgevers ze gebruiken, ook voor het vernieuwen. Het slotje in je browser laat alleen de uitgever van nu zien, en sommige partijen wisselen.</p> },
+          { titel: <>Voeg voor elke uitgever een regel toe in je DNS</>, tekst: <p>Voor Let&apos;s Encrypt is dat <code>jouwdomein.nl CAA 0 issue &quot;letsencrypt.org&quot;</code>. De regels gelden ook voor je subdomeinen, dus denk aan een webshop of boekingssysteem op een eigen adres.</p> },
           { titel: <>Controleer of je certificaat nog vernieuwt</>, tekst: <p>Vergeet je een partij, dan kan die geen nieuw certificaat uitgeven en verloopt je slotje. Vraag bij twijfel je hostingpartij welke regels nodig zijn.</p> },
         ]} />
+        <div className="notice warn"><p><strong>Heb je een Shopify-winkel?</strong> Dan is alleen Let&apos;s Encrypt niet genoeg. Volgens <a href="https://help.shopify.com/en/manual/domains/ssl" rel="noopener">Shopify</a> heb je geen CAA-record nodig. Gebruik je het toch, sta dan alle drie toe: <code>letsencrypt.org</code>, <code>pki.goog</code> en <code>ssl.com</code>. <a href="https://support.wix.com/en/article/request-supporting-caa-records" rel="noopener">Wix</a> ondersteunt CAA-records niet. Voeg ze daar dus niet toe.</p></div>
+        <p>Weet je niet zeker welke uitgevers je nodig hebt? Laat het CAA-record dan weg. Je certificaat werkt ook zonder.</p>
         <p>Hoe vaak certificaten vernieuwd moeten worden, lees je in <Link href="/artikelen/ssl-certificaat-en-https-uitleg">SSL, HTTPS en het slotje</Link>.</p>
 
         <h2 id="securitytxt">Wat is security.txt?</h2>

@@ -1,5 +1,6 @@
 import 'server-only';
 import { notFound } from 'next/navigation';
+import { metAdvies } from '@/lib/advies';
 import { db } from '@/lib/db';
 import { eisKlant } from '@/lib/klant/sessie';
 import { UUID } from '@/lib/klant/winkel';
@@ -14,5 +15,6 @@ export async function laadWebsite(id: string, checkId?: string) {
   if (!w) notFound();
   const kies = checkId && UUID.test(checkId) ? checkId : null;
   const [s] = await sql`select id, resultaat, klaar_op from hackwijzer.scans where website_id = ${id} and status = 'klaar' and (${kies}::uuid is null or id = ${kies}::uuid) order by klaar_op desc limit 1`;
-  return { klant: k, website: w, rapport: (s?.resultaat ?? null) as VolledigRapport | null, checkId: (s?.id ?? null) as string | null };
+  const r = (s?.resultaat ?? null) as VolledigRapport | null;
+  return { klant: k, website: w, rapport: r && { ...r, findings: metAdvies(r.findings, r.meta) }, checkId: (s?.id ?? null) as string | null };
 }

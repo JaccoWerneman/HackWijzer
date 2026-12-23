@@ -232,7 +232,7 @@ export const VOORBEELD_SCAN: Scan = {
         "ernst": "info",
         "titel": "Er is geen CAA-record",
         "uitleg": "Met een CAA-record leg je vast welke partijen een certificaat voor jouw domein mogen uitgeven. Zo kan een ander er niet zomaar een aanvragen.",
-        "oplossing": "Voeg een CAA-record toe, bijvoorbeeld 0 issue \"letsencrypt.org\" als je certificaat van Let's Encrypt komt.",
+        "oplossing": "Een CAA-record is niet verplicht. Wil je het toch, vraag dan eerst je hostingpartij welke uitgevers je certificaten maken en vernieuwen, ook voor subdomeinen. Zet ze er allemaal in. Vergeet je er een, dan kan het vernieuwen van je certificaat mislukken.",
         "aftrek": 1,
         "plafond": null
       },
