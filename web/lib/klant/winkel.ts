@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { db } from '@/lib/db';
 import { AANBOD, HERCONTROLE_DAGEN, type Product } from '@/lib/aanbod';
 import { stuurMail } from '@/lib/mail';
+import { maakMail } from '@/lib/mailopmaak';
 import { SITE } from '@/lib/site';
 import { maakInloglink } from './sessie';
 
@@ -66,8 +67,20 @@ export async function activeerBestelling(id: string, betaalRef: string | null) {
   try {
     const link = await maakInloglink(klant.id, 24 * 60);
     await stuurMail({
-      aan: klant.email, onderwerp: `Je bestelling bij Hackwijzer (nummer ${klant.nummer})`,
-      tekst: `Hoi,\n\nBedankt voor je bestelling: ${AANBOD[klant.product].naam.toLowerCase()} voor ${klant.hostnaam}, € ${(klant.cent / 100).toFixed(2).replace('.', ',')} inclusief btw.\n\nVoor de check begint, laat je zien dat de website van jou is. Dat kost een paar minuten en we leggen het stap voor stap uit. Log hier in (de link werkt één keer, 24 uur lang):\n${link}\n\nLater inloggen kan altijd met je e-mailadres op ${SITE.url}/inloggen\n\nBedacht? Je kunt je aankoop ${BEDENKTIJD_DAGEN} dagen lang ongedaan maken op ${SITE.url}/herroepen\n\nEen check is een momentopname en geen garantie dat een website veilig is.\n\nHackwijzer\n`,
+      aan: klant.email,
+      ...maakMail({
+        onderwerp: `Je bestelling bij Hackwijzer (nummer ${klant.nummer})`, voorproef: 'Nog één stap voordat de check begint.', kop: 'Bedankt voor je bestelling',
+        blokken: [
+          { lijst: [{ kop: AANBOD[klant.product].naam, tekst: klant.hostnaam }, { kop: 'Bedrag', tekst: `€ ${(klant.cent / 100).toFixed(2).replace('.', ',')} inclusief btw` }, { kop: 'Bestelnummer', tekst: String(klant.nummer) }] },
+          'Voor de check begint, laat je zien dat de website van jou is. Dat kost een paar minuten en we leggen het stap voor stap uit.',
+        ],
+        knop: { tekst: 'Log in en begin', url: link }, kaleLink: true, na: ['De link werkt één keer, 24 uur lang. Daarna log je in met je e-mailadres.'],
+        voet: [
+          { tekst: 'Later inloggen?', link: 'Vraag een nieuwe link aan', url: `${SITE.url}/inloggen` },
+          { tekst: `Bedacht? Tot ${BEDENKTIJD_DAGEN} dagen na je aankoop kun je hem`, link: 'ongedaan maken', url: `${SITE.url}/herroepen` },
+          'Een check is een momentopname en geen garantie dat een website veilig is.',
+        ],
+      }),
     });
   } catch (e) { console.error('bestelmail:', (e as Error).message); }
   return true;
@@ -99,8 +112,14 @@ export async function herroep(waar: { nummer: number; email: string }) {
   });
   if (!b) return false;
   await stuurMail({
-    aan: b.email, onderwerp: `Je aankoop is ongedaan gemaakt (nummer ${b.nummer})`,
-    tekst: `Hoi,\n\nWe hebben je herroeping van bestelling ${b.nummer} (${b.hostnaam}) ontvangen op ${new Date().toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam' })}. Je krijgt het bedrag binnen 14 dagen terug via dezelfde betaalwijze.\n\nHackwijzer\n`,
+    aan: b.email,
+    ...maakMail({
+      onderwerp: `Je aankoop is ongedaan gemaakt (nummer ${b.nummer})`, voorproef: 'Je krijgt het bedrag binnen 14 dagen terug.', kop: 'Je aankoop is ongedaan gemaakt',
+      blokken: [
+        { lijst: [{ kop: 'Bestelnummer', tekst: String(b.nummer) }, { kop: 'Website', tekst: b.hostnaam }, { kop: 'Herroeping ontvangen op', tekst: new Date().toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Amsterdam' }) }] },
+        'Je krijgt het bedrag binnen 14 dagen terug via dezelfde betaalwijze.',
+      ],
+    }),
   }).catch((e) => console.error('herroepmail:', e.message));
   return true;
 }

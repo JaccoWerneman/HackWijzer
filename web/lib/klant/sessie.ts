@@ -5,6 +5,7 @@ import { db } from '@/lib/db';
 import { newToken, sha256 } from '@/lib/beheer/crypto';
 import { clientInfo } from '@/lib/beheer/session';
 import { stuurMail } from '@/lib/mail';
+import { maakMail } from '@/lib/mailopmaak';
 import { SITE } from '@/lib/site';
 
 const COOKIE = process.env.NODE_ENV === 'production' ? '__Host-hw_klant' : 'hw_klant';
@@ -24,8 +25,13 @@ export async function maakInloglink(klantId: string, minuten = LINK_MINUTEN) {
 export async function mailInloglink(k: { id: string; email: string }) {
   const link = await maakInloglink(k.id);
   return stuurMail({
-    aan: k.email, onderwerp: 'Je inloglink voor Hackwijzer',
-    tekst: `Hoi,\n\nMet deze link log je in bij Hackwijzer:\n${link}\n\nDe link werkt één keer en is ${LINK_MINUTEN} minuten geldig.\n\nHeb je hier niet om gevraagd? Dan hoef je niets te doen; zonder deze link komt niemand in je account.\n\nHackwijzer\n`,
+    aan: k.email,
+    ...maakMail({
+      onderwerp: 'Je inloglink voor Hackwijzer', voorproef: `De link werkt één keer en is ${LINK_MINUTEN} minuten geldig.`, kop: 'Inloggen bij Hackwijzer',
+      blokken: ['Klik op de knop om in te loggen.'], knop: { tekst: 'Log in', url: link }, kaleLink: true,
+      na: [`De link werkt één keer en is ${LINK_MINUTEN} minuten geldig.`],
+      voet: ['Heb je hier niet om gevraagd? Dan hoef je niets te doen. Zonder deze link komt niemand in je account.'],
+    }),
   });
 }
 
