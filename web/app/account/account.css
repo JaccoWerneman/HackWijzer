@@ -2,7 +2,10 @@
 .kl-smal { max-width: 620px; }
 .kl-form { display: grid; gap: 8px; margin: 22px 0; }
 .kl-form > label { font-weight: 600; margin-top: 10px; }
-.kl-form input:not([type=radio], [type=checkbox]), .kl-rij-form input { font: inherit; width: 100%; padding: 13px 15px; border: 2px solid var(--navy); border-radius: 6px; background: #fff; color: var(--text); }
+.kl-form input:not([type=radio], [type=checkbox]), .kl-form select, .kl-form textarea, .kl-rij-form input { font: inherit; width: 100%; padding: 13px 15px; border: 2px solid var(--navy); border-radius: 6px; background: #fff; color: var(--text); }
+.kl-form textarea { resize: vertical; line-height: 1.5; }
+.kl-form [aria-invalid=true] { border-color: var(--red) !important; }
+.kl-mag { font-weight: 400; color: var(--muted); }
 .kl-form .btn, .kl-rij-form .btn { justify-self: start; border-radius: 6px; margin-top: 10px; }
 .kl-form .form-note, .kl-form .form-error { margin: 2px 0 0; }
 .kl-vink { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; font-weight: 400 !important; }

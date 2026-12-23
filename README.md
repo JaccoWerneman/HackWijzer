@@ -82,6 +82,10 @@ Draai eerst `db/010_storing.sql`, zet dan de site live en draai daarna `db/011_w
 
 Het tabblad Bezoekers in `/admin` leest `hackwijzer.bezoeken` (`db/004_bezoeken.sql`). `components/BezoekTeller.tsx` meldt elke pagina bij `/api/bezoek`; `lib/bezoek.ts` telt zonder cookies met een code die elke dag wisselt, en `lib/bronnen.ts` herkent de bron. Rapport-id's en gescande sites komen nooit in de telling. Zonder de tabel werkt de site gewoon door en wordt er niets geteld. Verander je wat er gemeten wordt, pas dan ook `/privacy` aan.
 
+## Contactformulier
+
+`/contact` stuurt een mail naar `SITE.email` met het adres van de bezoeker als antwoordadres (`web/app/contact/actions.ts`). Het bericht komt niet in de database; in `audit_log` staat alleen het onderwerp (actie `contact`). Tegen spam: een onzichtbaar veld, 5 berichten per uur per IP-adres en 40 per dag in totaal. Zonder `RESEND_API_KEY` ziet de bezoeker een foutmelding met het mailadres.
+
 ## Teksten
 
 Uitleg en oplossing per bevinding staan in `worker/src/catalog.js`. Artikelen staan in `web/lib/articles.tsx`.
