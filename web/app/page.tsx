@@ -5,7 +5,8 @@ import { SITE } from '@/lib/site';
 import { ScanForm } from '@/components/ScanForm';
 import { HeroGesplitst } from '@/components/HeroVoorpagina';
 import { Vergelijking } from '@/components/Vergelijking';
-import { BUREAU, euro, HERCONTROLE_DAGEN, verkoopAan } from '@/lib/aanbod';
+import { WachtlijstMini } from '@/components/WachtlijstMini';
+import { AANBOD, BUREAU, euro, HERCONTROLE_DAGEN, verkoopAan } from '@/lib/aanbod';
 import { ARTICLES } from '@/lib/articles';
 import { Illustratie, themaVan } from '@/lib/themas';
 
@@ -43,7 +44,7 @@ const dieper: [string, string, string][] = [
 const tussendoor: [string, string, string][] = [
   ['lekken', 'Een nieuw lek', 'Wordt er een lek bekend in een plugin, thema of script dat we op je site zagen, dan mailen we je wat je moet doen. Meestal binnen een dag nadat het op de openbare lijsten staat.'],
   ['instellingen', 'Je site is offline', 'We kijken elke tien minuten of je site het doet. Zo niet, dan mailen we je, en nog een keer als hij terug is.'],
-  ['testen', 'Er staat iets vreemds op je site', 'Elke dag bekijken we je voorpagina. Verschijnt er een onbekend script, reclame voor gokken of pillen, of een doorverwijzing naar een andere site, dan hoor je het.'],
+  ['testen', 'Er staat iets vreemds op je site', 'Elke dag bekijken we je voorpagina. Verschijnt er een onbekend script, reclame voor gokken of pillen, of een doorverwijzing naar een andere site, dan hoor je het. Ook als Google je site als gevaarlijk aanmerkt.'],
   ['domein', 'Een naam die op de jouwe lijkt', 'Oplichters maken soms een nepsite met bijna dezelfde naam. Zien we zo’n nieuwe domeinnaam, dan mailen we je.'],
   ['slotje', 'Je certificaat verloopt', 'Normaal verlengt het slotje zichzelf. Gebeurt dat niet, dan hoor je het voordat bezoekers een waarschuwing zien.'],
   ['domein', 'Je domeinnaam loopt af', 'Een mail als je domeinnaam bijna afloopt of als opgezegd te boek staat. Bij .nl is de einddatum niet openbaar en zien we alleen een opzegging.'],
@@ -93,6 +94,56 @@ export default function Home() {
     <div className="v3 var-a">
       <HeroGesplitst />
 
+      <section id="bewaking" className="v3-band bw-band">
+        <div className="wrap v3-sectie v3-twee bw">
+          <div>
+            <h2>Wij letten op je website, het hele jaar</h2>
+            <p>Een scan laat zien hoe je site er vandaag voor staat. Morgen kan er een lek bekend worden in een plugin die je gebruikt, of kan je site eruit liggen. Met bewaking letten wij daarop, en mailen we je wat je moet doen.</p>
+            <ul className="bw-punten">
+              <li><strong>Elke twee weken een volledige check</strong> bij een jaarabonnement, met een mail over wat er is veranderd.</li>
+              <li><strong>Een mail als er iets misgaat,</strong> zoals een nieuw lek, een storing of iets vreemds op je voorpagina.</li>
+              <li><strong>Een stappenplan per probleem</strong> voor jouw systeem, dat je zelf volgt of doorstuurt naar je webbouwer.</li>
+            </ul>
+          </div>
+          <div className="bw-prijs">
+            <h3>{AANBOD.jaar.naam}</h3>
+            <p className="bw-bedrag"><strong>{euro(AANBOD.jaar.cent)}</strong> per jaar</p>
+            <p>Dat is omgerekend {euro(Math.round(AANBOD.jaar.cent / 12))} per maand. De volledige check van {euro(AANBOD.eenmalig.cent)} zit erbij.</p>
+            {verkoop ? <Link href="/bestellen?product=jaar" className="btn btn-green">Bewaking bestellen</Link> : <WachtlijstMini interesse="maandelijks" voorop plek="bw" />}
+            <p className="bw-klein">{!verkoop && 'Binnenkort te koop. '}Stopt na een jaar vanzelf. Inclusief btw.</p>
+            <p className="bw-klein bw-maand">Liever per maand? Dat kan voor {euro(AANBOD.maand.cent)}, na een volledige check. Je zegt op wanneer je wilt.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap v3-sectie">
+        <div className="v3-kolom-kop">
+          <h2>Wanneer je van ons hoort</h2>
+          <p>Een lek of storing wacht niet op de volgende controle. Met bewaking letten we daarom ook tussendoor op, en krijg je een mail als er iets misgaat.</p>
+        </div>
+        <ul className="v3-lijst">
+          {tussendoor.map(([th, t, u]) => (
+            <li key={t} style={{ ['--tbg' as string]: themaVan(th).bg, ['--tac' as string]: themaVan(th).ac }}>
+              <span className="v3-ill"><Illustratie thema={th} /></span>
+              <h3>{t}</h3>
+              <p>{u}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="v3-band">
+        <div className="wrap v3-sectie v3-twee">
+          <div>
+            <h2>Je site volgen in je eigen account</h2>
+            <p>Met bewaking zie je in je account hoe je site ervoor staat en wat er sinds de vorige keer is veranderd. We controleren elke twee weken bij een jaarabonnement, en elke maand als je per maand betaalt.</p>
+            <p>Je websites en rapporten staan bij elkaar en je vinkt af wat je hebt gedaan. Neem je alleen de volledige check, dan kun je {HERCONTROLE_DAGEN} dagen lang opnieuw controleren en krijg je de eerste maand bewaking erbij.</p>
+            <p>Inloggen gaat met een link in je mail. Je hoeft geen wachtwoord te onthouden.</p>
+          </div>
+          <Verschil />
+        </div>
+      </section>
+
       <section className="wrap v3-sectie">
         <div className="v3-kolom-kop">
           <h2>Wat de gratis scan bekijkt</h2>
@@ -127,8 +178,8 @@ export default function Home() {
 
       <section className="wrap v3-sectie">
         <div className="v3-kolom-kop">
-          <h2>De volledige check kijkt verder</h2>
-          <p>De gratis scan ziet de buitenkant. De volledige check zoekt ook naar wat erachter zit. We vragen eerst een simpel bewijs dat de site van jou is, zodat niemand andermans site kan onderzoeken.{!verkoop && ' Hij is binnenkort te koop.'}</p>
+          <h2>Bewaking begint met een volledige check</h2>
+          <p>De gratis scan ziet de buitenkant. De volledige check zoekt ook naar wat erachter zit. We vragen eerst een simpel bewijs dat de site van jou is, zodat niemand andermans site kan onderzoeken. Bij een jaar bewaking zit de check erbij. Je kunt hem ook los nemen, voor {euro(AANBOD.eenmalig.cent)}.</p>
         </div>
         <ul className="v3-lijst">
           {dieper.map(([th, t, u]) => (
@@ -141,40 +192,12 @@ export default function Home() {
         </ul>
       </section>
 
-      <section className="v3-band">
-        <div className="wrap v3-sectie v3-twee">
-          <div>
-            <h2>Je site volgen in je eigen account</h2>
-            <p>Bij de volledige check krijg je een account. Daar staan je websites en rapporten bij elkaar, vink je af wat je hebt gedaan en controleer je {HERCONTROLE_DAGEN} dagen lang opnieuw of het echt is opgelost. De eerste maand bewaking krijg je erbij.</p>
-            <p>Met bewaking gaat dat vanzelf door. We controleren je site elke maand, of elke twee weken bij een jaarabonnement, en mailen je wat er is veranderd.</p>
-            <p>Inloggen gaat met een link in je mail. Je hoeft geen wachtwoord te onthouden.</p>
-          </div>
-          <Verschil />
-        </div>
-      </section>
-
-      <section className="wrap v3-sectie">
-        <div className="v3-kolom-kop">
-          <h2>Een mail als er tussendoor iets misgaat</h2>
-          <p>Een lek of storing wacht niet op de volgende controle. Met bewaking letten we daarom ook tussendoor op.{!verkoop && ' Bewaking is binnenkort te koop.'}</p>
-        </div>
-        <ul className="v3-lijst">
-          {tussendoor.map(([th, t, u]) => (
-            <li key={t} style={{ ['--tbg' as string]: themaVan(th).bg, ['--tac' as string]: themaVan(th).ac }}>
-              <span className="v3-ill"><Illustratie thema={th} /></span>
-              <h3>{t}</h3>
-              <p>{u}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <section className="wrap v3-sectie">
         <div className="v3-kolom-kop">
           <h2>Gratis scan, volledige check of bewaking</h2>
-          <p>De gratis scan kijkt naar de buitenkant, zoals elke bezoeker. De volledige check kijkt ook naar wat erachter zit. Met bewaking doen we die check steeds opnieuw en waarschuwen we je tussendoor.{!verkoop && ' Die twee zijn binnenkort te koop.'}</p>
+          <p>De gratis scan kijkt naar de buitenkant, zoals elke bezoeker. Met bewaking doen we steeds opnieuw de volledige check, die ook kijkt naar wat erachter zit, en waarschuwen we je tussendoor. Wil je het één keer goed laten nakijken, dan kan de volledige check ook los.{!verkoop && ' Die twee zijn binnenkort te koop.'}</p>
         </div>
-        <Vergelijking knoppen verkoop={verkoop} />
+        <Vergelijking knoppen verkoop={verkoop} bewakingVoorop />
       </section>
 
       <section className="wrap v3-sectie v3-twee">
