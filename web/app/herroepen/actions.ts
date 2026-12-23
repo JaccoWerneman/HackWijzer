@@ -1,5 +1,6 @@
 'use server';
 import { clientInfo, recordFailure, tooManyAttempts } from '@/lib/beheer/session';
+import { werkIncassosBijStil } from '@/lib/betaling';
 import { herroep } from '@/lib/klant/winkel';
 
 export type HerroepState = { fout?: string; ok?: string } | null;
@@ -14,5 +15,6 @@ export async function herroepAction(_: HerroepState, fd: FormData): Promise<Herr
     await recordFailure([sleutel]);
     return { fout: 'We vonden geen bestelling met dit nummer en e-mailadres die nog binnen de 14 dagen valt. Klopt dit niet, mail ons dan.' };
   }
+  await werkIncassosBijStil();
   return { ok: `Bestelling ${nummer} is ongedaan gemaakt op ${new Date().toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Amsterdam' })}. Je krijgt je geld binnen 14 dagen terug.` };
 }

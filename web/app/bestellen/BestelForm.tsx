@@ -34,7 +34,7 @@ export function BestelForm({ email, url, product, maandMag }: { email: string | 
         <span>De website is van mij of ik beheer hem met toestemming, en ik ga akkoord met de <Link href="/voorwaarden" target="_blank">voorwaarden</Link>. Je kunt je aankoop 14 dagen lang ongedaan maken.</span></label>
       {s?.fout && <p className="form-error" role="alert">{s.fout}</p>}
       <button className="btn btn-green" disabled={bezig}>{bezig ? 'Even geduld…' : `Bestellen en ${euro(AANBOD[keuze].cent)} betalen`}</button>
-      <p className="form-note">Prijzen zijn inclusief btw.{keuze === 'jaar' ? ' Een jaar stopt vanzelf; je zit nergens aan vast.' : keuze === 'maand' ? ' Opzeggen doe je zelf in je account.' : ''}</p>
+      <p className="form-note">Prijzen zijn inclusief btw.{keuze === 'jaar' ? ' Een jaar stopt vanzelf; je zit nergens aan vast.' : keuze === 'maand' ? ' We schrijven dit elke maand automatisch af tot je opzegt. Opzeggen doe je zelf in je account.' : ''}</p>
     </form>
   );
 }

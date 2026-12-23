@@ -36,6 +36,7 @@ export default function Page() {
       <p>Hackwijzer plaatst <strong>geen</strong> tracking-cookies, advertentiecookies of socialmedia-cookies. Je hebt daarom ook geen vervelende cookiebanner nodig om ons te bezoeken. Log je in, dan zetten we twee functionele cookies: één die onthoudt dat jij het bent, en één waardoor het menu &quot;Mijn account&quot; toont. Ze verlopen na 30 dagen.</p>
       <h2>Delen met derden</h2>
       <p>We verkopen nooit gegevens aan anderen. Voor het draaien van de website en de scanner maken we gebruik van betrouwbare hosting- en databasepartijen: Vercel (website), Render (scanner), Resend (mail versturen), Cloudflare en Google (mail ontvangen) en Supabase (database, servers in de EU). Zij verwerken gegevens alleen om Hackwijzer technisch te laten draaien.</p>
+      <p>Betaal je iets, dan gaat dat via Mollie. Mollie krijgt van ons het bestelnummer, het bedrag en het webadres waarvoor je bestelt, maar niet je e-mailadres. Je naam en rekeningnummer krijgt Mollie van jou of je bank. Hoe Mollie daarmee omgaat, staat in de <a href="https://www.mollie.com/nl/privacy" rel="noopener">privacyverklaring van Mollie</a>.</p>
       <h2>Jouw rechten</h2>
       <p>Wil je weten of we gegevens van jou hebben, of wil je iets laten aanpassen of verwijderen? Mail ons dan via <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. Ben je het niet eens met hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens.</p>
       <p className="form-note">Laatst bijgewerkt: {SITE.bijgewerkt}</p>

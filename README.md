@@ -33,7 +33,8 @@ cd worker && npm test
 Staat klaar achter de schakelaar `VERKOOP_AAN`. Zolang die uit staat, zien bezoekers de wachtlijst. Alleen een ingelogde beheerder kan dan `/bestellen` openen.
 
 - **Prijzen en aanbod:** `web/lib/aanbod.ts`, nergens anders.
-- **Bestelling:** `/bestellen` maakt klant, website en bestelling (status `open`). `activeerBestelling()` in `web/lib/klant/winkel.ts` geeft toegang. Die wordt nu met de hand aangeroepen op `/admin?tab=klanten`; straks door de betaalprovider. Wat er nog moet, staat bovenin `web/lib/betaling.ts`.
+- **Bestelling:** `/bestellen` maakt klant, website en bestelling (status `open`). `activeerBestelling()` in `web/lib/klant/winkel.ts` geeft toegang. Mollie roept die aan na een betaling; het kan ook met de hand op `/admin?tab=klanten`.
+- **Betalen:** via Mollie, in `web/lib/betaling.ts`. Staat aan met `MOLLIE_API_KEY` in Vercel en `db/012_mollie.sql`. Mollie meldt veranderingen bij `/api/betaling`; de stand vragen we altijd zelf op. Bij bewaking per maand geeft de eerste betaling een machtiging en schrijft Mollie daarna elke maand af. `werkIncassosBij()` zorgt dat er precies wordt afgeschreven voor wat loopt, en draait ook mee met de storingscontrole. `betaald_tot` is de betaalde maand, `loopt_tot` ligt 14 dagen later omdat een incasso tijd kost. Terugbetalen doet de beheerder met een knop. Met een `test_`-sleutel kan alleen een ingelogde beheerder afrekenen.
 - **Inloggen:** eenmalige link per mail, 30 minuten geldig. Alleen hashes van links en sessies staan in de database.
 - **Bewijs van eigendom:** TXT-record op `_hackwijzer.<domein>`, bestand `/.well-known/hackwijzer.txt` of meta-tag in de head (`worker/src/bewijs.js`). De worker controleert dit vlak voor elke check opnieuw. Uitzondering: een eigen website van Hackwijzer kun je alleen rechtstreeks in de database bevestigen met `bewijs_status = 'goed'` en `bewijs_methode = 'beheer'`. Doe dit nooit voor een klant.
 - **Check:** `worker/src/diep.js`. Alleen lezen, geen inlogpogingen, nooit de inhoud van gevonden bestanden bewaren. Bronnen voor bekende lekken: `worker/src/lekken.js`. Is een bron niet bereikbaar, dan staat dat in het rapport en telt een punt niet als opgelost.
@@ -49,7 +50,7 @@ Staat klaar achter de schakelaar `VERKOOP_AAN`. Zolang die uit staat, zien bezoe
 - **Wakker blijven:** de gratis Render-dienst slaapt na 15 minuten. Zolang er een abonnement loopt, houdt de worker zichzelf wakker via `RENDER_EXTERNAL_URL` (zet Render zelf). Dat past net in de 750 gratis uren per maand, als er geen andere gratis dienst in dezelfde workspace draait. Neem een betaalde dienst zodra er klanten zijn.
 - **Rapport met eigen logo:** per klant aan te zetten op `/admin?tab=klanten`. De klant stelt naam en logo in op `/account/huisstijl` en vindt per website de knop "Rapport voor je klant".
 
-Aanzetten: draai `db/006_klanten.sql`, `db/007_bewaking.sql`, `db/008_uitbreiding.sql` en `db/009_verbruik.sql`, zet `RESEND_API_KEY` en `MAIL_VAN` in Vercel en Render, sluit de betaling aan en zet `VERKOOP_AAN=1`. Rapporten van volledige checks staan alleen in het account, nooit op `/rapport/<id>`.
+Aanzetten: draai `db/006_klanten.sql`, `db/007_bewaking.sql`, `db/008_uitbreiding.sql`, `db/009_verbruik.sql`, `db/010_storing.sql` en `db/012_mollie.sql`, zet `RESEND_API_KEY` en `MAIL_VAN` in Vercel en Render, zet `MOLLIE_API_KEY` in Vercel en zet `VERKOOP_AAN=1`. Rapporten van volledige checks staan alleen in het account, nooit op `/rapport/<id>`.
 
 ## Grenzen van de gratis scan
 
