@@ -83,15 +83,29 @@ export function herkenPlatform(headers, html) {
   return { cms, server, via_cloudflare: Boolean(h('cf-ray')) };
 }
 
-let wpLatest = { at: 0, version: null };
-export async function latestWordPress() {
-  if (Date.now() - wpLatest.at < 6 * 3600e3 && wpLatest.version) return wpLatest.version;
+let wpLatest = { at: 0, version: null, offers: [] };
+async function wpVersies() {
+  if (Date.now() - wpLatest.at < 6 * 3600e3 && wpLatest.version) return wpLatest;
   try {
     const r = await fetch('https://api.wordpress.org/core/version-check/1.7/', { signal: AbortSignal.timeout(5000) });
     const j = await r.json();
-    wpLatest = { at: Date.now(), version: j.offers?.[0]?.current || null };
+    wpLatest = { at: Date.now(), version: j.offers?.[0]?.current || null, offers: (j.offers || []).map((o) => o.current).filter(Boolean) };
   } catch { /* geen internet naar wordpress.org: sla de vergelijking over */ }
-  return wpLatest.version;
+  return wpLatest;
+}
+export async function latestWordPress() { return (await wpVersies()).version; }
+
+/**
+ * Is deze WordPress-versie verouderd? De vorige hoofdversie met de laatste update telt nog als bij:
+ * vlak na een nieuwe hoofdversie (7.2 op 8-12-2026) zou anders elke nette site op 7.1.5 een D krijgen.
+ * offers: de nieuwste versie per hoofdreeks, zoals wordpress.org ze geeft.
+ */
+export function wpVerouderd(versie, offers) {
+  const reeks = (v) => v.split('.').slice(0, 2).join('.');
+  const reeksen = [...new Set(offers.map(reeks))].sort((a, b) => cmpVersion(b, a));
+  if (!reeksen.length || cmpVersion(reeks(versie), reeksen[0]) >= 0) return false;
+  const vorige = offers.find((o) => reeks(o) === reeksen[1]);
+  return !(vorige && cmpVersion(versie, vorige) === 0);
 }
 
 export function cmpVersion(a, b) {
@@ -123,20 +137,17 @@ export async function detectSoftware(headers, html) {
   const asp = powered.match(/asp\.net/i) && headers['x-aspnet-version'];
   if (asp) found.push({ naam: 'ASP.NET', versie: String(headers['x-aspnet-version']), bron: 'X-AspNet-Version-header' });
 
-  const gen = html.match(/<meta[^>]+name=["']generator["'][^>]+content=["']([^"']+)["']/i)
-    || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']generator["']/i);
+  // Er kunnen meer generator-tags zijn: een sliderplugin zet er vaak een vóór die van WordPress zelf.
+  const tags = [...html.matchAll(/<meta\b[^>]*\bname=["']generator["'][^>]*>/gi)]
+    .map((m) => m[0].match(/\bcontent=(["'])(.*?)\1/i)?.[2]).filter(Boolean);
+  const gen = tags.find((t) => /^wordpress\s*\d/i.test(t)) ?? tags[0];
   if (gen) {
-    const g = gen[1];
-    const wp = g.match(/wordpress\s*([\d.]+)/i);
+    const g = gen;
+    const wp = g.match(/wordpress\s*(\d+(?:\.\d+)*)/i);
     if (wp) {
       found.push({ naam: 'WordPress', versie: wp[1], bron: 'generator-tag' });
-      const latest = await latestWordPress();
-      if (latest) {
-        const [lMaj, lMin] = latest.split('.');
-        const [maj, min] = wp[1].split('.');
-        // Ouder dan de huidige hoofdreeks (bijv. 6.6 terwijl 6.8 actueel is) telt als verouderd.
-        if (cmpVersion(`${maj}.${min || 0}`, `${lMaj}.${lMin || 0}`) < 0) outdated.push(`WordPress ${wp[1]} (nieuwste is ${latest})`);
-      }
+      const { version, offers } = await wpVersies();
+      if (version && wpVerouderd(wp[1], offers)) outdated.push(`WordPress ${wp[1]} (nieuwste is ${version})`);
     } else {
       const other = g.match(/(joomla!?|drupal|typo3|wix|squarespace|shopify|magento|prestashop)[^\d]*([\d.]+)?/i);
       if (other) found.push({ naam: other[1], versie: other[2] || null, bron: 'generator-tag' });
