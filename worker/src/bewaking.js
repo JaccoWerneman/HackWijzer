@@ -120,12 +120,13 @@ async function losOp(sql, websiteId, soort, behalve = null) {
     where website_id = ${websiteId} and soort = ${soort} and opgelost_op is null and sleutel is distinct from ${behalve}`;
 }
 
-const teDoen = (sql, kolom, max) => sql`select b.*, w.hostnaam from hackwijzer.bewaking b
+const teDoen = (sql, kolom, max) => bewaakt(sql, sql`b.${sql(kolom)} <= now()`, sql`b.${sql(kolom)}`, max);
+const bewaakt = (sql, wanneer, volgorde, max) => sql`select b.*, w.hostnaam from hackwijzer.bewaking b
   join hackwijzer.websites w on w.id = b.website_id
-  where b.${sql(kolom)} <= now() and w.bewijs_status = 'goed'
+  where ${wanneer} and w.bewijs_status = 'goed'
     and exists (select 1 from hackwijzer.abonnementen a where a.website_id = w.id and a.status in ('actief', 'opgezegd') and a.loopt_tot > now())
     and not exists (select 1 from hackwijzer.blocklist x where x.hostnaam in (w.hostnaam, regexp_replace(w.hostnaam, '^www\\.', '')))
-  order by b.${sql(kolom)} limit ${max}`;
+  order by ${volgorde} limit ${max}`;
 
 /* ---------- Online ---------- */
 
@@ -223,13 +224,6 @@ async function ruimOp(sql, websiteId, soort, nog) {
 
 async function dagHack(sql, s, meten) {
   if (!s.goedgekeurd) return; // db/008_uitbreiding.sql is nog niet gedraaid
-  const g = await meten.googleOordeel(s.hostnaam);
-  if (g) {
-    await sql`update hackwijzer.bewaking set google_op = now() where website_id = ${s.website_id}`;
-    if (g.soorten.length) await meld(sql, s.website_id, 'gehackt', 'google', 'Google ziet je site mogelijk als gevaarlijk', { wat: 'google', soorten: g.soorten });
-    else await ruimOp(sql, s.website_id, 'gehackt', (k) => k !== 'google');
-  }
-
   let nu = await meten.leesSporen(s.hostnaam);
   if (!nu) return;
   let basis = s.basis;
@@ -334,6 +328,28 @@ export async function meldProefEinde(sql, stuur = stuurMail, aan = mailAan()) {
   }
 }
 
+/* ---------- Google (Web Risk) ---------- */
+
+// Harde rem: dit mag nooit geld kosten. De eerste 100.000 opvragingen per maand zijn gratis. Met minstens
+// 65 seconden tussen twee opvragingen komen we nooit boven ca. 41.000. Bij Google staat de limiet op 1 per minuut.
+export const GOOGLE_TUSSENTIJD = 65_000;
+const GOOGLE_PAUZE = 15 * 60_000; // na een weigering
+let googleVanaf = 0;
+
+/** Hooguit één website per keer, elke website twee keer per dag. */
+export async function controleerGoogle(sql, meten = METEN, nu = Date.now()) {
+  if (nu < googleVanaf) return;
+  // Willekeurige volgorde: een naam die Google niet accepteert, houdt de rest dan niet op.
+  const [s] = await bewaakt(sql, sql`(b.google_op is null or b.google_op < now() - interval '12 hours')`, sql`random()`, 1);
+  if (!s) return;
+  googleVanaf = nu + GOOGLE_TUSSENTIJD; // vóór de opvraging, zodat ook een mislukte meetelt
+  const g = await meten.googleOordeel(s.hostnaam);
+  if (!g) { googleVanaf = nu + GOOGLE_PAUZE; return; }
+  await sql`update hackwijzer.bewaking set google_op = now() where website_id = ${s.website_id}`;
+  if (g.soorten.length) await meld(sql, s.website_id, 'gehackt', 'google', 'Google ziet je site mogelijk als gevaarlijk', { wat: 'google', soorten: g.soorten });
+  else await ruimOp(sql, s.website_id, 'gehackt', (k) => k !== 'google');
+}
+
 /* ---------- Eén ronde ---------- */
 
 let tabellen = false, uitbreiding = false;
@@ -348,6 +364,7 @@ export async function bewakingsronde(sql) {
     where status in ('actief', 'opgezegd') and loopt_tot > now() on conflict do nothing`;
   await controleerOnline(sql);
   await controleerDag(sql);
+  if (uitbreiding && process.env.WEBRISK_KEY) await controleerGoogle(sql).catch((e) => console.error('google:', e.message));
   await verstuurMeldingen(sql);
   if (!uitbreiding) {
     const [r] = await sql`select 1 from information_schema.columns where table_schema = 'hackwijzer' and table_name = 'abonnementen' and column_name = 'einde_gemaild_op'`;
