@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Source_Sans_3, Source_Serif_4 } from 'next/font/google';
+import { AccountKnop } from '@/components/AccountKnop';
 import { BezoekTeller } from '@/components/BezoekTeller';
 import { Logo } from '@/components/Logo';
 import { SITE } from '@/lib/site';
@@ -31,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/artikelen" className="hide-xs">Artikelen</Link>
               <Link href="/over" className="hide-sm">Over</Link>
               <Link href="/contact" className="hide-sm">Contact</Link>
-              <Link href="/inloggen" className="nav-knop" prefetch={false}>Inloggen</Link>
+              <AccountKnop />
             </nav>
           </div>
         </header>

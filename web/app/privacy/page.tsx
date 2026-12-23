@@ -33,7 +33,7 @@ export default function Page() {
       </ul>
       <p>De grondslag hiervoor is ons gerechtvaardigd belang: een werkende, veilige dienst leveren, misbruik voorkomen en zien of de site groeit. Voor de aanmelding is de grondslag je toestemming, die je altijd kunt intrekken. Voor je account en bestellingen is dat de overeenkomst die je met ons sluit.</p>
       <h2>Cookies</h2>
-      <p>Hackwijzer plaatst <strong>geen</strong> tracking-cookies, advertentiecookies of socialmedia-cookies. Je hebt daarom ook geen vervelende cookiebanner nodig om ons te bezoeken. Log je in, dan zetten we één functionele cookie die onthoudt dat jij het bent. Die verloopt na 30 dagen.</p>
+      <p>Hackwijzer plaatst <strong>geen</strong> tracking-cookies, advertentiecookies of socialmedia-cookies. Je hebt daarom ook geen vervelende cookiebanner nodig om ons te bezoeken. Log je in, dan zetten we twee functionele cookies: één die onthoudt dat jij het bent, en één waardoor het menu &quot;Mijn account&quot; toont. Ze verlopen na 30 dagen.</p>
       <h2>Delen met derden</h2>
       <p>We verkopen nooit gegevens aan anderen. Voor het draaien van de website en de scanner maken we gebruik van betrouwbare hosting- en databasepartijen: Vercel (website), Render (scanner), Resend (mail versturen) en Supabase (database, servers in de EU). Zij verwerken gegevens alleen om Hackwijzer technisch te laten draaien.</p>
       <h2>Jouw rechten</h2>
