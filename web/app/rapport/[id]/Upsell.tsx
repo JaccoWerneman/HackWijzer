@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Vergelijking, PRIJS } from '@/components/Vergelijking';
+import { AANBOD, euro } from '@/lib/aanbod';
 
 type Keuze = 'eenmalig' | 'herstel' | 'maandelijks';
 
@@ -33,7 +34,7 @@ export function GratisBanner({ cijfer }: { cijfer: string }) {
       <span>
         Je ziet alleen de <strong>buitenkant</strong> van je website.{' '}
         {SLECHT.includes(cijfer) ? 'Juist met dit cijfer is het slim om ook te laten kijken wat erachter zit.' : 'Wat erachter zit, kan deze scan niet zien.'}{' '}
-        <a href="#volledig">Bekijk wat de volledige check toevoegt</a>
+        <a href="#volledig">Bekijk wat bewaking toevoegt</a>
       </span>
     </div>
   );
@@ -83,7 +84,7 @@ export function Upsell({ voorproef, verkoop, cijfer, hostnaam, scanId, aantalPro
   const knop = (k: Keuze) => (verkoop && k !== 'herstel' ? naarBestellen(k) : kies(k));
 
   const intro = goed
-    ? `Je basis staat goed: een ${cijfer}. Maar een website verandert: er komen updates, plugins en nieuwe lekken bij, en een certificaat of instelling kan zonder waarschuwing stoppen. Met bewaking controleren we je site automatisch opnieuw en krijg je een mail over wat er is veranderd.`
+    ? `Je basis staat goed: een ${cijfer}. Maar een website verandert: er komen updates, plugins en nieuwe lekken bij, en een certificaat of instelling kan zonder waarschuwing stoppen.`
     : slecht
     ? `Je website kreeg een ${cijfer}. We vonden ${aantalProblemen} ${aantalProblemen === 1 ? 'punt' : 'punten'} aan de buitenkant, en dat is vaak niet alles: wie de voordeur open laat, heeft meestal ook binnen iets laten liggen. Hackers gebruiken juist wat deze gratis scan niet ziet, zoals verouderde plugins en vergeten bestanden.`
     : aantalProblemen > 0
@@ -101,6 +102,7 @@ export function Upsell({ voorproef, verkoop, cijfer, hostnaam, scanId, aantalPro
       <p className="eyebrow">Dit was de gratis versie</p>
       <h2>{goed ? 'Houd het zo: laat je site bewaken' : slecht ? 'Laat zien wat er achter de voordeur gebeurt' : 'Weet ook wat er binnen aan de hand is'}</h2>
       <p>{intro}</p>
+      <p><strong>Met bewaking per jaar ({euro(AANBOD.jaar.cent)})</strong> krijg je eerst de volledige check, die verder kijkt dan deze gratis scan. Daarna controleren we je site elke twee weken opnieuw en mailen we je als er iets misgaat.</p>
 
       {gezien.length > 0 && (
         <div className="voorproef">
@@ -114,14 +116,10 @@ export function Upsell({ voorproef, verkoop, cijfer, hostnaam, scanId, aantalPro
       <p className="form-note">Omdat de volledige check dieper kijkt, vragen we eerst een simpel bewijs dat de website van jou is. Zo kan niemand andermans site onderzoeken.</p>
 
       <div className="upsell-actions">
-        {goed && (
-          <button type="button" className={`btn btn-green${keuze === 'maandelijks' ? ' active' : ''}`} onClick={() => knop('maandelijks')}>Laat mijn site bewaken</button>
-        )}
-        <button type="button" className={`btn ${goed ? 'btn-light' : 'btn-green'}${keuze === 'eenmalig' ? ' active' : ''}`} onClick={() => knop('eenmalig')}>Ik wil de volledige check</button>
-        {goed ? null : slecht ? (
+        <button type="button" className={`btn btn-green${keuze === 'maandelijks' ? ' active' : ''}`} onClick={() => knop('maandelijks')}>Laat mijn site bewaken</button>
+        <button type="button" className={`btn btn-light${keuze === 'eenmalig' ? ' active' : ''}`} onClick={() => knop('eenmalig')}>Alleen de volledige check</button>
+        {slecht && (
           <button type="button" className={`btn btn-light${keuze === 'herstel' ? ' active' : ''}`} onClick={() => knop('herstel')}>Laat het voor me oplossen</button>
-        ) : (
-          <button type="button" className={`btn btn-light${keuze === 'maandelijks' ? ' active' : ''}`} onClick={() => knop('maandelijks')}>Laat mijn site bewaken</button>
         )}
       </div>
       {slecht && (

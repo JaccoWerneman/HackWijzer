@@ -109,7 +109,7 @@ export default function Home() {
             <h3>{AANBOD.jaar.naam}</h3>
             <p className="bw-bedrag"><strong>{euro(AANBOD.jaar.cent)}</strong> per jaar</p>
             <p>Dat is omgerekend {euro(Math.round(AANBOD.jaar.cent / 12))} per maand. De volledige check van {euro(AANBOD.eenmalig.cent)} zit erbij.</p>
-            {verkoop ? <Link href="/bestellen?product=jaar" className="btn btn-green">Bewaking bestellen</Link> : <WachtlijstMini interesse="maandelijks" voorop plek="bw" />}
+            {verkoop ? <Link href="/bestellen?product=jaar" className="btn btn-green">Bewaking bestellen</Link> : <WachtlijstMini interesse="maandelijks" plek="bw" />}
             <p className="bw-klein">{!verkoop && 'Binnenkort te koop. '}Stopt na een jaar vanzelf. Inclusief btw.</p>
             <p className="bw-klein bw-maand">Liever per maand? Dat kan voor {euro(AANBOD.maand.cent)}, na een volledige check. Je zegt op wanneer je wilt.</p>
           </div>
@@ -197,7 +197,7 @@ export default function Home() {
           <h2>Gratis scan, volledige check of bewaking</h2>
           <p>De gratis scan kijkt naar de buitenkant, zoals elke bezoeker. Met bewaking doen we steeds opnieuw de volledige check, die ook kijkt naar wat erachter zit, en waarschuwen we je tussendoor. Wil je het één keer goed laten nakijken, dan kan de volledige check ook los.{!verkoop && ' Die twee zijn binnenkort te koop.'}</p>
         </div>
-        <Vergelijking knoppen verkoop={verkoop} bewakingVoorop />
+        <Vergelijking knoppen verkoop={verkoop} />
       </section>
 
       <section className="wrap v3-sectie v3-twee">
