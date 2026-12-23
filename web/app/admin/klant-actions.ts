@@ -4,6 +4,7 @@ import { audit, requireAdmin } from '@/lib/beheer/session';
 import { db } from '@/lib/db';
 import { bewakingAan } from '@/lib/klant/bewaking';
 import { maakInloglink } from '@/lib/klant/sessie';
+import { storingAan } from '@/lib/storing';
 import { activeerBestelling, trekBestellingIn, UUID } from '@/lib/klant/winkel';
 
 export async function betaaldAction(fd: FormData) {
@@ -18,6 +19,17 @@ export async function terugbetaaldAction(fd: FormData) {
   const id = String(fd.get('id'));
   const b = UUID.test(id) ? await trekBestellingIn(id) : null;
   if (b) await audit(s.beheerder.email, 'beheer.bestelling_terugbetaald', String(b.nummer));
+  revalidatePath('/admin');
+}
+
+/** Testbestellingen tellen niet mee als omzet. */
+export async function testAction(fd: FormData) {
+  const s = await requireAdmin();
+  const id = String(fd.get('id'));
+  if (!UUID.test(id) || !(await storingAan())) return;
+  const test = fd.get('test') === '1';
+  const [b] = await db()`update hackwijzer.bestellingen set test = ${test} where id = ${id} and test <> ${test} returning nummer`;
+  if (b) await audit(s.beheerder.email, test ? 'beheer.bestelling_test' : 'beheer.bestelling_echt', String(b.nummer));
   revalidatePath('/admin');
 }
 

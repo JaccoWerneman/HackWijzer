@@ -1,7 +1,7 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { AANBOD, type Product } from '@/lib/aanbod';
-import { clientInfo, recordFailure, tooManyAttempts } from '@/lib/beheer/session';
+import { clientInfo, currentSession, recordFailure, tooManyAttempts } from '@/lib/beheer/session';
 import { startBetaling } from '@/lib/betaling';
 import { db } from '@/lib/db';
 import { normalizeHost } from '@/lib/host';
@@ -44,6 +44,8 @@ export async function bestelAction(_: BestelState, fd: FormData): Promise<Bestel
 
   await recordFailure([sleutel]);
   const b = await maakBestelling(klant?.id ?? (await klantVoor(email)), host, product);
+  // Bestelt een ingelogde beheerder, dan is het een test en telt hij niet mee als omzet (db/010_storing.sql).
+  if ((await currentSession())?.stap === 'klaar') await sql`update hackwijzer.bestellingen set test = true where id = ${b.id}`.catch((e) => console.error('test:', e.message));
   const status = `/bestellen/${b.id}`;
   const betaling = await startBetaling({ id: b.id, nummer: b.nummer, bedragCent: AANBOD[product].cent, omschrijving: `Hackwijzer ${AANBOD[product].naam.toLowerCase()} ${host}`, terugUrl: SITE.url + status });
   redirect(betaling?.url ?? status);

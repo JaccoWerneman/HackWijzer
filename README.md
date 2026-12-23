@@ -69,6 +69,15 @@ Extra beheerders: bij Beveiliging maak je met een code uit je app een eenmalige 
 
 Telefoon en reservecodes kwijt? Zet in de database `totp_aan = false, totp_geheim = null` voor die beheerder; bij de volgende keer inloggen koppel je opnieuw.
 
+### Storingen, testbestellingen en bewaking
+
+- **Storingsmail:** `web/lib/storing.ts`, aangeroepen via `/api/storing`. De site doet deze controle en niet de worker, want een worker die stilvalt kan geen mail sturen. De wekker staat in de database (`db/011_wekker.sql`, pg_cron elke tien minuten); Vercel doet het als reserve één keer per dag. De worker zet elke minuut een levensteken in `hartslag`. Per storing gaat er één mail uit en één als het voorbij is, naar `BEHEER_MAIL` (standaard info@hackwijzer.nl). Ligt Resend er zelf uit, dan komt de mail pas als dat weer werkt; de storing staat wel meteen in Beheer.
+- **Mails die niet aankomen:** maak in Resend een webhook naar `https://hackwijzer.nl/api/resend` met `email.bounced`, `email.failed`, `email.suppressed` en `email.complained`, en zet het geheim als `RESEND_WEBHOOK_SECRET` in Vercel. Zonder dat geheim zien we alleen mails die Resend meteen weigert.
+- **Testbestellingen:** `bestellingen.test`. Bestellen terwijl je bij Beheer bent ingelogd geeft vanzelf een test. Tests en met de hand gegeven abonnementen tellen niet mee in de omzet en de abonnementen.
+- **Tabblad Bewaking:** `web/app/admin/Bewaking.tsx`, alleen lezen. Verander je in `worker/src/bewaking.js` hoe vaak er wordt gekeken, pas dan ook de grenzen daar aan.
+
+Draai eerst `db/010_storing.sql`, zet dan de site live en draai daarna `db/011_wekker.sql`.
+
 ## Bezoekers meten
 
 Het tabblad Bezoekers in `/admin` leest `hackwijzer.bezoeken` (`db/004_bezoeken.sql`). `components/BezoekTeller.tsx` meldt elke pagina bij `/api/bezoek`; `lib/bezoek.ts` telt zonder cookies met een code die elke dag wisselt, en `lib/bronnen.ts` herkent de bron. Rapport-id's en gescande sites komen nooit in de telling. Zonder de tabel werkt de site gewoon door en wordt er niets geteld. Verander je wat er gemeten wordt, pas dan ook `/privacy` aan.

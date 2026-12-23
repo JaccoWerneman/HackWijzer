@@ -8,6 +8,14 @@ test('de opmaak is in de worker en op de site gelijk', () => {
   assert.equal(lees('../src/mailopmaak.js'), lees('../../web/lib/mailopmaak.js'));
 });
 
+test('de storingscontrole herkent de foutteksten van de scanner', () => {
+  const lees = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  const teksten = [...lees('../../web/lib/storing.ts').match(/EIGEN_FOUT = \[(.+)\]/)[1].matchAll(/'([^']+)%'/g)].map((m) => m[1]);
+  assert.equal(teksten.length, 2);
+  const bron = lees('../src/index.js') + lees('../../db/001_init.sql');
+  for (const t of teksten) assert.ok(bron.includes(t), t);
+});
+
 test('elke mail heeft platte tekst en opmaak, met dezelfde link', () => {
   const basis = { website_id: 'w1', hostnaam: 'a.nl' };
   const mails = [
