@@ -7,8 +7,9 @@ import { runPassiveScan } from './scan.js';
 import { runDeepScan } from './diep.js';
 import { controleerBewijs } from './bewijs.js';
 import { bewakingsronde } from './bewaking.js';
-import { checkMail, stuurMail } from './mail.js';
+import { bijMailfout, bijVerzonden, checkMail, stuurMail } from './mail.js';
 import { UserError } from './safety.js';
+import { tel, waarschuwVerbruik } from './verbruik.js';
 
 const DATABASE_URL = process.env.DATABASE_URL;
 if (!DATABASE_URL) { console.error('DATABASE_URL ontbreekt'); process.exit(1); }
@@ -17,6 +18,18 @@ const MAX_PARALLEL = Number(process.env.MAX_PARALLEL || 3);
 const WORKER_ID = `${os.hostname()}-${process.pid}`;
 
 const sql = postgres(DATABASE_URL, { max: 5, prepare: false, idle_timeout: 30, connection: { search_path: 'hackwijzer' } });
+
+// Mislukte mails en een levensteken, voor de storingscontrole van de site (web/lib/storing.ts).
+// Zolang db/010_storing.sql niet is gedraaid, gebeurt er niets.
+bijMailfout((aan, reden) => sql`insert into hackwijzer.mail_fouten (soort, aan, reden) select 'versturen', ${aan.toLowerCase()}, ${reden}
+  where not exists (select 1 from hackwijzer.mail_fouten where soort = 'versturen' and aan = ${aan.toLowerCase()} and tijdstip > now() - interval '10 minutes')`);
+let laatsteHartslag = 0;
+async function hartslag() {
+  if (Date.now() - laatsteHartslag < 60_000) return;
+  laatsteHartslag = Date.now();
+  await sql`insert into hackwijzer.hartslag (naam, gezien_op) values ('scanner', now()) on conflict (naam) do update set gezien_op = now()`.catch(() => {});
+}
+bijVerzonden(() => tel(sql, 'mail'));
 
 let running = 0;
 let pollTimer = null;
@@ -111,12 +124,16 @@ async function klantWerk() {
 }
 
 // Bewaking loopt los van de scans, zodat een trage website niemand ophoudt.
-let bewakingBezig = false, laatsteRonde = 0, bewaakt = 0;
+let bewakingBezig = false, laatsteRonde = 0, bewaakt = 0, verbruikOp = 0;
 async function bewaking() {
   if (bewakingBezig || Date.now() - laatsteRonde < 30_000) return;
   bewakingBezig = true;
   laatsteRonde = Date.now();
   try { bewaakt = await bewakingsronde(sql); } catch (e) { console.error('bewaking:', e.message); } finally { bewakingBezig = false; }
+  if (Date.now() - verbruikOp > 10 * 60_000) {
+    verbruikOp = Date.now();
+    await waarschuwVerbruik(sql).catch((e) => console.error('verbruik:', e.message));
+  }
 }
 
 // Een gratis dienst bij Render valt na 15 minuten zonder bezoek in slaap, en dan ziet niemand dat een site
@@ -128,6 +145,7 @@ if (process.env.RENDER_EXTERNAL_URL) {
 async function poll() {
   pollTimer = null;
   try {
+    await hartslag();
     await klantWerk().catch((e) => console.error('klantwerk:', e.message));
     bewaking();
     while (running < MAX_PARALLEL) {

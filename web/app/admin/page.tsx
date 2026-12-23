@@ -9,7 +9,10 @@ import {
 } from './actions';
 import { SetupForm, LoginForm, CodeForm, TotpSetupForm, BlockForm, PasswordForm, NewCodesForm, InviteForm, AcceptInviteForm } from './forms';
 import { Bezoekers } from './Bezoekers';
+import { Bewaking } from './Bewaking';
 import { Klanten } from './Klanten';
+import { StoringBalk, Storingen } from './Storingen';
+import { Verbruik } from './Verbruik';
 import './beheer.css';
 
 export const dynamic = 'force-dynamic';
@@ -19,6 +22,8 @@ const TABS = [
   ['bezoekers', 'Bezoekers'],
   ['scans', 'Scans'],
   ['klanten', 'Klanten'],
+  ['bewaking', 'Bewaking'],
+  ['verbruik', 'Verbruik'],
   ['blokkeren', 'Blokkeerlijst'],
   ['beveiliging', 'Beveiliging'],
   ['logboek', 'Logboek'],
@@ -140,10 +145,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <Link key={k} href={k === 'overzicht' ? '/admin' : `/admin?tab=${k}`} aria-current={k === tab ? 'page' : undefined}>{label}</Link>
           ))}
         </nav>
-        {tab === 'overzicht' && <Overzicht />}
+        {tab !== 'overzicht' && <StoringBalk />}
+        {tab === 'overzicht' && <><Storingen /><Overzicht /></>}
         {tab === 'bezoekers' && <Bezoekers periode={sp.periode} />}
         {tab === 'scans' && <Scans q={sp.q} status={sp.status} />}
         {tab === 'klanten' && <Klanten />}
+        {tab === 'bewaking' && <Bewaking />}
+        {tab === 'verbruik' && <Verbruik />}
         {tab === 'blokkeren' && <Blokkeren />}
         {tab === 'beveiliging' && <Beveiliging s={s} />}
         {tab === 'logboek' && <Logboek alleenBeheer={sp.alleen === 'beheer'} />}
@@ -401,6 +409,7 @@ const ACTIES: Record<string, string> = {
   'klant.herroepen': 'Klant maakte aankoop ongedaan',
   'beheer.bestelling_betaald': 'Bestelling op betaald gezet',
   'beheer.bestelling_terugbetaald': 'Bestelling op terugbetaald gezet',
+  'beheer.bestelling_test': 'Bestelling als test gemarkeerd', 'beheer.bestelling_echt': 'Bestelling telt weer mee als omzet',
   'beheer.eigen_logo_aan': 'Rapport met eigen logo aangezet', 'beheer.eigen_logo_uit': 'Rapport met eigen logo uitgezet',
   'beheer.inloglink_gemaakt': 'Inloglink voor klant gemaakt',
   'beheer.aangemaakt': 'Beheerder aangemaakt',

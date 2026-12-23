@@ -99,3 +99,21 @@
 .bz-sub { color: var(--muted); font-size: .82rem; margin-left: 8px; }
 .bz-streep { display: block; height: 4px; margin-top: 4px; }
 .bz-streep span { display: block; height: 100%; background: var(--green); border-radius: 0 4px 4px 0; }
+
+/* Storingen en tabblad Bewaking */
+.bh-storing { border: 1px solid var(--red); background: var(--red-bg); border-radius: 12px; padding: 12px 16px; margin: 0 0 18px; }
+.bh-storingen { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 16px 18px; margin-bottom: 18px; }
+.bh-storingen.warn { border-color: var(--red); background: var(--red-bg); }
+.bh-storingen h2 { font-size: 1.2rem; margin: 0 0 8px; }
+.bh-storingen p { margin: 0 0 8px; }
+.bh-storing-rij { overflow-wrap: anywhere; margin-bottom: 12px; }
+.bh-klant { font-size: 1.15rem; margin: 26px 0 0; overflow-wrap: anywhere; }
+.bh-kaal { list-style: none; padding: 0; margin: 0; }
+.bh-kaal li { margin-bottom: 4px; }
+
+/* Tabblad Verbruik */
+.vb-meters { margin-top: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.vb-meter { height: 10px; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 10px; }
+.vb-meter span { display: block; height: 100%; background: var(--green); }
+.vb-meter.vol span { background: var(--orange); }
+.vb-dagen th:not(:first-child), .vb-dagen td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }

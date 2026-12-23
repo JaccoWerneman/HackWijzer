@@ -42,13 +42,14 @@ Staat klaar achter de schakelaar `VERKOOP_AAN`. Zolang die uit staat, zien bezoe
 
 - **Waarschuwingen tussendoor:** `worker/src/bewaking.js`, alleen bij een lopend abonnement. Online elke 10 minuten (melding na 3 mislukte pogingen), certificaat, domeinnaam (`worker/src/rdap.js`) en nieuwe lekken twee keer per dag. Elke gebeurtenis is één rij in `meldingen`; daardoor gaat er nooit twee keer dezelfde mail uit. Een lek is pas nieuw als het niet in `meta.lek_ids` van de laatste volledige check staat. Tests met database: `TEST_DATABASE_URL=... npm test`.
 - **Hackalarm:** `worker/src/hackalarm.js`. Twee keer per dag de voorpagina, bezocht alsof je uit Google komt, vergeleken met `bewaking.basis` (de stand bij het begin). Pas na twee keer kijken een melding. Klikt de klant op "Dit klopt", dan komt de sleutel in `bewaking.goedgekeurd`. Met `WEBRISK_KEY` bij de worker kijken we ook of Google de site als gevaarlijk ziet (Web Risk, 100.000 opvragingen per maand gratis). Dat mag nooit geld kosten: `controleerGoogle` doet er hooguit één per 65 seconden (ca. 41.000 per maand), en in Google-project `hackwijzer` staat de limiet op 1 per minuut en alle andere Web Risk-methodes op 0. Zet die limieten niet hoger. Gebruik nooit de Safe Browsing API: die is niet voor commercieel gebruik.
+- **Verbruik:** `worker/src/verbruik.js` telt Google-controles en mails per dag in `hackwijzer.verbruik` (`db/009_verbruik.sql`). Te zien op `/admin?tab=verbruik`. Bij 90% van een gratis grens gaat er één mail naar `BEHEER_MAIL` (standaard info@hackwijzer.nl). Bij 40.000 Google-controles in een maand pauzeert alleen die controle, tot de volgende maand. Kan de worker niet tellen, dan vraagt hij Google niets. De grenzen staan ook in `web/lib/verbruik.ts`; houd ze gelijk.
 - **Nepsite-alarm:** één keer per dag dezelfde lijst lijkende namen als in de volledige check. Alleen namen die eerder zijn bekeken en toen niet bestonden, geven een melding.
 - **Gratis eerste maand:** `startProefmaand()` in `web/lib/klant/winkel.ts` maakt bij de eerste check een abonnement met `proef = true`. Eén keer per website; het stopt vanzelf en de klant krijgt vijf dagen ervoor een mail.
 - **Voorproefje in het gratis rapport:** `voorproef()` in `worker/src/onderdelen.js`. Alleen aantallen, nooit namen van plugins: iedereen kan elke site gratis scannen.
 - **Wakker blijven:** de gratis Render-dienst slaapt na 15 minuten. Zolang er een abonnement loopt, houdt de worker zichzelf wakker via `RENDER_EXTERNAL_URL` (zet Render zelf). Dat past net in de 750 gratis uren per maand, als er geen andere gratis dienst in dezelfde workspace draait. Neem een betaalde dienst zodra er klanten zijn.
 - **Rapport met eigen logo:** per klant aan te zetten op `/admin?tab=klanten`. De klant stelt naam en logo in op `/account/huisstijl` en vindt per website de knop "Rapport voor je klant".
 
-Aanzetten: draai `db/006_klanten.sql`, `db/007_bewaking.sql` en `db/008_uitbreiding.sql`, zet `RESEND_API_KEY` en `MAIL_VAN` in Vercel en Render, sluit de betaling aan en zet `VERKOOP_AAN=1`. Rapporten van volledige checks staan alleen in het account, nooit op `/rapport/<id>`.
+Aanzetten: draai `db/006_klanten.sql`, `db/007_bewaking.sql`, `db/008_uitbreiding.sql` en `db/009_verbruik.sql`, zet `RESEND_API_KEY` en `MAIL_VAN` in Vercel en Render, sluit de betaling aan en zet `VERKOOP_AAN=1`. Rapporten van volledige checks staan alleen in het account, nooit op `/rapport/<id>`.
 
 ## Grenzen van de gratis scan
 
@@ -68,9 +69,22 @@ Extra beheerders: bij Beveiliging maak je met een code uit je app een eenmalige 
 
 Telefoon en reservecodes kwijt? Zet in de database `totp_aan = false, totp_geheim = null` voor die beheerder; bij de volgende keer inloggen koppel je opnieuw.
 
+### Storingen, testbestellingen en bewaking
+
+- **Storingsmail:** `web/lib/storing.ts`, aangeroepen via `/api/storing`. De site doet deze controle en niet de worker, want een worker die stilvalt kan geen mail sturen. De wekker staat in de database (`db/011_wekker.sql`, pg_cron elke tien minuten); Vercel doet het als reserve één keer per dag. De worker zet elke minuut een levensteken in `hartslag`. Per storing gaat er één mail uit en één als het voorbij is, naar `BEHEER_MAIL` (standaard info@hackwijzer.nl). Ligt Resend er zelf uit, dan komt de mail pas als dat weer werkt; de storing staat wel meteen in Beheer.
+- **Mails die niet aankomen:** staat aan sinds 23 december 2026. Opnieuw instellen: maak in Resend een webhook naar `https://hackwijzer.nl/api/resend` met `email.bounced`, `email.failed`, `email.suppressed` en `email.complained`, en zet het geheim als `RESEND_WEBHOOK_SECRET` in Vercel. Zonder dat geheim zien we alleen mails die Resend meteen weigert.
+- **Testbestellingen:** `bestellingen.test`. Bestellen terwijl je bij Beheer bent ingelogd geeft vanzelf een test. Tests en met de hand gegeven abonnementen tellen niet mee in de omzet en de abonnementen.
+- **Tabblad Bewaking:** `web/app/admin/Bewaking.tsx`, alleen lezen. Verander je in `worker/src/bewaking.js` hoe vaak er wordt gekeken, pas dan ook de grenzen daar aan.
+
+Draai eerst `db/010_storing.sql`, zet dan de site live en draai daarna `db/011_wekker.sql`.
+
 ## Bezoekers meten
 
 Het tabblad Bezoekers in `/admin` leest `hackwijzer.bezoeken` (`db/004_bezoeken.sql`). `components/BezoekTeller.tsx` meldt elke pagina bij `/api/bezoek`; `lib/bezoek.ts` telt zonder cookies met een code die elke dag wisselt, en `lib/bronnen.ts` herkent de bron. Rapport-id's en gescande sites komen nooit in de telling. Zonder de tabel werkt de site gewoon door en wordt er niets geteld. Verander je wat er gemeten wordt, pas dan ook `/privacy` aan.
+
+## Contactformulier
+
+`/contact` stuurt een mail naar `SITE.email` met het adres van de bezoeker als antwoordadres (`web/app/contact/actions.ts`). Het bericht komt niet in de database; in `audit_log` staat alleen het onderwerp (actie `contact`). Tegen spam: een onzichtbaar veld, 5 berichten per uur per IP-adres en 40 per dag in totaal. Zonder `RESEND_API_KEY` ziet de bezoeker een foutmelding met het mailadres.
 
 ## Teksten
 

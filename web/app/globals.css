@@ -703,3 +703,24 @@ main:has(> .v3) + .site-foot { margin-top: 0; }
   .hv-1 h1 { overflow-wrap: break-word; }
   .finding summary { flex-wrap: wrap; }
 }
+
+/* Voorpagina: bewaking (het abonnement) voorop */
+.hv-abo { margin: 18px 0 0; }
+.var-a .v3-band.bw-band { background: #F6EBC9; border-top: 0; scroll-margin-top: 80px; }
+.var-a .v3-band.v3-band-cijfer { background: #EFE8D6; }
+.bw { align-items: center; }
+.bw-punten { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 12px; }
+.bw-punten li { position: relative; padding-left: 30px; max-width: none; }
+.bw-punten li::before { content: '✓'; position: absolute; left: 0; color: var(--green-dark); font-weight: 700; }
+.bw-prijs { background: #0F3D2E; color: #F6F1E4; border-radius: 16px; padding: 30px 32px; }
+.v3 .bw-prijs h3, .v3 .bw-prijs p { color: #F6F1E4; }
+.bw-prijs h3 { margin: 0 0 6px; font-size: 1.3rem; }
+.bw-prijs .bw-bedrag { margin: 0 0 8px; font-size: 1.1rem; }
+.bw-bedrag strong { font: 600 3rem/1.1 var(--font-head); color: #F2C14E; margin-right: 4px; }
+.bw-prijs .btn { width: 100%; background: #F2C14E; color: #1B1E22; font-weight: 700; }
+.bw-prijs .btn:hover { background: #F7D27A; color: #1B1E22; }
+.bw-prijs .vgl-form .form-note, .bw-prijs .form-note a { color: #DCE7DF; }
+.bw-prijs .form-error { color: #FCA5A5; }
+.v3 .bw-prijs .bw-klein { margin: 12px 0 0; font-size: .95rem; color: #DCE7DF; }
+.v3 .bw-prijs .bw-maand { border-top: 1px solid #ffffff2e; padding-top: 14px; margin-top: 16px; }
+@media (max-width: 560px) { .bw-prijs { padding: 24px 22px; } }
