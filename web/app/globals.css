@@ -658,7 +658,7 @@ main:has(> .v3) + .site-foot { margin-top: 0; }
 .hv-1 { display: grid; grid-template-columns: 1fr 1fr; min-height: 560px; border-bottom: 1px solid var(--line); }
 .hv-1-links { display: flex; padding: 64px 48px 64px max(20px, calc(50vw - 520px)); }
 .hv-1-in { max-width: 520px; }
-.hv-1 mark { background: linear-gradient(transparent 62%, #F2C14E 62% 90%, transparent 90%); }
+.hv-1 mark { color: #0E7A57; font-style: italic; }
 .hv-1-rechts { background: #0F3D2E; display: grid; place-items: center; padding: 48px 40px; background-image: radial-gradient(#ffffff14 1.2px, transparent 1.2px); background-size: 22px 22px; }
 .hv-kaart { margin: 0; width: 100%; max-width: 420px; background: #fff; border-radius: 16px; padding: 22px; box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .55); color: var(--text); }
 .hv-kaart-kop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
