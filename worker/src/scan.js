@@ -287,7 +287,9 @@ export async function verzamelBasis(host, { onStep = () => {} } = {}) {
   const csp = String(h['content-security-policy'] || '');
   add(csp ? 'header.csp.ok' : 'header.csp');
   const xfo = String(h['x-frame-options'] || '');
-  add(xfo || /frame-ancestors/i.test(csp) ? 'header.frame.ok' : 'header.frame');
+  // De waarde gaat mee: bij DENY hoort een ander CSP-advies dan bij SAMEORIGIN (web/lib/advies.ts).
+  if (xfo || /frame-ancestors/i.test(csp)) add('header.frame.ok', xfo ? `X-Frame-Options: ${xfo.slice(0, 60)}` : null);
+  else add('header.frame');
   add(/nosniff/i.test(String(h['x-content-type-options'] || '')) ? 'header.xcto.ok' : 'header.xcto');
   add(h['referrer-policy'] ? 'header.referrer.ok' : 'header.referrer');
   add(h['permissions-policy'] ? 'header.permissions.ok' : 'header.permissions');

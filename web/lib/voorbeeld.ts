@@ -206,7 +206,7 @@ export const VOORBEELD_SCAN: Scan = {
         "ernst": "middel",
         "titel": "Er is geen DMARC-record voor je domein",
         "uitleg": "DMARC vertelt ontvangers wat ze moeten doen met nepmail uit jouw naam. Zonder DMARC komt phishing met jouw afzender makkelijker in de inbox van je klanten.",
-        "oplossing": "Zet een TXT-record op _dmarc.jouwdomein.nl, bijvoorbeeld v=DMARC1; p=quarantine; rua=mailto:dmarc@jouwdomein.nl. Begin eventueel met p=none om eerst te kijken.",
+        "oplossing": "Zet een TXT-record op _dmarc.jouwdomein.nl, bijvoorbeeld v=DMARC1; p=none; rua=mailto:dmarc@jouwdomein.nl. Kijk een paar weken in de overzichten of al je eigen mail wordt goedgekeurd en ga dan pas naar p=quarantine.",
         "aftrek": 5,
         "plafond": null
       },

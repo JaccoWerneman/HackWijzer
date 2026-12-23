@@ -1064,7 +1064,7 @@ export const ARTICLES: Article[] = [
           { titel: <>Vul de lijst aan</>, tekst: <p>Voeg de bronnen toe die je echt gebruikt.</p> },
           { titel: <>Zet hem aan</>, tekst: <p>Werkt alles? Gebruik dan dezelfde regel als <code>Content-Security-Policy</code>.</p> },
         ]} />
-        <p>Lukt dat nog niet, bijvoorbeeld door een ingewikkeld thema? Begin dan met alleen <code>frame-ancestors &apos;self&apos;</code>. Dan kunnen andere sites jouw pagina&apos;s niet meer insluiten. Controleer wel eerst of dat nergens bewust gebeurt.</p>
+        <p>Lukt dat nog niet, bijvoorbeeld door een ingewikkeld thema? Begin dan met alleen <code>frame-ancestors &apos;self&apos;</code>. Dan kunnen andere sites jouw pagina&apos;s niet meer insluiten. Controleer wel eerst of dat nergens bewust gebeurt. Stuurt je site al <code>X-Frame-Options: DENY</code>, kies dan <code>frame-ancestors &apos;none&apos;</code>, anders wordt de regel ruimer dan nu.</p>
 
         <h2 id="cookies">Wat zijn Secure, HttpOnly en SameSite bij cookies?</h2>
         <p>Cookies zijn kleine bestandjes die je browser onthoudt. Een inlogcookie is als een polsbandje op een festival: wie het heeft, mag naar binnen. Steelt iemand het, dan is die persoon ingelogd als jij. Drie instellingen helpen:</p>

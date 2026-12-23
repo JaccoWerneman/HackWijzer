@@ -168,13 +168,13 @@ export const CATALOG = {
     groep: 'mail', ernst: 'middel', aftrek: 5,
     titel: 'Er is geen DMARC-record voor je domein',
     uitleg: 'DMARC vertelt ontvangers wat ze moeten doen met nepmail uit jouw naam. Zonder DMARC komt phishing met jouw afzender makkelijker in de inbox van je klanten.',
-    oplossing: 'Zet een TXT-record op _dmarc.jouwdomein.nl, bijvoorbeeld v=DMARC1; p=quarantine; rua=mailto:dmarc@jouwdomein.nl. Begin eventueel met p=none om eerst te kijken.',
+    oplossing: 'Zet een TXT-record op _dmarc.jouwdomein.nl, bijvoorbeeld v=DMARC1; p=none; rua=mailto:dmarc@jouwdomein.nl. Kijk een paar weken in de overzichten of al je eigen mail wordt goedgekeurd en ga dan pas naar p=quarantine.',
   },
   'mail.dmarc-zwak': {
     groep: 'mail', ernst: 'laag', aftrek: 2,
     titel: 'DMARC staat aan, maar houdt nepmail nog niet tegen (p=none)',
     uitleg: 'Met p=none wordt nepmail alleen gemeld, niet tegengehouden. Prima om mee te beginnen, maar het beschermt je klanten nog niet.',
-    oplossing: 'Zet de regel op p=quarantine of p=reject zodra je zeker weet dat al je eigen mail goed aankomt.',
+    oplossing: 'Laat eerst overzichten naar je toe sturen (rua) en kijk een paar weken of al je eigen mail wordt goedgekeurd. Zet de regel daarna op p=quarantine.',
   },
   'mail.dmarc.ok': { groep: 'mail', ok: true, titel: 'DMARC houdt nepmail tegen' },
   'dns.dnssec': {
