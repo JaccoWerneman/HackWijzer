@@ -10,6 +10,7 @@ import {
 import { SetupForm, LoginForm, CodeForm, TotpSetupForm, BlockForm, PasswordForm, NewCodesForm, InviteForm, AcceptInviteForm } from './forms';
 import { Bezoekers } from './Bezoekers';
 import { Klanten } from './Klanten';
+import { Verbruik } from './Verbruik';
 import './beheer.css';
 
 export const dynamic = 'force-dynamic';
@@ -19,6 +20,7 @@ const TABS = [
   ['bezoekers', 'Bezoekers'],
   ['scans', 'Scans'],
   ['klanten', 'Klanten'],
+  ['verbruik', 'Verbruik'],
   ['blokkeren', 'Blokkeerlijst'],
   ['beveiliging', 'Beveiliging'],
   ['logboek', 'Logboek'],
@@ -144,6 +146,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         {tab === 'bezoekers' && <Bezoekers periode={sp.periode} />}
         {tab === 'scans' && <Scans q={sp.q} status={sp.status} />}
         {tab === 'klanten' && <Klanten />}
+        {tab === 'verbruik' && <Verbruik />}
         {tab === 'blokkeren' && <Blokkeren />}
         {tab === 'beveiliging' && <Beveiliging s={s} />}
         {tab === 'logboek' && <Logboek alleenBeheer={sp.alleen === 'beheer'} />}

@@ -5,6 +5,10 @@ const SITE = process.env.SITE_URL || 'https://hackwijzer.nl';
 
 export const mailAan = () => Boolean(process.env.RESEND_API_KEY);
 
+let naVerzenden = async () => {};
+/** Wordt na elke verstuurde mail aangeroepen, om het verbruik te tellen. */
+export const bijVerzonden = (f) => { naVerzenden = f; };
+
 export async function stuurMail({ aan, onderwerp, tekst, html }) {
   if (!mailAan()) return false;
   const r = await fetch('https://api.resend.com/emails', {
@@ -14,6 +18,7 @@ export async function stuurMail({ aan, onderwerp, tekst, html }) {
     signal: AbortSignal.timeout(10000),
   });
   if (!r.ok) throw new Error(`mail niet verstuurd (${r.status})`);
+  await naVerzenden().catch((e) => console.error('verbruik:', e.message)); // tellen mag een verstuurde mail nooit laten mislukken
   return true;
 }
 
@@ -106,6 +111,26 @@ function hackMail(l, wie) {
   });
 }
 const hackKop = (l) => (uniek(l.map((m) => m.hostnaam)).length === 1 ? 'Je site is mogelijk gehackt' : 'Je sites zijn mogelijk gehackt');
+
+/** Voor de beheerder: een gratis dienst raakt vol. */
+export function verbruikMail({ wat, aantal, grens, vol }) {
+  const getal = (n) => n.toLocaleString('nl-NL');
+  const T = {
+    google: { naam: 'Google-controles deze maand', gevolg: vol
+      ? 'De Google-controle staat nu op pauze en gaat op de eerste van de volgende maand vanzelf weer aan. De rest van de bewaking loopt gewoon door. Dit kost je niets.'
+      : 'Bij 100% zetten we de Google-controle vanzelf op pauze tot de volgende maand. De rest van de bewaking loopt gewoon door. Dit kost je niets.' },
+    mailDag: { naam: 'Verstuurde mails vandaag', gevolg: 'Gratis kun je bij Resend 100 mails per dag versturen. Daarboven komen mails vandaag niet meer aan, ook inloglinks en waarschuwingen niet. Gebeurt dit vaker, dan heb je het betaalde pakket van $ 20 per maand nodig.' },
+    mailMaand: { naam: 'Verstuurde mails deze maand', gevolg: 'Gratis kun je bij Resend 3.000 mails per maand versturen. Daarboven komen mails niet meer aan, ook inloglinks en waarschuwingen niet. Het betaalde pakket kost $ 20 per maand.' },
+    databaseMb: { naam: 'Ruimte in de database, in MB', gevolg: 'Gaat de database over de gratis 500 MB, dan kan Supabase hem blokkeren en werken scans en accounts niet meer. Ruim op of neem het betaalde pakket vanaf $ 25 per maand.' },
+  }[wat];
+  const deel = `${Math.floor((aantal / grens) * 100)}%`;
+  return maakMail({
+    onderwerp: vol ? 'Google-controle staat op pauze' : `Verbruik op ${deel}: ${T.naam.toLowerCase()}`,
+    voorproef: `${getal(aantal)} van ${getal(grens)} gebruikt.`, kop: vol ? 'De Google-controle staat op pauze' : 'Een gratis grens komt in zicht',
+    blokken: [{ lijst: [{ kop: T.naam, tekst: `${getal(aantal)} van ${getal(grens)} (${deel})` }] }, T.gevolg],
+    knop: { tekst: 'Bekijk je verbruik', url: `${SITE}/admin?tab=verbruik` },
+  });
+}
 
 /** De gratis eerste maand stopt vanzelf. */
 export function proefEindeMail({ hostnaam, website_id, loopt_tot }) {
