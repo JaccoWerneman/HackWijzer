@@ -2,12 +2,24 @@ import type { MetadataRoute } from 'next';
 import { ARTICLES } from '@/lib/articles';
 import { SITE } from '@/lib/site';
 
+// Datum van de laatste echte wijziging per vaste pagina. Pas hem aan als je de pagina wijzigt.
+const PAGINAS: Record<string, string> = {
+  voorbeeld: '2026-12-23',
+  'voor-webbouwers': '2026-12-23',
+  badge: '2026-12-22',
+  over: '2026-12-21',
+  scanner: '2026-12-22',
+  contact: '2026-12-21',
+  privacy: '2026-12-23',
+  voorwaarden: '2026-12-23',
+};
+const STARTPAGINA = '2026-12-23';
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date('2026-12-19');
   return [
-    { url: SITE.url, lastModified: now, priority: 1 },
-    { url: `${SITE.url}/artikelen`, lastModified: now },
+    { url: SITE.url, lastModified: new Date(STARTPAGINA), priority: 1 },
+    { url: `${SITE.url}/artikelen`, lastModified: new Date(ARTICLES.map((a) => a.iso).sort().at(-1)!) },
     ...ARTICLES.map((a) => ({ url: `${SITE.url}/artikelen/${a.slug}`, lastModified: new Date(a.iso), priority: 0.8 })),
-    ...['voorbeeld', 'voor-webbouwers', 'badge', 'over', 'scanner', 'contact', 'privacy', 'voorwaarden'].map((p) => ({ url: `${SITE.url}/${p}`, lastModified: now, priority: 0.4 })),
+    ...Object.entries(PAGINAS).map(([p, datum]) => ({ url: `${SITE.url}/${p}`, lastModified: new Date(datum), priority: 0.4 })),
   ];
 }

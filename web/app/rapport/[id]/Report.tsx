@@ -191,7 +191,7 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false 
       <p className="form-note no-print">{voorbeeld ? 'Bij je eigen rapport kun je met deze knoppen het rapport delen, een kant-en-klaar bericht kopiëren of een pdf bewaren.' : 'Dit rapport is privé: alleen wie de link heeft, kan het zien. We bewaren het 90 dagen.'}</p>
 
       {voorbeeld ? (
-        <section className="upsell no-print">
+        <section id="volledig" className="upsell no-print">
           <p className="eyebrow">Dit was de gratis versie</p>
           <h2>Gratis scan, volledige check of bewaking?</h2>
           <Vergelijking verkoop={verkoop} />
