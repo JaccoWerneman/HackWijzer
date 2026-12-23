@@ -33,6 +33,10 @@
  *
  * <Uitslag cijfer="D" tekst="Duidelijke zwakke plekken. Pak eerst de rode punten aan." />
  *
+ * <CijferVerdeling titel="Cijfers per groep" rijen={[{ naam: 'Kappers', aantallen: { A: 2, B: 9, C: 35, D: 23, E: 20, F: 11 } }]} bron="..." />
+ *
+ * <Balken titel="Wat gaat er mis?" items={[{ naam: 'Verouderde software', pct: 20 }]} bron="..." />   (procenten, 0 tot 100)
+ *
  * <ScanHalverwege />   of   <ScanHalverwege>Benieuwd of jouw slotje goed staat?</ScanHalverwege>
  */
 import type { ReactNode } from 'react';
@@ -186,5 +190,55 @@ export function CijferRij() {
     <div className="ak-cijferrij" role="img" aria-label="Cijfers van A (goed) tot F (slecht)">
       {CIJFERS.map((c) => <span key={c} className={`grade-pill g-${c}`} aria-hidden="true">{c}</span>)}
     </div>
+  );
+}
+
+type Cijfer = (typeof CIJFERS)[number];
+
+/** Gestapelde balk per groep met de verdeling A tot en met F, met een tabel eronder. Alleen voor echte metingen. */
+export function CijferVerdeling({ titel, rijen, bron }: { titel: ReactNode; rijen: { naam: string; aantallen: Record<Cijfer, number> }[]; bron?: ReactNode }) {
+  const rij = rijen.map((r) => {
+    const n = CIJFERS.reduce((t, c) => t + r.aantallen[c], 0);
+    return { ...r, delen: CIJFERS.map((c) => ({ c, pct: (r.aantallen[c] / n) * 100 })) };
+  });
+  return (
+    <figure className="ak-grafiek">
+      <p className="ak-grafiek-titel">{titel}</p>
+      <div aria-hidden="true">
+        {rij.map((r) => (
+          <div key={r.naam} className="ak-verdeling">
+            <span className="ak-grafiek-naam">{r.naam}</span>
+            <div className="ak-verdeling-balk">
+              {r.delen.filter((d) => d.pct > 0).map((d) => (
+                <span key={d.c} className={`g-${d.c}`} style={{ flexGrow: d.pct }} title={`${r.naam}: ${Math.round(d.pct)}% krijgt een ${d.c}`}>{d.pct >= 8 && d.c}</span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <table>
+        <thead><tr><th scope="col">Cijfer</th>{CIJFERS.map((c) => <th key={c} scope="col"><span className={`ak-stip g-${c}`} aria-hidden="true" />{c}</th>)}</tr></thead>
+        <tbody>{rij.map((r) => <tr key={r.naam}><th scope="row">{r.naam}</th>{r.delen.map((d) => <td key={d.c}>{Math.round(d.pct)}%</td>)}</tr>)}</tbody>
+      </table>
+      {bron && <figcaption>{bron}</figcaption>}
+    </figure>
+  );
+}
+
+/** Liggende balken met een percentage per onderwerp. Alleen voor echte metingen. */
+export function Balken({ titel, items, bron }: { titel: ReactNode; items: { naam: string; pct: number }[]; bron?: ReactNode }) {
+  return (
+    <figure className="ak-grafiek">
+      <p className="ak-grafiek-titel">{titel}</p>
+      <ul className="ak-balken">
+        {items.map((b) => (
+          <li key={b.naam} title={`${b.naam}: ${b.pct}%`}>
+            <span className="ak-grafiek-naam">{b.naam}</span>
+            <span className="ak-balk"><i style={{ width: `${b.pct}%` }} aria-hidden="true" /><strong>{b.pct}%</strong></span>
+          </li>
+        ))}
+      </ul>
+      {bron && <figcaption>{bron}</figcaption>}
+    </figure>
   );
 }

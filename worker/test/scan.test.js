@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { isBlockedIp, normalizeHost } from '../src/safety.js';
 import { grade } from '../src/grade.js';
-import { detectSoftware, wwwVariant, oordeelWww } from '../src/scan.js';
+import { detectSoftware, wpVerouderd, wwwVariant, oordeelWww } from '../src/scan.js';
 
 test('interne adressen worden geweigerd', () => {
   for (const ip of ['10.1.2.3', '127.0.0.1', '192.168.1.1', '172.20.0.1', '169.254.169.254', '::1', 'fd00::1', '::ffff:10.0.0.1', '100.64.1.1', '0.0.0.0'])
@@ -54,4 +54,22 @@ test('met en zonder www', () => {
   assert.equal(oordeelWww({ alt: 'www.a.nl', altTls: { ok: true, authorized: false, authError: 'ERR_TLS_CERT_ALTNAME_INVALID' }, eindHost: 'a.nl', hoofdHost: 'a.nl' })[0], 'www.cert');
   assert.equal(oordeelWww({ alt: 'www.a.nl', altTls: goed, eindHost: null, hoofdHost: 'a.nl' }), null);
   assert.equal(oordeelWww({ alt: 'www.a.nl', altTls: goed, eindHost: 'ander.nl', hoofdHost: 'a.nl' }), null);
+});
+
+test('WordPress: vorige hoofdversie met de laatste update telt als bij', () => {
+  const offers = ['7.2', '7.2', '7.1.5', '7.0.9', '6.9.12'];
+  for (const v of ['7.2', '7.2.1', '7.3', '7.1.5']) assert.equal(wpVerouderd(v, offers), false, v);
+  for (const v of ['7.1.4', '7.1', '7.0.9', '6.9.12', '5.2.21']) assert.equal(wpVerouderd(v, offers), true, v);
+  assert.equal(wpVerouderd('6.0', []), false);
+});
+
+test('WordPress in een zin zonder versienummer is geen versie', async () => {
+  const r = await detectSoftware({}, '<meta name="generator" content="Powered by een plugin voor WordPress.">');
+  assert.equal(r.outdated.length, 0);
+  assert.equal(r.found.some((f) => f.naam === 'WordPress'), false);
+});
+
+test('WordPress wordt ook gevonden na de tag van een sliderplugin', async () => {
+  const r = await detectSoftware({}, '<meta name="generator" content="Powered by een slider voor WordPress."><meta content="WordPress 5.2.21" name="generator">');
+  assert.equal(r.found.find((f) => f.naam === 'WordPress')?.versie, '5.2.21');
 });

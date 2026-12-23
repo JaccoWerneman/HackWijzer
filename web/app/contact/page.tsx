@@ -16,6 +16,7 @@ export default function Page() {
     <div className="wrap narrow page">
       <h1>Contact</h1>
       <p>Kom je iets geks tegen in je rapport, heb je een idee of wil je gewoon iets vragen? Stuur ons een bericht. We lezen alles zelf en antwoorden meestal binnen 2 werkdagen.</p>
+      <p>Misschien staat je antwoord al bij de <Link href="/veelgestelde-vragen">veelgestelde vragen</Link>.</p>
       <ContactForm />
       <p className="form-note">Liever zelf mailen? Dat kan via <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. We gebruiken je gegevens alleen om je te antwoorden. Lees meer in de <Link href="/privacy">privacyverklaring</Link>.</p>
       <h2>Op de hoogte blijven van de betaalde diensten?</h2>

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { ThemaNaam } from './themas';
-import { Opening, KortAntwoord, Kaartjes, Stappen, Vergelijk, Bericht, Uitslag, ScanHalverwege } from '@/components/artikel';
+import { Opening, KortAntwoord, Kaartjes, Stappen, Vergelijk, Bericht, Uitslag, ScanHalverwege, CijferVerdeling, Balken } from '@/components/artikel';
 
 export type Article = {
   slug: string;
@@ -23,6 +23,114 @@ export type Article = {
 const Scan = () => <Link href="/">gratis scan</Link>;
 
 export const ARTICLES: Article[] = [
+  {
+    slug: 'onderzoek-veiligheid-websites-kleine-ondernemers',
+    thema: 'testen',
+    titel: '4 op de 10 websites van kappers, clubs en webshops hebben duidelijke zwakke plekken',
+    seotitel: 'Onderzoek: hoe veilig zijn kleine websites?',
+    kort: 'Onderzoek: 300 kleine websites',
+    omschrijving: 'We controleerden 300 websites van kappers, sportclubs en webshops. Bekijk de cijfers van A tot F per groep, wat er het vaakst misgaat en wat je eraan doet.',
+    bijgewerkt: '23 december 2026',
+    iso: '2026-12-23',
+    gepubliceerd: '2026-12-23',
+    inhoud: () => (
+      <>
+        <Opening>De website van de kapsalon is ooit gemaakt door een neef. Die van de tennisclub door een oud-bestuurslid. Ze doen het nog, dus niemand kijkt ernaar om. Hoe veilig zijn zulke websites eigenlijk? We hebben er 300 nagekeken.</Opening>
+        <KortAntwoord stappen={[
+          <><strong>39 procent</strong> krijgt een D, E of F: duidelijke zwakke plekken of erger.</>,
+          <><strong>24 procent</strong> krijgt een A of B: goed op orde, of alleen kleine verbeterpunten.</>,
+          <><strong>Kappers</strong> scoren het laagst (54 procent D, E of F), webshops het hoogst (29 procent).</>,
+        ]}>
+          <p>Hoe veilig zijn websites van kleine ondernemers en clubs? Van de 300 die we bekeken, hebben bijna 4 op de 10 duidelijke zwakke plekken. Meestal gaat het om instellingen en updates die iemand vergeten is, en die zijn goed op te lossen.</p>
+        </KortAntwoord>
+
+        <nav className="toc" aria-label="Inhoud van dit artikel">
+          <p>In dit artikel</p>
+          <ol>
+            <li><a href="#cijfers">Welk cijfer krijgen kleine websites?</a></li>
+            <li><a href="#misgaat">Wat gaat er het vaakst mis?</a></li>
+            <li><a href="#verschil">Waarom scoren webshops beter dan kappers?</a></li>
+            <li><a href="#doen">Wat kun je zelf doen?</a></li>
+            <li><a href="#methode">Hoe is dit onderzocht?</a></li>
+            <li><a href="#gebruiken">Mag je deze cijfers gebruiken?</a></li>
+          </ol>
+        </nav>
+
+        <h2 id="cijfers">Welk cijfer krijgen kleine websites?</h2>
+        <p>Elke website kreeg een cijfer van A (goed op orde) tot F (direct actie nodig). We keken naar 100 kappers, 100 sportclubs en 100 webshops.</p>
+        <CijferVerdeling
+          titel="Cijfers per groep"
+          rijen={[
+            { naam: 'Kappers', aantallen: { A: 2, B: 9, C: 35, D: 23, E: 20, F: 11 } },
+            { naam: 'Sportclubs', aantallen: { A: 0, B: 19, C: 46, D: 15, E: 16, F: 4 } },
+            { naam: 'Webshops', aantallen: { A: 2, B: 41, C: 28, D: 15, E: 10, F: 4 } },
+            { naam: 'Alle 300', aantallen: { A: 4, B: 69, C: 109, D: 53, E: 46, F: 19 } },
+          ]}
+          bron="Bron: Hackwijzer, 300 websites, gemeten op 23 december 2026. Door afronding tellen de procenten niet altijd op tot 100."
+        />
+        <p>Een C kwam het vaakst voor. Er is dan geen groot gat, maar wel een paar dingen om aan te pakken. Een A is zeldzaam: 4 van de 300.</p>
+        <p>Goed nieuws is er ook. Bij 298 van de 300 websites klopte het certificaat op het hoofdadres. Dat is het slotje in je browser, en dat zorgt dat gegevens versleuteld worden verstuurd.</p>
+
+        <h2 id="misgaat">Wat gaat er het vaakst mis?</h2>
+        <Balken
+          titel="Bij hoeveel websites vonden we dit?"
+          items={[
+            { naam: 'Nepmail uit naam van het bedrijf wordt niet geweigerd', pct: 72 },
+            { naam: 'Browser krijgt niet de opdracht altijd de beveiligde versie te openen', pct: 58 },
+            { naam: 'Cookies zijn niet goed afgeschermd', pct: 38 },
+            { naam: 'Verouderde software', pct: 20 },
+            { naam: 'Oude versleuteling staat nog aan', pct: 13 },
+          ]}
+          bron="Bron: Hackwijzer, 300 websites, december 2026. Eén website kan meerdere punten hebben. Bij cookies gaat het in 28 van de 114 gevallen om een Shopify-winkel, waar je dit niet zelf instelt."
+        />
+        <Kaartjes items={[
+          { icoon: 'mail', titel: 'Nepmail', tekst: <>Zonder een strenge DMARC-regel (een instelling bij je domeinnaam) kan een oplichter makkelijker mailen met jouw adres als afzender. Zo stel je hem in: <Link href="/artikelen/spf-dkim-dmarc-uitleg#instellen">DMARC stap voor stap</Link>.</> },
+          { icoon: 'slot', titel: 'Altijd beveiligd openen', tekst: <>De instelling HSTS vertelt de browser dat hij na het eerste bezoek alleen nog de beveiligde versie opent. Dat helpt bijvoorbeeld op openbare wifi. Lees <Link href="/artikelen/ssl-certificaat-en-https-uitleg#hsts">of je HSTS nodig hebt</Link>.</> },
+          { icoon: 'persoon', titel: 'Cookies', tekst: <>Een cookie onthoudt bijvoorbeeld dat je bent ingelogd. Zonder afscherming is hij makkelijker te misbruiken. Vaak kan je webbouwer <Link href="/artikelen/security-headers-uitleg#cookies">dit aanpassen</Link>. Bij Shopify en Wix kan dat meestal niet zelf.</> },
+          { icoon: 'update', titel: 'Oude software', tekst: <>Van oude versies zijn zwakke plekken vaak openbaar bekend. Bijwerken helpt, het liefst <Link href="/artikelen/wordpress-website-beveiligen#updates">automatisch</Link>.</> },
+        ]} />
+
+        <ScanHalverwege>Benieuwd welk cijfer jouw website krijgt? Het is dezelfde scan als in dit onderzoek.</ScanHalverwege>
+
+        <h2 id="verschil">Waarom scoren webshops beter dan kappers?</h2>
+        <p>Van de webshops krijgt 43 procent een A of B, van de kappers 11 procent. Dat verschil is te groot om toeval te zijn. Waarschijnlijk spelen drie dingen mee.</p>
+        <ul>
+          <li><strong>Het webwinkelsysteem doet veel.</strong> 28 van de 100 webshops draaien op Shopify, waar het bedrijf erachter de updates en veel instellingen regelt. 23 daarvan kregen een B, de andere 5 een C.</li>
+          <li><strong>Updates blijven liggen.</strong> Bij 29 procent van de kappers zagen we verouderde software, tegen 17 procent van de webshops.</li>
+          <li><strong>Het keurmerk.</strong> De webshops komen van de ledenlijst van een keurmerk. Zij zijn misschien beter verzorgd dan de gemiddelde webshop.</li>
+        </ul>
+        <h3>En de sportclubs?</h3>
+        <p>Sportclubs zitten ertussenin. Zij hebben vaker oude versleuteling aanstaan: 24 procent, tegen 6 procent bij kappers. Dat is meestal een schakelaar bij de hostingpartij, het bedrijf waar de website draait. Lees <Link href="/artikelen/ssl-certificaat-en-https-uitleg#oude-versleuteling">wat oude versleuteling is</Link>.</p>
+
+        <h2 id="doen">Wat kun je zelf doen?</h2>
+        <Stappen items={[
+          { titel: 'Kijk waar je staat', tekst: <>Doe de <Scan />. Je ziet per punt wat er aan de hand is.</> },
+          { titel: 'Begin met updates', tekst: 'Bij ongeveer de helft van de websites met een D, E of F zagen we verouderde software. Pak die als eerste aan.' },
+          { titel: 'Stuur de rest door', tekst: 'De meeste andere punten zijn instellingen. Je webbouwer of hostingpartij weet waar die zitten.' },
+        ]} />
+        <Bericht onderwerp="Kun je deze vier punten nakijken?">
+          <p>Hoi,</p>
+          <p>Kun je voor mijn website nakijken of alle software is bijgewerkt, of TLS 1.0 en 1.1 uit staan, of HSTS aan staat en of mijn domein een DMARC-regel heeft die nepmail weigert? Laat je me weten wat je hebt aangepast?</p>
+          <p>Alvast bedankt!</p>
+        </Bericht>
+        <p>Meer over de zwakke plekken zelf lees je in <Link href="/artikelen/meest-voorkomende-website-lekken">de 5 meest voorkomende website-lekken</Link>.</p>
+
+        <h2 id="methode">Hoe is dit onderzocht?</h2>
+        <ul>
+          <li><strong>Welke websites?</strong> We trokken een willekeurige steekproef. Kappers en sportclubs komen uit <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> (© OpenStreetMap-bijdragers), webshops uit de openbare ledenlijst van WebwinkelKeur. Alleen websites met een eigen domeinnaam deden mee. Grote ketens lieten we weg.</li>
+          <li><strong>Wat telde niet mee?</strong> Websites die niet werkten, te koop stonden, doorstuurden naar een ander adres of onze scan weigerden. Daarvoor kwam de volgende van de lijst in de plaats, tot er 100 per groep waren.</li>
+          <li><strong>Hoe is er gemeten?</strong> Met de gratis scan van Hackwijzer, op 23 december 2026. Die bekijkt alleen wat elke bezoeker kan zien. <Link href="/scanner#cijfer">Zo komt het cijfer tot stand</Link>.</li>
+          <li><strong>Wat is verouderd?</strong> WordPress ouder dan de laatste twee hoofdversies, of de voorlaatste zonder de laatste update. Ook twee veelgebruikte bouwstenen telden mee: PHP (ouder dan 8.2) en jQuery (ouder dan 3.5). We zien alleen versies die een website zelf laat zien, dus in het echt kan het vaker voorkomen.</li>
+        </ul>
+        <div className="notice"><p><strong>Goed om te weten:</strong> per groep kan het echte percentage ongeveer 10 hoger of lager liggen, voor alle 300 samen ongeveer 6. Kleine verschillen zeggen dus weinig. De uitkomst geldt voor deze drie groepen, niet voor alle bedrijven in Nederland. En een goed cijfer is geen garantie: de binnenkant van een website zie je van buitenaf niet.</p></div>
+        <p>Zoek je cijfers over het hele bedrijfsleven? Het <a href="https://www.cbs.nl/nl-nl/longread/aanvullende-statistische-diensten/2025/toepassing-van-internetstandaarden-voor-websites-van-bedrijven-2024" rel="noopener">CBS</a> meet elk jaar bedrijfswebsites met Internet.nl, een andere meetlat met een eigen score.</p>
+
+        <h2 id="gebruiken">Mag je deze cijfers gebruiken?</h2>
+        <p>Ja, graag zelfs. Je mag de cijfers en grafieken overnemen met Hackwijzer als bron en een link naar deze pagina. We noemen geen namen van onderzochte websites, ook niet op verzoek.</p>
+        <p>Schrijf je voor een vakblad of brancheorganisatie en wil je meer weten over jouw groep? <Link href="/contact">Neem contact op</Link>.</p>
+      </>
+    ),
+  },
   {
     slug: 'melding-website-niet-veilig',
     thema: 'slotje',
@@ -173,6 +281,7 @@ export const ARTICLES: Article[] = [
         <h2 id="hackbaar">Is mijn website hackbaar?</h2>
         <p>Eerlijk antwoord: elke website kan in principe gehackt worden. De vraag is hoe makkelijk.</p>
         <p>De meeste hacks bij kleine sites zijn geen gerichte aanval. Programma&apos;s zoeken het internet af naar sites met een bekend lek, bijvoorbeeld in een plugin (een uitbreiding van je website) die al maanden geen update kreeg. Vergelijk het met een fietsendief: die pakt de fiets zonder slot.</p>
+        <p>Hoe staan anderen ervoor? In ons <Link href="/artikelen/onderzoek-veiligheid-websites-kleine-ondernemers">onderzoek onder 300 kleine websites</Link> had 39 procent duidelijke zwakke plekken.</p>
         <p>Met updates, goede wachtwoorden en een paar instellingen is jouw site geen makkelijk doelwit meer. Welke plekken het vaakst openstaan, lees je in <Link href="/artikelen/meest-voorkomende-website-lekken">de 5 meest voorkomende zwakke plekken in websites</Link>.</p>
 
         <h2 id="testen">Hoe test je gratis hoe veilig je website is?</h2>
@@ -571,6 +680,7 @@ export const ARTICLES: Article[] = [
 
         <h2 id="verouderd">1. Waarom zijn verouderde plugins zo&apos;n groot risico?</h2>
         <p>Software zoals WordPress, plugins, thema&apos;s en PHP (de programmeertaal waarin veel sites draaien) krijgt regelmatig updates. Een deel daarvan dicht een lek.</p>
+        <p>Het komt vaak voor: bij <Link href="/artikelen/onderzoek-veiligheid-websites-kleine-ondernemers#misgaat">20 procent van 300 kleine websites</Link> zagen we van buitenaf al verouderde software.</p>
         <p>Zodra zo&apos;n update uitkomt, weet iedereen waar het lek zit. Programma&apos;s zoeken daarna het hele internet af naar sites die nog niet zijn bijgewerkt. Je hoeft dus geen doelwit te zijn: je site staat toevallig nog open.</p>
         <p>Dat gaat snel. Beveiligingsbedrijf Patchstack telde in <a href="https://patchstack.com/whitepaper/state-of-wordpress-security-in-2026/" rel="noopener">zijn rapport over 2025</a> 11.334 nieuwe lekken rond WordPress, waarvan 91 procent in plugins. Ongeveer de helft van de ernstige lekken werd binnen 24 uur al misbruikt.</p>
         <p><strong>Wat kun je nu doen?</strong></p>
