@@ -9,6 +9,7 @@ import { jsLekken, lekId, wpCoreLekken, wpLekken } from './lekken.js';
 import { mailAan, stuurMail, herstelMail, proefEindeMail, waarschuwingMail } from './mail.js';
 import { domeinStand } from './rdap.js';
 import { resolvePublic, UserError } from './safety.js';
+import { reserveerGoogle } from './verbruik.js';
 
 export const POGINGEN = 3; // pas na drie mislukte pogingen (ongeveer vijf minuten) heet een site offline
 const MAX_OFFLINE_MAILS = 3; // per website per dag, voor sites die steeds aan- en uitvallen
@@ -332,6 +333,7 @@ export async function meldProefEinde(sql, stuur = stuurMail, aan = mailAan()) {
 
 // Harde rem: dit mag nooit geld kosten. De eerste 100.000 opvragingen per maand zijn gratis. Met minstens
 // 65 seconden tussen twee opvragingen komen we nooit boven ca. 41.000. Bij Google staat de limiet op 1 per minuut.
+// Daarbovenop telt verbruik.js mee in de database en stopt hij bij 40.000 per maand.
 export const GOOGLE_TUSSENTIJD = 65_000;
 const GOOGLE_PAUZE = 15 * 60_000; // na een weigering
 let googleVanaf = 0;
@@ -343,6 +345,7 @@ export async function controleerGoogle(sql, meten = METEN, nu = Date.now()) {
   const [s] = await bewaakt(sql, sql`(b.google_op is null or b.google_op < now() - interval '12 hours')`, sql`random()`, 1);
   if (!s) return;
   googleVanaf = nu + GOOGLE_TUSSENTIJD; // vóór de opvraging, zodat ook een mislukte meetelt
+  if (!(await reserveerGoogle(sql))) { googleVanaf = nu + 3600e3; return; } // maandgrens bereikt: pauze tot de volgende maand
   const g = await meten.googleOordeel(s.hostnaam);
   if (!g) { googleVanaf = nu + GOOGLE_PAUZE; return; }
   await sql`update hackwijzer.bewaking set google_op = now() where website_id = ${s.website_id}`;

@@ -27,5 +27,8 @@ export async function stuurMail(m: Mail & { aan: string; eenmalig?: string }) {
     await noteerMailfout('versturen', m.aan, (e as Error).message);
     throw e;
   }
+  // Tellen voor het tabblad Verbruik. Mislukt dat, dan is de mail nog steeds verstuurd.
+  await db()`insert into hackwijzer.verbruik as v (dienst, aantal) values ('mail', 1) on conflict (dag, dienst) do update set aantal = v.aantal + 1`
+    .catch((e) => console.error('verbruik:', e.message));
   return true;
 }

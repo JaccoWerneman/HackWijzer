@@ -12,6 +12,7 @@ import { Bezoekers } from './Bezoekers';
 import { Bewaking } from './Bewaking';
 import { Klanten } from './Klanten';
 import { StoringBalk, Storingen } from './Storingen';
+import { Verbruik } from './Verbruik';
 import './beheer.css';
 
 export const dynamic = 'force-dynamic';
@@ -22,6 +23,7 @@ const TABS = [
   ['scans', 'Scans'],
   ['klanten', 'Klanten'],
   ['bewaking', 'Bewaking'],
+  ['verbruik', 'Verbruik'],
   ['blokkeren', 'Blokkeerlijst'],
   ['beveiliging', 'Beveiliging'],
   ['logboek', 'Logboek'],
@@ -149,6 +151,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         {tab === 'scans' && <Scans q={sp.q} status={sp.status} />}
         {tab === 'klanten' && <Klanten />}
         {tab === 'bewaking' && <Bewaking />}
+        {tab === 'verbruik' && <Verbruik />}
         {tab === 'blokkeren' && <Blokkeren />}
         {tab === 'beveiliging' && <Beveiliging s={s} />}
         {tab === 'logboek' && <Logboek alleenBeheer={sp.alleen === 'beheer'} />}

@@ -7,8 +7,9 @@ import { runPassiveScan } from './scan.js';
 import { runDeepScan } from './diep.js';
 import { controleerBewijs } from './bewijs.js';
 import { bewakingsronde } from './bewaking.js';
-import { bijMailfout, checkMail, stuurMail } from './mail.js';
+import { bijMailfout, bijVerzonden, checkMail, stuurMail } from './mail.js';
 import { UserError } from './safety.js';
+import { tel, waarschuwVerbruik } from './verbruik.js';
 
 const DATABASE_URL = process.env.DATABASE_URL;
 if (!DATABASE_URL) { console.error('DATABASE_URL ontbreekt'); process.exit(1); }
@@ -28,6 +29,7 @@ async function hartslag() {
   laatsteHartslag = Date.now();
   await sql`insert into hackwijzer.hartslag (naam, gezien_op) values ('scanner', now()) on conflict (naam) do update set gezien_op = now()`.catch(() => {});
 }
+bijVerzonden(() => tel(sql, 'mail'));
 
 let running = 0;
 let pollTimer = null;
@@ -122,12 +124,16 @@ async function klantWerk() {
 }
 
 // Bewaking loopt los van de scans, zodat een trage website niemand ophoudt.
-let bewakingBezig = false, laatsteRonde = 0, bewaakt = 0;
+let bewakingBezig = false, laatsteRonde = 0, bewaakt = 0, verbruikOp = 0;
 async function bewaking() {
   if (bewakingBezig || Date.now() - laatsteRonde < 30_000) return;
   bewakingBezig = true;
   laatsteRonde = Date.now();
   try { bewaakt = await bewakingsronde(sql); } catch (e) { console.error('bewaking:', e.message); } finally { bewakingBezig = false; }
+  if (Date.now() - verbruikOp > 10 * 60_000) {
+    verbruikOp = Date.now();
+    await waarschuwVerbruik(sql).catch((e) => console.error('verbruik:', e.message));
+  }
 }
 
 // Een gratis dienst bij Render valt na 15 minuten zonder bezoek in slaap, en dan ziet niemand dat een site
