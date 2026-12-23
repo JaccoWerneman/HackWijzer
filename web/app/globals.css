@@ -698,7 +698,8 @@ main:has(> .v3) + .site-foot { margin-top: 0; }
 
 /* Heel smalle telefoons (320 px): niets mag buiten beeld vallen. */
 @media (max-width: 360px) {
-  .hv-1 { grid-template-columns: minmax(0, 1fr); }
+  .hv-1, .hv-1-rechts { grid-template-columns: minmax(0, 1fr); }
+  .hv-kaart-kop { flex-wrap: wrap; gap: 6px; }
   .hv-1 h1 { overflow-wrap: break-word; }
   .finding summary { flex-wrap: wrap; }
 }
