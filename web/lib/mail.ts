@@ -13,13 +13,13 @@ export async function noteerMailfout(soort: 'versturen' | 'bezorging', aan: stri
 }
 
 /** Verstuurt via Resend. Geeft false als mail nog niet is ingesteld. Met eenmalig gaat dezelfde mail hooguit één keer per dag weg. */
-export async function stuurMail(m: Mail & { aan: string; eenmalig?: string }) {
+export async function stuurMail(m: Mail & { aan: string; antwoordAan?: string; eenmalig?: string }) {
   if (!mailAan()) return false;
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'content-type': 'application/json', ...(m.eenmalig ? { 'idempotency-key': m.eenmalig } : {}) },
-      body: JSON.stringify({ from: process.env.MAIL_VAN || `Hackwijzer <${SITE.email}>`, to: [m.aan], subject: m.onderwerp, text: m.tekst, html: m.html }),
+      body: JSON.stringify({ from: process.env.MAIL_VAN || `Hackwijzer <${SITE.email}>`, to: [m.aan], subject: m.onderwerp, text: m.tekst, html: m.html, ...(m.antwoordAan ? { reply_to: m.antwoordAan } : {}) }),
       signal: AbortSignal.timeout(8000),
     });
     if (!r.ok) throw new Error(`mail niet verstuurd (${r.status})`);

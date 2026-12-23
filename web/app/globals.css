@@ -692,6 +692,31 @@ main:has(> .v3) + .site-foot { margin-top: 0; }
   .hv-lead { font-size: 1.08rem; }
 }
 
+/* Grafieken in artikelen (CijferVerdeling en Balken) */
+.ak-grafiek { margin: 28px 0; padding: 20px 22px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+.ak-grafiek-titel { margin: 0 0 16px; font-family: var(--font-head); font-weight: 700; font-size: 1.1rem; }
+.ak-grafiek-naam { font-size: .95rem; }
+.ak-grafiek figcaption { margin: 14px 0 0; font-size: .85rem; color: var(--muted); }
+.ak-verdeling { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: center; margin: 0 0 10px; }
+.ak-verdeling-balk { display: flex; gap: 2px; height: 30px; }
+.ak-verdeling-balk span { flex: 0 0 0; min-width: 0; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: .9rem; }
+.ak-verdeling-balk span:first-child { border-radius: 4px 0 0 4px; }
+.ak-verdeling-balk span:last-child { border-radius: 0 4px 4px 0; }
+.ak-grafiek table { margin: 16px 0 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.ak-stip { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+.ak-balken { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ak-balken li { margin: 0; }
+.ak-balk { display: flex; align-items: center; gap: 8px; margin-top: 3px; padding-right: 48px; }
+.ak-balk i { display: block; height: 16px; min-width: 3px; background: var(--green); border-radius: 0 4px 4px 0; }
+.ak-balk strong { flex: none; margin-right: -48px; font-size: .95rem; }
+@media (max-width: 560px) {
+  .ak-grafiek { padding: 16px 14px; }
+  .ak-verdeling { grid-template-columns: 1fr; gap: 3px; }
+  .article .ak-grafiek table { display: table; font-size: .78rem; }
+  .article .ak-grafiek th, .article .ak-grafiek td { padding: 6px 3px; min-width: 0; }
+  .ak-stip { display: block; margin: 0 0 3px; }
+}
+
 /* Voorpagina: bewaking (het abonnement) voorop */
 .hv-abo { margin: 18px 0 0; }
 .var-a .v3-band.bw-band { background: #F6EBC9; border-top: 0; scroll-margin-top: 80px; }
@@ -733,3 +758,16 @@ main:has(> .v3) + .site-foot { margin-top: 0; }
   .vp-lezen .ak-kaart-beeld { display: none; }
   .vp-lezen .ak-kaarten { gap: 12px; }
 }
+
+/* Veelgestelde vragen */
+.vv-nav { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 20px 0 0; font-weight: 600; }
+.vv-groep { scroll-margin-top: 72px; }
+.vv-groep details { border-bottom: 1px solid var(--line); }
+.vv-groep h2 + details { border-top: 1px solid var(--line); }
+.vv-groep summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; font-weight: 600; font-size: 1.08rem; line-height: 1.4; }
+.vv-groep summary::-webkit-details-marker { display: none; }
+.vv-groep summary:hover { color: var(--green-dark); }
+.vv-groep summary::after { content: ''; flex: none; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin: -4px 6px 0 0; }
+.vv-groep details[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
+.vv-antwoord { padding: 0 32px 6px 0; }
+.vv-antwoord > :first-child { margin-top: 0; }

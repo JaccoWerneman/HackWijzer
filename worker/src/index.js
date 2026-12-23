@@ -155,10 +155,11 @@ async function poll() {
     }
     if (Date.now() - lastPrune > 3600e3) {
       lastPrune = Date.now();
-      // Bewaartermijnen: gratis scans 90 dagen, volledige checks 2 jaar, logboek 12 maanden.
+      // Bewaartermijnen: gratis scans 90 dagen, volledige checks 2 jaar, logboek en wachtlijst 12 maanden.
       await sql`delete from hackwijzer.scans where aangemaakt_op < now() - interval '90 days' and type <> 'diep'`;
       await sql`delete from hackwijzer.scans where aangemaakt_op < now() - interval '2 years'`;
       await sql`delete from hackwijzer.audit_log where tijdstip < now() - interval '12 months'`;
+      await sql`delete from hackwijzer.wachtlijst where aangemaakt_op < now() - interval '12 months'`;
       if (bewaakt) await sql`delete from hackwijzer.meldingen where opgelost_op < now() - interval '1 year'`;
       if (klantTabellen) {
         await sql`delete from hackwijzer.klant_inloglinks where verloopt_op < now() - interval '1 day'`;
