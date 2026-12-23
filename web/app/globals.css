@@ -270,6 +270,10 @@ a.card .more { color: var(--green-dark); font-weight: 600; margin-top: 10px; dis
   .vgl-prijs small, .vgl-of { white-space: normal; }
   .vgl-of, .vgl-prijs small { font-size: .74rem; line-height: 1.3; display: block; }
   .vgl-voet .vgl-regel { display: none; }
+  /* Telefoon: omschrijving over de hele breedte, met de drie kolommen eronder. */
+  .vgl-rij:not(.vgl-voet) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vgl-rij:not(.vgl-voet) > .vgl-regel { grid-column: 1 / -1; padding: 12px 14px 6px; hyphens: manual; overflow-wrap: break-word; }
+  .vgl-rij:not(.vgl-voet) > .vgl-cel { padding-top: 6px; padding-bottom: 10px; }
 }
 
 /* ===== Voorpagina (ontwerp 2) ===== */
@@ -690,6 +694,14 @@ main:has(> .v3) + .site-foot { margin-top: 0; }
   .hv-form .scan-form input { flex-basis: 100%; }
   .hv-form .scan-form .btn { flex: 1 1 100%; padding: 13px; }
   .hv-lead { font-size: 1.08rem; }
+}
+
+/* Heel smalle telefoons (320 px): niets mag buiten beeld vallen. */
+@media (max-width: 360px) {
+  .hv-1, .hv-1-rechts { grid-template-columns: minmax(0, 1fr); }
+  .hv-kaart-kop { flex-wrap: wrap; gap: 6px; }
+  .hv-1 h1 { overflow-wrap: break-word; }
+  .finding summary { flex-wrap: wrap; }
 }
 
 /* Grafieken in artikelen (CijferVerdeling en Balken) */
