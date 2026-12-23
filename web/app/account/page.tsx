@@ -37,8 +37,8 @@ export default async function Page() {
     sql`select a.*, w.hostnaam from hackwijzer.abonnementen a join hackwijzer.websites w on w.id = a.website_id
       where a.klant_id = ${k.id} and a.status <> 'gestopt' and a.loopt_tot > now() order by w.hostnaam`,
     sql`select id, nummer, hostnaam, product, bedrag_cent, status, aangemaakt_op, herroepen_op,
-        (status = 'betaald' and herroepen_op is null and betaald_op > now() - make_interval(days => ${BEDENKTIJD_DAGEN})) as herroepbaar
-      from hackwijzer.bestellingen where klant_id = ${k.id} order by aangemaakt_op desc limit 100`,
+        (status = 'betaald' and herroepen_op is null and to_jsonb(b)->>'verlenging_van' is null and betaald_op > now() - make_interval(days => ${BEDENKTIJD_DAGEN})) as herroepbaar
+      from hackwijzer.bestellingen b where klant_id = ${k.id} order by aangemaakt_op desc limit 100`,
     instellingenVan(k.id), signalenVan(k.id), bewakingAan(),
   ]);
 
@@ -81,7 +81,7 @@ export default async function Page() {
         <ul className="kl-lijst">
           {abos.map((a) => (
             <li key={a.id}>
-              <span><strong>{a.hostnaam}</strong><br />{a.proef ? `Gratis eerste maand, tot ${datum(a.loopt_tot)}. Stopt vanzelf.` : <>{a.elke_dagen === 14 ? 'Elke twee weken een controle' : 'Elke maand een controle'}. {a.status === 'opgezegd' ? `Opgezegd, loopt nog tot ${datum(a.loopt_tot)}.` : `Betaald tot ${datum(a.loopt_tot)}.`}</>}</span>
+              <span><strong>{a.hostnaam}</strong><br />{a.proef ? `Gratis eerste maand, tot ${datum(a.loopt_tot)}. Stopt vanzelf.` : <>{a.elke_dagen === 14 ? 'Elke twee weken een controle' : 'Elke maand een controle'}. {a.status === 'opgezegd' ? `Opgezegd, loopt nog tot ${datum(a.loopt_tot)}.` : a.betaald_tot && a.betaald_tot < new Date() ? 'De afschrijving voor deze maand loopt.' : `Betaald tot ${datum(a.betaald_tot ?? a.loopt_tot)}.${a.betaald_tot ? ' Daarna schrijven we weer een maand af.' : ''}`}</>}</span>
               {a.status === 'actief' && a.product === 'maand' && !a.proef && <form action={opzeggenAction}><input type="hidden" name="id" value={a.id} /><button className="kl-link">Opzeggen</button></form>}
             </li>
           ))}

@@ -1,5 +1,6 @@
 'use server';
 import { revalidatePath } from 'next/cache';
+import { betaalTerug, werkIncassosBijStil } from '@/lib/betaling';
 import { audit, requireAdmin } from '@/lib/beheer/session';
 import { db } from '@/lib/db';
 import { bewakingAan } from '@/lib/klant/bewaking';
@@ -18,8 +19,20 @@ export async function terugbetaaldAction(fd: FormData) {
   const s = await requireAdmin();
   const id = String(fd.get('id'));
   const b = UUID.test(id) ? await trekBestellingIn(id) : null;
-  if (b) await audit(s.beheerder.email, 'beheer.bestelling_terugbetaald', String(b.nummer));
+  if (b) { await audit(s.beheerder.email, 'beheer.bestelling_terugbetaald', String(b.nummer)); await werkIncassosBijStil(); }
   revalidatePath('/admin');
+}
+
+/** Stuurt het geld echt terug via Mollie. */
+export async function mollieTerugAction(_: { fout?: string } | null, fd: FormData): Promise<{ fout?: string } | null> {
+  const s = await requireAdmin();
+  const id = String(fd.get('id'));
+  if (!UUID.test(id)) return null;
+  const r = await betaalTerug(id);
+  if ('fout' in r) return r;
+  await audit(s.beheerder.email, 'beheer.bestelling_mollie_terug', String(r.nummer));
+  revalidatePath('/admin');
+  return null;
 }
 
 /** Testbestellingen tellen niet mee als omzet. */

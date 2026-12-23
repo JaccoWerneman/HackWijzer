@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { stuurMail } from '@/lib/mail';
 import { maakMail } from '@/lib/mailopmaak';
 import { SITE } from '@/lib/site';
+import { werkIncassosBij } from './betaling';
 import { bewakingAan } from './klant/bewaking';
 import { maakWorkerWakker } from './klant/winkel';
 
@@ -90,6 +91,15 @@ async function zoekStoringen(): Promise<Gevonden[]> {
         uitleg: `Het afgelopen uur reageerde geen enkele website op de scanner: ${opsomming(hosts(mislukt))}. Waarschijnlijk heeft de scanner zelf geen verbinding.`,
       });
     }
+  }
+
+  // Meteen de reserve voor lib/betaling.ts: opgezegde incasso's die nog lopen, stoppen we hier alsnog.
+  try { await werkIncassosBij(); } catch (e) {
+    console.error('incasso:', (e as Error).message);
+    uit.push({
+      sleutel: 'incasso', titel: 'Een incasso bij Mollie lukt niet',
+      uitleg: `We konden een maandelijkse incasso niet starten of stoppen. Reden: ${(e as Error).message}. We proberen het elke tien minuten opnieuw. Kijk in Mollie of de sleutel nog werkt en of SEPA-incasso aanstaat.`,
+    });
   }
 
   const fouten = await sql`select soort, aan, (array_agg(reden order by tijdstip desc))[1] as reden from hackwijzer.mail_fouten

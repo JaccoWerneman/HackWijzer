@@ -69,6 +69,7 @@ function groepen(verkoop: boolean): Groep[] {
       </>],
       ['Hoe snel weet ik dat mijn site offline is?', <p key="a">We kijken elke tien minuten. Reageert je site niet, dan proberen we het nog twee keer, zodat je geen mail krijgt van een korte hapering. Meestal hoor je het binnen ongeveer een kwartier.</p>],
       ['Wat kost bewaking?', <p key="a">{euro(AANBOD.jaar.cent)} per jaar, en daar zit de volledige check bij. Per maand kan ook, voor {euro(AANBOD.maand.cent)}, na een volledige check. De prijzen zijn inclusief btw.{!verkoop && ' Bewaking is nog niet te koop. Op de voorpagina kun je je aanmelden, dan mailen we je zodra het kan.'}</p>],
+      ['Hoe betaal ik voor bewaking?', <p key="a">Online, via Mollie. Een jaar betaal je in één keer. Betaal je per maand, dan schrijven we het bedrag na de eerste betaling elke maand automatisch af, tot je opzegt.</p>],
       ['Hoe zeg ik op?', <p key="a">Betaal je per maand, dan zeg je op in je account wanneer je wilt. De bewaking loopt door tot het einde van de maand die je hebt betaald. Betaal je per jaar, dan stopt het na dat jaar vanzelf. Ook de gratis eerste maand stopt vanzelf.</p>],
       ['Kan ik de mails uitzetten?', <p key="a">Ja, in je account. De waarschuwingen en de mail na elke automatische controle zet je los van elkaar aan of uit.</p>],
     ] },
