@@ -2,8 +2,8 @@
 import { useState } from 'react';
 
 /** Aanmelden voor de wachtlijst van de volledige check of de bewaking, zonder eerst te scannen. */
-export function WachtlijstMini({ interesse = 'eenmalig' }: { interesse?: 'eenmalig' | 'maandelijks' }) {
-  const veld = `vgl-email-${interesse}`;
+export function WachtlijstMini({ interesse = 'eenmalig', plek = 'vgl' }: { interesse?: 'eenmalig' | 'maandelijks'; /** voor een uniek veld-id als het blok vaker op een pagina staat */ plek?: string }) {
+  const veld = `${plek}-email-${interesse}`;
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'bezig' | 'klaar'>('idle');
@@ -12,7 +12,7 @@ export function WachtlijstMini({ interesse = 'eenmalig' }: { interesse?: 'eenmal
   if (status === 'klaar') return <p className="vgl-klaar"><strong>Je staat op de lijst.</strong> Je hoort het als eerste.</p>;
   if (!open) {
     return (
-      <button type="button" className={`btn ${interesse === 'eenmalig' ? 'btn-green' : 'btn-ghost'}`} onClick={() => {
+      <button type="button" className={`btn ${interesse === 'maandelijks' ? 'btn-green' : 'btn-ghost'}`} onClick={() => {
         setOpen(true);
         fetch('/api/wachtlijst', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ klik: true, interesse, cijfer: '?' }) }).catch(() => {});
       }}>{interesse === 'eenmalig' ? 'Wachtlijst volledige check' : 'Wachtlijst bewaking'}</button>

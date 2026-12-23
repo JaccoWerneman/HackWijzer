@@ -240,7 +240,7 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false 
 
       {!voorbeeld && <Feedback scanId={scan.id} cijfer={scan.cijfer} />}
 
-      <div className="notice no-print"><p><strong>Dit was de gratis basisscan.</strong> Wil je ook weten wat er achter de voordeur zit? <a href="#volledig">Bekijk de volledige check</a>.</p></div>
+      <div className="notice no-print"><p><strong>Dit was de gratis basisscan.</strong> Wil je ook weten wat er achter de voordeur zit? <a href="#volledig">Bekijk bewaking en de volledige check</a>.</p></div>
 
       <div className="notice warn">
         <p><strong>Geen garantie.</strong> Deze scan kijkt alleen naar wat van buitenaf zichtbaar is, op één moment. Een goede score betekent niet dat je site niet gehackt kan worden. Zie de <Link href="/voorwaarden">voorwaarden en disclaimer</Link>.</p>

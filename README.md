@@ -72,7 +72,7 @@ Telefoon en reservecodes kwijt? Zet in de database `totp_aan = false, totp_gehei
 ### Storingen, testbestellingen en bewaking
 
 - **Storingsmail:** `web/lib/storing.ts`, aangeroepen via `/api/storing`. De site doet deze controle en niet de worker, want een worker die stilvalt kan geen mail sturen. De wekker staat in de database (`db/011_wekker.sql`, pg_cron elke tien minuten); Vercel doet het als reserve één keer per dag. De worker zet elke minuut een levensteken in `hartslag`. Per storing gaat er één mail uit en één als het voorbij is, naar `BEHEER_MAIL` (standaard info@hackwijzer.nl). Ligt Resend er zelf uit, dan komt de mail pas als dat weer werkt; de storing staat wel meteen in Beheer.
-- **Mails die niet aankomen:** maak in Resend een webhook naar `https://hackwijzer.nl/api/resend` met `email.bounced`, `email.failed`, `email.suppressed` en `email.complained`, en zet het geheim als `RESEND_WEBHOOK_SECRET` in Vercel. Zonder dat geheim zien we alleen mails die Resend meteen weigert.
+- **Mails die niet aankomen:** staat aan sinds 23 december 2026. Opnieuw instellen: maak in Resend een webhook naar `https://hackwijzer.nl/api/resend` met `email.bounced`, `email.failed`, `email.suppressed` en `email.complained`, en zet het geheim als `RESEND_WEBHOOK_SECRET` in Vercel. Zonder dat geheim zien we alleen mails die Resend meteen weigert.
 - **Testbestellingen:** `bestellingen.test`. Bestellen terwijl je bij Beheer bent ingelogd geeft vanzelf een test. Tests en met de hand gegeven abonnementen tellen niet mee in de omzet en de abonnementen.
 - **Tabblad Bewaking:** `web/app/admin/Bewaking.tsx`, alleen lezen. Verander je in `worker/src/bewaking.js` hoe vaak er wordt gekeken, pas dan ook de grenzen daar aan.
 
