@@ -5,8 +5,20 @@ const SITE = process.env.SITE_URL || 'https://hackwijzer.nl';
 
 export const mailAan = () => Boolean(process.env.RESEND_API_KEY);
 
-export async function stuurMail({ aan, onderwerp, tekst, html }) {
+// De worker legt hier vast wat er bij een mislukte mail moet gebeuren (index.js), voor de storingsmail.
+let bijFout = async () => {};
+export const bijMailfout = (f) => { bijFout = f; };
+
+export async function stuurMail(mail) {
   if (!mailAan()) return false;
+  try { await verstuur(mail); } catch (e) {
+    await bijFout(mail.aan, e.message).catch(() => {});
+    throw e;
+  }
+  return true;
+}
+
+async function verstuur({ aan, onderwerp, tekst, html }) {
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'content-type': 'application/json' },
@@ -14,7 +26,6 @@ export async function stuurMail({ aan, onderwerp, tekst, html }) {
     signal: AbortSignal.timeout(10000),
   });
   if (!r.ok) throw new Error(`mail niet verstuurd (${r.status})`);
-  return true;
 }
 
 /** Mail na een check. In de mail staan geen details: wie de mail leest, hoeft niet te weten waar het gat zit. */

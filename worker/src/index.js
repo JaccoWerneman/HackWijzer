@@ -7,7 +7,7 @@ import { runPassiveScan } from './scan.js';
 import { runDeepScan } from './diep.js';
 import { controleerBewijs } from './bewijs.js';
 import { bewakingsronde } from './bewaking.js';
-import { checkMail, stuurMail } from './mail.js';
+import { bijMailfout, checkMail, stuurMail } from './mail.js';
 import { UserError } from './safety.js';
 
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -17,6 +17,17 @@ const MAX_PARALLEL = Number(process.env.MAX_PARALLEL || 3);
 const WORKER_ID = `${os.hostname()}-${process.pid}`;
 
 const sql = postgres(DATABASE_URL, { max: 5, prepare: false, idle_timeout: 30, connection: { search_path: 'hackwijzer' } });
+
+// Mislukte mails en een levensteken, voor de storingscontrole van de site (web/lib/storing.ts).
+// Zolang db/010_storing.sql niet is gedraaid, gebeurt er niets.
+bijMailfout((aan, reden) => sql`insert into hackwijzer.mail_fouten (soort, aan, reden) select 'versturen', ${aan.toLowerCase()}, ${reden}
+  where not exists (select 1 from hackwijzer.mail_fouten where soort = 'versturen' and aan = ${aan.toLowerCase()} and tijdstip > now() - interval '10 minutes')`);
+let laatsteHartslag = 0;
+async function hartslag() {
+  if (Date.now() - laatsteHartslag < 60_000) return;
+  laatsteHartslag = Date.now();
+  await sql`insert into hackwijzer.hartslag (naam, gezien_op) values ('scanner', now()) on conflict (naam) do update set gezien_op = now()`.catch(() => {});
+}
 
 let running = 0;
 let pollTimer = null;
@@ -128,6 +139,7 @@ if (process.env.RENDER_EXTERNAL_URL) {
 async function poll() {
   pollTimer = null;
   try {
+    await hartslag();
     await klantWerk().catch((e) => console.error('klantwerk:', e.message));
     bewaking();
     while (running < MAX_PARALLEL) {
