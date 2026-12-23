@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ScanForm } from '@/components/ScanForm';
+import { BUREAU, euro } from '@/lib/aanbod';
 import { SITE } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -36,14 +37,15 @@ export default function Page() {
       <p>Bekijk het <Link href="/voorbeeld">voorbeeldrapport</Link>. Per punt zie je hoeveel punten het oplossen oplevert, zodat je klant snapt waarom je met welk punt begint. Met één klik kopieer je een kant-en-klaar bericht met de belangrijkste punten en de oplossing, of je deelt de link: het rapport is privé en alleen te zien voor wie de link heeft.</p>
       <p>Wil je de achtergrond erbij voor je klant? Bij elk punt staat een link naar een uitlegartikel, zoals <Link href="/artikelen/security-headers-uitleg">security headers instellen</Link>, <Link href="/artikelen/spf-dkim-dmarc-uitleg">SPF, DKIM en DMARC</Link> of <Link href="/artikelen/wordpress-website-beveiligen">WordPress beveiligen</Link>.</p>
 
-      <h2>Komt er een pakket voor bureaus?</h2>
-      <p>Ja. Dit zit erin:</p>
+      <h2>Wat kost het pakket voor webbouwers?</h2>
+      <p><strong>{euro(BUREAU.cent)} per maand voor maximaal {BUREAU.sites} websites</strong>, inclusief btw. Het pakket is nog niet te koop. Dit zit er straks in:</p>
       <ul>
+        <li><strong>Elke maand een volledige check</strong> van elke website, met een stappenplan per punt.</li>
         <li><strong>Een rapport met je eigen logo.</strong> Je klant krijgt een pdf in gewone taal met jouw naam, logo en contactgegevens: het cijfer, wat er is opgelost en wat aandacht vraagt. Technische details die niet op straat horen, laten we weg.</li>
         <li><strong>Al je klantsites in één overzicht,</strong> met het cijfer en het verloop per site.</li>
         <li><strong>Een mail als er iets misgaat:</strong> een nieuw lek in gebruikte software, een site die offline is, of een certificaat of domeinnaam die bijna verloopt.</li>
       </ul>
-      <p>Het pakket is nog niet te koop en de prijs staat nog niet vast. Beheer je meerdere sites en wil je meedenken of als eerste meedoen? <a href={mail}>Mail ons</a> en zet erbij hoeveel sites je ongeveer beheert.</p>
+      <p>Voor elke website is een simpel bewijs nodig dat jij hem beheert. Beheer je meerdere sites en wil je meedenken of als eerste meedoen? <a href={mail}>Mail ons</a> en zet erbij hoeveel sites je ongeveer beheert.</p>
 
       <div className="notice warn"><p><strong>Eerlijk over wat een scan kan.</strong> De gratis scan kijkt alleen naar de buitenkant, op één moment. Een goed cijfer is geen garantie dat een site niet gehackt kan worden. Zie de <Link href="/voorwaarden">voorwaarden en disclaimer</Link>.</p></div>
 

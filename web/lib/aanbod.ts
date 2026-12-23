@@ -6,6 +6,8 @@ export const AANBOD: Record<Product, { naam: string; cent: number; per: string; 
   maand: { naam: 'Bewaking per maand', cent: 900, per: 'per maand', elkeDagen: 30, uitleg: 'Na een volledige check: elke maand een nieuwe controle en een mail met wat er is veranderd. Tussendoor een waarschuwing bij een nieuw lek of als je site offline is. Per maand opzegbaar.' },
   jaar: { naam: 'Bewaking per jaar', cent: 8900, per: 'per jaar', elkeDagen: 14, uitleg: 'De volledige check zit erbij, en daarna elke twee weken een nieuwe controle. Tussendoor een waarschuwing bij een nieuw lek of als je site offline is.' },
 };
+// Pakket voor webbouwers (prijs gekozen door Jacco op 23 december 2026). Nog niet te bestellen; er is nog geen product in de winkel.
+export const BUREAU = { cent: 2900, sites: 10 };
 export const HERCONTROLE_DAGEN = 30;
 
 export function euro(cent: number) {

@@ -5,7 +5,7 @@ import { SITE } from '@/lib/site';
 import { ScanForm } from '@/components/ScanForm';
 import { HeroGesplitst } from '@/components/HeroVoorpagina';
 import { Vergelijking } from '@/components/Vergelijking';
-import { HERCONTROLE_DAGEN, verkoopAan } from '@/lib/aanbod';
+import { BUREAU, euro, HERCONTROLE_DAGEN, verkoopAan } from '@/lib/aanbod';
 import { ARTICLES } from '@/lib/articles';
 import { Illustratie, themaVan } from '@/lib/themas';
 
@@ -186,7 +186,7 @@ export default function Home() {
           <h3>Voor wie</h3>
           <p><strong>Zzp’ers en kleine bedrijven</strong> zonder IT-afdeling, die willen weten of het goed zit en wat ze hun webbouwer moeten vragen.</p>
           <p><strong>Webwinkels</strong>, waar klanten hun gegevens invullen en een fout slotje direct vertrouwen kost.</p>
-          <p><strong>Webbouwers</strong> die klanten willen laten zien hoe hun site ervoor staat. Binnenkort ook met een rapport met je eigen logo. <Link href="/voor-webbouwers">Hoe dat werkt</Link></p>
+          <p><strong>Webbouwers</strong> die klanten willen laten zien hoe hun site ervoor staat. Binnenkort ook met een rapport met je eigen logo: {euro(BUREAU.cent)} per maand voor maximaal {BUREAU.sites} websites. <Link href="/voor-webbouwers">Hoe dat werkt</Link></p>
         </div>
       </section>
 
