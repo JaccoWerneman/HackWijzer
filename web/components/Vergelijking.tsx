@@ -48,31 +48,31 @@ export function Vergelijking({ knoppen = false, verkoop = false }: { knoppen?: b
           <span className="vgl-prijs">€0</span>
           <span className="vgl-badge grijs">Nu beschikbaar</span>
         </span>
-        <span role="columnheader" className="vgl-plan pro">
+        <span role="columnheader" className="vgl-plan">
           <strong>Volledige check</strong>
           <span className="vgl-prijs">{PRIJS.volledig} <small>eenmalig</small></span>
-          <span className="vgl-badge">{verkoop ? 'Aanrader' : 'Aanrader · binnenkort'}</span>
         </span>
-        <span role="columnheader" className="vgl-plan">
+        <span role="columnheader" className="vgl-plan pro">
           <strong>Bewaking</strong>
-          <span className="vgl-prijs">{euro(AANBOD.maand.cent)} <small>per maand</small></span>
-          <span className="vgl-of">of {euro(AANBOD.jaar.cent)} per jaar</span>
+          <span className="vgl-prijs">{euro(AANBOD.jaar.cent)} <small>per jaar</small></span>
+          <span className="vgl-of">of {euro(AANBOD.maand.cent)} per maand</span>
+          <span className="vgl-badge">{verkoop ? 'Aanrader' : 'Aanrader · binnenkort'}</span>
         </span>
       </div>
       {REGELS.map(([t, gratis, volledig, bewaking]) => (
         <div key={t} className={`vgl-rij${gratis ? '' : ' extra'}`} role="row">
           <span role="cell" className="vgl-regel">{t}</span>
           <span role="cell" className="vgl-cel"><Vak v={gratis} /></span>
-          <span role="cell" className="vgl-cel pro"><Vak v={volledig} /></span>
-          <span role="cell" className="vgl-cel"><Vak v={bewaking} /></span>
+          <span role="cell" className="vgl-cel"><Vak v={volledig} /></span>
+          <span role="cell" className="vgl-cel pro"><Vak v={bewaking} /></span>
         </div>
       ))}
       {knoppen && (
         <div className="vgl-rij vgl-voet" role="row">
           <span role="cell" className="vgl-regel" />
           <span role="cell" className="vgl-cel"><Link href="/#scan" className="btn btn-ghost">Start gratis scan</Link></span>
-          <span role="cell" className="vgl-cel pro">{verkoop ? <Link href="/bestellen" className="btn btn-green">Volledige check</Link> : <WachtlijstMini />}</span>
-          <span role="cell" className="vgl-cel">{verkoop ? <Link href="/bestellen?product=jaar" className="btn btn-ghost">Bewaking</Link> : <WachtlijstMini interesse="maandelijks" />}</span>
+          <span role="cell" className="vgl-cel">{verkoop ? <Link href="/bestellen" className="btn btn-ghost">Volledige check</Link> : <WachtlijstMini />}</span>
+          <span role="cell" className="vgl-cel pro">{verkoop ? <Link href="/bestellen?product=jaar" className="btn btn-green">Bewaking</Link> : <WachtlijstMini interesse="maandelijks" />}</span>
         </div>
       )}
     </div>
