@@ -10,6 +10,7 @@ type Cel = boolean | string;
 // [regel, gratis scan, volledige check, bewaking]. Een tekst komt in plaats van het vinkje.
 const alles = (t: string): [string, Cel, Cel, Cel] => [t, true, true, true];
 const betaald = (t: string): [string, Cel, Cel, Cel] => [t, false, true, true];
+const MAAND = 'Eerste maand gratis';
 const REGELS: [string, Cel, Cel, Cel][] = [
   alles('Cijfer van A tot F, met uitleg per punt'),
   alles('Slotje, https en beveiligingsinstellingen van je server'),
@@ -24,10 +25,12 @@ const REGELS: [string, Cel, Cel, Cel][] = [
   betaald('Stappenplan per probleem voor jouw platform'),
   betaald('Kant-en-klare opdracht voor een AI-agent'),
   ['Zelf opnieuw controleren of het echt is opgelost', false, `${HERCONTROLE_DAGEN} dagen`, 'Doorlopend'],
-  ['Automatisch opnieuw gecontroleerd, met een mail over wat er is veranderd', false, false, 'Elke maand of 2 weken'],
-  ['Mail bij een nieuw lek in software die je gebruikt', false, false, true],
-  ['Mail als je site offline is of weer terug is', false, false, true],
-  ['Mail als je certificaat of domeinnaam bijna verloopt', false, false, true],
+  ['Automatisch opnieuw gecontroleerd, met een mail over wat er is veranderd', false, 'Eén keer', 'Elke maand of 2 weken'],
+  ['Mail bij een nieuw lek in software die je gebruikt', false, MAAND, true],
+  ['Mail als je site offline is of weer terug is', false, MAAND, true],
+  ['Hackalarm: mail als er vreemde scripts, spam of een doorverwijzing op je site verschijnt', false, MAAND, true],
+  ['Nepsite-alarm: mail bij een nieuwe domeinnaam die op de jouwe lijkt', false, MAAND, true],
+  ['Mail als je certificaat of domeinnaam bijna verloopt', false, MAAND, true],
 ];
 
 const Ja = () => <span className="vk ja" role="img" aria-label="zit erin">✓</span>;
@@ -73,7 +76,7 @@ export function Vergelijking({ knoppen = false, verkoop = false }: { knoppen?: b
         </div>
       )}
     </div>
-    <p className="form-note vgl-noot"><strong>Bewaking per maand</strong> start na een volledige check en is per maand opzegbaar. <strong>Bewaking per jaar</strong> is inclusief de volledige check, controleert elke twee weken en scheelt je {JAAR_KORTING}%.</p>
+    <p className="form-note vgl-noot">Bij de <strong>volledige check</strong> zit de eerste maand bewaking gratis. Die start bij je eerste check en stopt vanzelf. <strong>Bewaking per maand</strong> start na een volledige check en is per maand opzegbaar. <strong>Bewaking per jaar</strong> is inclusief de volledige check, controleert elke twee weken en scheelt je {JAAR_KORTING}%.</p>
     </>
   );
 }

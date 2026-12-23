@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { db } from '@/lib/db';
 import { normalizeHost } from '@/lib/host';
-import { bewakingAan } from '@/lib/klant/bewaking';
+import { bewakingAan, uitbreidingAan } from '@/lib/klant/bewaking';
 import { eisKlant, logUit } from '@/lib/klant/sessie';
 import { geblokkeerd, maakWorkerWakker, startCheck, UUID, websiteVoor } from '@/lib/klant/winkel';
 import { heeftPlan } from '@/lib/stappenplan';
@@ -81,6 +81,20 @@ export async function waarschuwingenAction(fd: FormData) {
   await db()`insert into hackwijzer.klant_instellingen (klant_id, waarschuwingen) values (${k.id}, ${aan})
     on conflict (klant_id) do update set waarschuwingen = excluded.waarschuwingen, bijgewerkt_op = now()`;
   revalidatePath('/account');
+}
+
+/** De klant herkent wat we meldden. We sluiten de melding en beginnen er niet meer over. */
+export async function kloptAction(fd: FormData) {
+  const k = await eisKlant();
+  const m = id(fd);
+  if (!m || !(await uitbreidingAan())) return;
+  const website = await db().begin(async (sql) => {
+    const [r] = await sql`update hackwijzer.meldingen m set opgelost_op = coalesce(m.opgelost_op, now()) from hackwijzer.websites w
+      where m.id = ${m} and w.id = m.website_id and w.klant_id = ${k.id} and m.soort in ('gehackt', 'nepsite') and m.sleutel <> 'google' returning m.website_id, m.sleutel`;
+    if (r) await sql`update hackwijzer.bewaking set goedgekeurd = array_append(array_remove(goedgekeurd, ${r.sleutel}), ${r.sleutel}) where website_id = ${r.website_id}`;
+    return r?.website_id as string | undefined;
+  });
+  if (website) revalidatePath(`/account/website/${website}`);
 }
 
 export async function uitloggenAction(fd: FormData) {

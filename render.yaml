@@ -16,5 +16,7 @@ services:
         sync: false
       - key: MAIL_VAN
         sync: false
+      - key: WEBRISK_KEY # Google Web Risk, mag leeg
+        sync: false
       - key: NODE_VERSION
         value: "22"

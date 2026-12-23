@@ -6,6 +6,24 @@ type Keuze = 'eenmalig' | 'herstel' | 'maandelijks';
 
 const SLECHT = ['D', 'E', 'F'];
 
+/** Aantallen uit de gratis scan (worker/src/onderdelen.js). Namen staan er bewust niet in: iedereen kan elke site gratis scannen. */
+export type Voorproef = { cms: string | null; plugins: number; themas: number; partijen: number };
+const CMS: Record<string, string> = { wordpress: 'WordPress', joomla: 'Joomla', drupal: 'Drupal', shopify: 'Shopify', wix: 'Wix', squarespace: 'Squarespace' };
+
+/** Wat we al zagen, en wat de volledige check daarmee doet. Alleen aantallen, en nooit doen alsof we al een lek vonden. */
+function zagen(v: Voorproef): [string, string][] {
+  const uit: [string, string][] = [];
+  if (v.cms === 'wordpress') {
+    const delen = [v.plugins && `${v.plugins} ${v.plugins === 1 ? 'plugin' : 'plugins'}`, v.themas && (v.themas === 1 ? 'een thema' : `${v.themas} thema’s`)].filter(Boolean).join(' en ');
+    uit.push(delen ? [`WordPress met ${delen}`, 'De volledige check zoekt de versies op en vergelijkt ze met de lijst van bekende lekken.']
+      : ['WordPress', 'De volledige check zoekt welke plugins je gebruikt en vergelijkt ze met de lijst van bekende lekken.']);
+  } else if (v.cms && ['shopify', 'wix', 'squarespace'].includes(v.cms)) {
+    uit.push([CMS[v.cms], `${CMS[v.cms]} houdt de basis zelf bij. De volledige check kijkt vooral naar wat jij zelf beheert: je mail, je domein, vergeten subdomeinen en namen die op de jouwe lijken.`]);
+  } else if (v.cms && CMS[v.cms]) uit.push([CMS[v.cms], 'De volledige check zoekt naar openstaande bestanden en een beheerpagina die voor iedereen bereikbaar is.']);
+  if (v.partijen > 0) uit.push([`Scripts van ${v.partijen} andere ${v.partijen === 1 ? 'partij' : 'partijen'}`, 'Met bewaking krijg je een mail als daar ineens een onbekende partij bij komt.']);
+  return uit;
+}
+
 
 /** Korte strook bovenaan het rapport: dit is de gratis versie. */
 export function GratisBanner({ cijfer }: { cijfer: string }) {
@@ -21,7 +39,8 @@ export function GratisBanner({ cijfer }: { cijfer: string }) {
   );
 }
 
-export function Upsell({ verkoop, cijfer, hostnaam, scanId, aantalProblemen }: { verkoop: boolean; cijfer: string; hostnaam: string; scanId: string; aantalProblemen: number }) {
+export function Upsell({ voorproef, verkoop, cijfer, hostnaam, scanId, aantalProblemen }: { voorproef?: Voorproef; verkoop: boolean; cijfer: string; hostnaam: string; scanId: string; aantalProblemen: number }) {
+  const gezien = voorproef ? zagen(voorproef) : [];
   const slecht = SLECHT.includes(cijfer);
   const goed = cijfer === 'A' || cijfer === 'B';
   const [keuze, setKeuze] = useState<Keuze | null>(null);
@@ -82,6 +101,13 @@ export function Upsell({ verkoop, cijfer, hostnaam, scanId, aantalProblemen }: {
       <p className="eyebrow">Dit was de gratis versie</p>
       <h2>{goed ? 'Houd het zo: laat je site bewaken' : slecht ? 'Laat zien wat er achter de voordeur gebeurt' : 'Weet ook wat er binnen aan de hand is'}</h2>
       <p>{intro}</p>
+
+      {gezien.length > 0 && (
+        <div className="voorproef">
+          <h3>Dit zagen we al op {hostnaam}</h3>
+          <ul>{gezien.map(([wat, dan]) => <li key={wat}><strong>{wat}</strong><span>{dan}</span></li>)}</ul>
+        </div>
+      )}
 
       <Vergelijking verkoop={verkoop} />
 

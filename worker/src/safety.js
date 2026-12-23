@@ -56,6 +56,10 @@ export function normalizeHost(input) {
   return host;
 }
 
+export function baseDomain(host) {
+  return host.replace(/^www\./, '');
+}
+
 export class UserError extends Error {}
 
 // Zoekt de IP-adressen van een host op en weigert als er een intern adres tussen zit.

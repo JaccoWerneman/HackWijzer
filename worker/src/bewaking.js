@@ -1,10 +1,12 @@
-// Waarschuwingen voor websites met een lopend abonnement: offline, certificaat, domeinnaam en nieuwe lekken.
+// Waarschuwingen voor websites met een lopend abonnement: offline, certificaat, domeinnaam, nieuwe lekken,
+// vreemde inhoud (hackalarm.js) en nieuwe domeinnamen die op die van de klant lijken.
 // Elke gebeurtenis is één rij in hackwijzer.meldingen; daarna gaat er één keer een mail uit.
-import { detectSoftware, tlsProbe, wwwVariant } from './scan.js';
-import { leesVersie, vindScripts } from './diep.js';
+import { baseDomain, detectSoftware, tlsProbe, wwwVariant } from './scan.js';
+import { leesVersie, vindScripts, vraag, zoekLijkend } from './diep.js';
+import { beoordeel, googleOordeel, hoofdnaam, leesSporen } from './hackalarm.js';
 import { fetchFollow, requestOnce } from './http.js';
 import { jsLekken, lekId, wpCoreLekken, wpLekken } from './lekken.js';
-import { mailAan, stuurMail, herstelMail, waarschuwingMail } from './mail.js';
+import { mailAan, stuurMail, herstelMail, proefEindeMail, waarschuwingMail } from './mail.js';
 import { domeinStand } from './rdap.js';
 import { resolvePublic, UserError } from './safety.js';
 
@@ -84,7 +86,12 @@ function zoekLekken(o, versie) {
   return o.soort === 'core' ? wpCoreLekken(versie) : o.soort === 'script' ? jsLekken(o.slug, versie) : wpLekken(o.soort, o.slug, versie);
 }
 
-export const METEN = { isOnline, eigenNetGoed, certificaat, domeinStand, versieNu, zoekLekken };
+async function lijkend(domein) {
+  return zoekLijkend(domein, { eigenIp: await vraag('A', domein) });
+}
+const even = () => new Promise((r) => setTimeout(r, 5000));
+
+export const METEN = { isOnline, eigenNetGoed, certificaat, domeinStand, versieNu, zoekLekken, leesSporen, googleOordeel, lijkend, even };
 
 /** Alles met een zichtbare versie uit de laatste volledige check. */
 export function onderdelenUit(meta) {
@@ -98,13 +105,14 @@ export function onderdelenUit(meta) {
 
 /* ---------- Meldingen vastleggen ---------- */
 
-// Bestaat de melding al en is hij nog open, dan gebeurt er niets. Was hij opgelost, dan begint hij opnieuw.
-async function meld(sql, websiteId, soort, sleutel, titel, detail = {}) {
+// Bestaat de melding al en is hij nog open, dan gebeurt er niets. Was hij opgelost, dan begint hij opnieuw
+// (eventueel pas na een aantal dagen rust, voor dingen die aan en uit gaan).
+async function meld(sql, websiteId, soort, sleutel, titel, detail = {}, rustDagen = 0) {
   await sql`insert into hackwijzer.meldingen as m (website_id, soort, sleutel, titel, detail)
     values (${websiteId}, ${soort}, ${sleutel}, ${titel}, ${sql.json(detail)})
     on conflict (website_id, sleutel) do update set titel = excluded.titel, detail = excluded.detail,
       aangemaakt_op = now(), opgelost_op = null, gemaild_op = null, herstel_gemaild_op = null
-    where m.opgelost_op is not null`;
+    where m.opgelost_op <= now() - make_interval(days => ${rustDagen})`;
 }
 
 async function losOp(sql, websiteId, soort, behalve = null) {
@@ -205,11 +213,75 @@ async function dagLekken(sql, s, meten) {
   if (compleet) await sql`update hackwijzer.bewaking set lekken_op = now() where website_id = ${s.website_id}`;
 }
 
+/* ---------- Hackalarm en nepsites ---------- */
+
+/** Sluit open meldingen die er niet meer zijn. */
+async function ruimOp(sql, websiteId, soort, nog) {
+  const open = await sql`select id, sleutel from hackwijzer.meldingen where website_id = ${websiteId} and soort = ${soort} and opgelost_op is null`;
+  for (const m of open) if (!nog(m.sleutel)) await sql`update hackwijzer.meldingen set opgelost_op = now() where id = ${m.id}`;
+}
+
+async function dagHack(sql, s, meten) {
+  if (!s.goedgekeurd) return; // db/008_uitbreiding.sql is nog niet gedraaid
+  const g = await meten.googleOordeel(s.hostnaam);
+  if (g) {
+    await sql`update hackwijzer.bewaking set google_op = now() where website_id = ${s.website_id}`;
+    if (g.soorten.length) await meld(sql, s.website_id, 'gehackt', 'google', 'Google ziet je site mogelijk als gevaarlijk', { wat: 'google', soorten: g.soorten });
+    else await ruimOp(sql, s.website_id, 'gehackt', (k) => k !== 'google');
+  }
+
+  let nu = await meten.leesSporen(s.hostnaam);
+  if (!nu) return;
+  let basis = s.basis;
+  if (!basis) {
+    // De volledige check las meer pagina's dan alleen de voorpagina, dus zijn lijst is het beste begin.
+    const [scan] = await sql`select resultaat->'meta'->'vingerafdruk'->'scripts' as scripts from hackwijzer.scans
+      where website_id = ${s.website_id} and type = 'diep' and status = 'klaar' order by klaar_op desc limit 1`;
+    basis = { eind: nu.eind, scripts: [...new Set([...nu.scripts, ...(scan?.scripts || []).map(hoofdnaam)])], woorden: {}, japans: nu.japans, verstopt: nu.verstopt };
+    await sql`update hackwijzer.bewaking set basis = ${sql.json(basis)} where website_id = ${s.website_id}`;
+  }
+  let vreemd = beoordeel(s.hostnaam, basis, nu);
+  if (vreemd.length) {
+    // Eerst nog eens kijken: een halve pagina of een tijdelijke doorverwijzing is geen hack.
+    await meten.even();
+    nu = await meten.leesSporen(s.hostnaam);
+    if (!nu) return;
+    const weer = new Set(beoordeel(s.hostnaam, basis, nu).map((v) => v.sleutel));
+    vreemd = vreemd.filter((v) => weer.has(v.sleutel));
+  }
+  const sleutels = new Set(vreemd.map((v) => v.sleutel));
+  await ruimOp(sql, s.website_id, 'gehackt', (k) => k === 'google' || sleutels.has(k));
+  for (const v of vreemd) if (!s.goedgekeurd.includes(v.sleutel)) await meld(sql, s.website_id, 'gehackt', v.sleutel, v.titel, v.detail);
+  await sql`update hackwijzer.bewaking set hack_op = now() where website_id = ${s.website_id}`;
+}
+
+async function dagNepsite(sql, s, meten) {
+  const domein = baseDomain(s.hostnaam);
+  if (!s.goedgekeurd || domein.split('.').length !== 2) return;
+  if (s.nepsite_op && Date.now() - s.nepsite_op < 20 * 3600e3) return; // één keer per dag is genoeg
+  const { gevonden, onzeker, bekeken } = await meten.lijkend(domein);
+  // Een naam die we voor het eerst bekijken, is nooit nieuws: we weten niet hoelang hij al bestaat.
+  const was = { bekeken: new Set(s.lijkend?.bekeken), bestond: new Set(s.lijkend?.bestond) };
+  for (const n of bekeken) {
+    if (was.bekeken.has(n) || onzeker.includes(n)) continue;
+    was.bekeken.add(n);
+    if (gevonden.some((x) => x.naam === n)) was.bestond.add(n);
+  }
+  const er = new Set([...gevonden.map((x) => x.naam), ...onzeker]);
+  await ruimOp(sql, s.website_id, 'nepsite', (k) => er.has(k.slice('nepsite:'.length)));
+  for (const x of gevonden) {
+    const sleutel = `nepsite:${x.naam}`;
+    if (!was.bekeken.has(x.naam) || was.bestond.has(x.naam) || s.goedgekeurd.includes(sleutel)) continue;
+    await meld(sql, s.website_id, 'nepsite', sleutel, `Nieuwe domeinnaam die op de jouwe lijkt: ${x.naam}`, { naam: x.naam, mail: x.mail }, 7);
+  }
+  await sql`update hackwijzer.bewaking set nepsite_op = now(), lijkend = ${sql.json({ bekeken: [...was.bekeken], bestond: [...was.bestond] })} where website_id = ${s.website_id}`;
+}
+
 export async function controleerDag(sql, meten = METEN) {
   for (const s of await teDoen(sql, 'volgende_dag_op', 5)) {
     // Eerst de volgende beurt vastleggen: een site die iets laat vastlopen, houdt de rest dan niet op.
     await sql`update hackwijzer.bewaking set volgende_dag_op = now() + interval '12 hours' where website_id = ${s.website_id}`;
-    for (const stap of [dagCertificaat, dagDomein, dagLekken]) await stap(sql, s, meten).catch((e) => console.error(`bewaking ${stap.name}:`, e.message));
+    for (const stap of [dagCertificaat, dagDomein, dagLekken, dagHack, dagNepsite]) await stap(sql, s, meten).catch((e) => console.error(`bewaking ${stap.name}:`, e.message));
   }
 }
 
@@ -246,9 +318,25 @@ export async function verstuurMeldingen(sql, stuur = stuurMail, aan = mailAan())
   }
 }
 
+/** Vijf dagen voor het einde van de gratis eerste maand: één mail, zodat niemand denkt dat de bewaking doorloopt. */
+export async function meldProefEinde(sql, stuur = stuurMail, aan = mailAan()) {
+  if (!aan) return;
+  const rijen = await sql`update hackwijzer.abonnementen a set einde_gemaild_op = now()
+    from hackwijzer.websites w, hackwijzer.klanten k
+    where w.id = a.website_id and k.id = a.klant_id and a.proef and a.status = 'actief' and a.einde_gemaild_op is null
+      and a.loopt_tot > now() and a.loopt_tot < now() + interval '5 days'
+    returning a.id, a.loopt_tot, a.website_id, w.hostnaam, k.email`;
+  for (const r of rijen) {
+    try { await stuur({ aan: r.email, ...proefEindeMail(r) }); } catch (e) {
+      console.error('einde proefmaand:', e.message);
+      await sql`update hackwijzer.abonnementen set einde_gemaild_op = null where id = ${r.id}`;
+    }
+  }
+}
+
 /* ---------- Eén ronde ---------- */
 
-let tabellen = false;
+let tabellen = false, uitbreiding = false;
 /** Geeft terug hoeveel websites er bewaakt worden. */
 export async function bewakingsronde(sql) {
   if (!tabellen) {
@@ -261,6 +349,11 @@ export async function bewakingsronde(sql) {
   await controleerOnline(sql);
   await controleerDag(sql);
   await verstuurMeldingen(sql);
+  if (!uitbreiding) {
+    const [r] = await sql`select 1 from information_schema.columns where table_schema = 'hackwijzer' and table_name = 'abonnementen' and column_name = 'einde_gemaild_op'`;
+    uitbreiding = Boolean(r); // anders is db/008_uitbreiding.sql nog niet gedraaid
+  }
+  if (uitbreiding) await meldProefEinde(sql);
   const [{ n }] = await sql`select count(distinct website_id)::int as n from hackwijzer.abonnementen where status in ('actief', 'opgezegd') and loopt_tot > now()`;
   return n;
 }

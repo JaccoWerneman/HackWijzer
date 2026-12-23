@@ -75,6 +75,50 @@ function lekBlokken(l) {
   }]);
 }
 
+// Een nieuw script is vaak gewoon zelf toegevoegd. Dan slaan we geen alarm, maar vragen we of het klopt.
+function hackMail(l, wie) {
+  const vraagje = l.every((m) => m.detail.wat === 'script');
+  const s = slot(l);
+  const TEKST = {
+    script: () => 'Dit script was er eerder niet.',
+    doorverwijzing: (d) => `Bezoekers komen uit op ${d.naam}.`,
+    woorden: (d) => `Dit stond er eerder niet, misschien onzichtbaar. We zagen onder meer: ${d.woorden.join(', ')}.`,
+    japans: () => 'Dit komt vaak voor bij gehackte sites die spam tonen in Google.',
+    verstopt: () => 'De code is onleesbaar gemaakt. Hackers doen dat vaak, maar soms doet een gewone plugin het ook.',
+    google: () => 'Volgens Google kan je site bezoekers misleiden of schadelijke software bevatten. Browsers kunnen daarom een waarschuwing tonen.',
+  };
+  const wat = { lijst: l.map((m) => ({ kop: `${m.hostnaam}: ${m.titel}`, tekst: TEKST[m.detail.wat](m.detail) })) };
+  const klopt = 'Heb jij of je webbouwer dit zelf gedaan? Klik dan in je account op "Dit klopt". Je krijgt er dan geen mail meer over.';
+  if (vraagje) {
+    return maakMail({
+      onderwerp: `${wie}: nieuw script op je site`, voorproef: 'Heb je dit zelf toegevoegd?', kop: 'Er is iets nieuws op je site',
+      blokken: ['Je site laadt een script van een partij die we er eerder niet zagen.', wat, klopt, 'Herken je het niet? Vraag je webbouwer dan om uit te zoeken waar het vandaan komt. Hackers voegen soms een script toe om gegevens van bezoekers te stelen.'],
+      ...s,
+    });
+  }
+  return maakMail({
+    onderwerp: `${wie}: mogelijk gehackt`, voorproef: 'We zagen iets op je site dat er niet hoort.', kop: hackKop(l),
+    blokken: ['We zagen iets wat vaak voorkomt bij gehackte sites. Zeker weten doen we het niet.', wat, ...(l.every((m) => m.detail.wat === 'google') ? [] : [klopt]),
+      'Herken je het niet? Bel dan vandaag nog je webbouwer of hostingpartij. Vraag of ze de site kunnen opschonen of een schone back-up kunnen terugzetten. Wijzig daarna alle wachtwoorden en werk de software bij, anders komt de hacker zo weer binnen.'],
+    ...s,
+    // Google vraagt om deze regel bij elke waarschuwing die van hen komt.
+    voet: [...(l.some((m) => m.detail.wat === 'google') ? [{ tekst: 'Over de melding van Google:', link: 'Advisory provided by Google', url: 'https://cloud.google.com/web-risk/docs/advisory' }] : []), ...s.voet],
+  });
+}
+const hackKop = (l) => (uniek(l.map((m) => m.hostnaam)).length === 1 ? 'Je site is mogelijk gehackt' : 'Je sites zijn mogelijk gehackt');
+
+/** De gratis eerste maand stopt vanzelf. */
+export function proefEindeMail({ hostnaam, website_id, loopt_tot }) {
+  return maakMail({
+    onderwerp: `${hostnaam}: je gratis maand bewaking stopt op ${dag(loopt_tot)}`, voorproef: 'Je hoeft niets te doen. Er wordt niets afgeschreven.', kop: 'Je gratis maand is bijna voorbij',
+    blokken: [`Bij je volledige check kreeg je een maand gratis bewaking van ${hostnaam}. Die stopt op ${dag(loopt_tot)}.`,
+      'Daarna controleren we niet meer automatisch en krijg je geen mail meer als er iets misgaat. Je hoeft niets op te zeggen en er wordt niets afgeschreven.',
+      'Wil je dat we blijven opletten? Dan zet je de bewaking voort in je account.'],
+    knop: { tekst: 'Bekijk je website', url: `${SITE}/account/website/${website_id}` },
+    voet: ['Bewaking is een hulpmiddel en geen garantie dat we alles zien.'],
+  });
+}
+
 /** Eén mail voor alle meldingen van dezelfde soort bij dezelfde klant. */
 export function waarschuwingMail(l) {
   const hosts = uniek(l.map((m) => m.hostnaam));
@@ -105,6 +149,14 @@ export function waarschuwingMail(l) {
         'Zonder domeinnaam werken je website en je e-mail niet meer, en kan iemand anders hem straks registreren.',
         'Log in bij de partij waar je domeinnaam staat. Kijk of hij automatisch wordt verlengd en of je betaalgegevens kloppen. Is hij opgezegd en was dat niet de bedoeling, bel ze dan vandaag nog.',
         'Typ hun adres zelf in, want oplichters sturen vaak nepmails over domeinnamen.'],
+      ...slot(l),
+    });
+    case 'gehackt': return hackMail(l, wie);
+    case 'nepsite': return maakMail({
+      onderwerp: `${wie}: nieuwe domeinnaam die op de jouwe lijkt`, voorproef: 'Kijk of je deze naam kent.', kop: 'Iemand gebruikt een naam die op de jouwe lijkt',
+      blokken: ['We zagen een domeinnaam die eerder nog niet in gebruik was.', { lijst: l.map((m) => ({ kop: m.detail.naam, tekst: `Lijkt op ${m.hostnaam}${m.detail.mail ? '. Er kan ook mail mee worden verstuurd en ontvangen' : ''}` })) },
+        'Dat kan toeval zijn, of een ander bedrijf. Maar oplichters gebruiken zulke namen ook voor nepsites en nepmail.',
+        'Heb je de naam zelf geregistreerd? Klik dan in je account op "Dit klopt". Ken je hem niet, open de site dan liever niet en zoek op wie hem heeft geregistreerd. Doet de site zich voor als jouw bedrijf, meld het dan bij de Fraudehelpdesk en waarschuw je klanten.'],
       ...slot(l),
     });
     default: return maakMail({

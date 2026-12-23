@@ -9,7 +9,7 @@ const MAX_BODY = 1_500_000;
 
 const dev = () => process.env.SCANNER_DEV_SKIP_DNS === '1';
 
-export function requestOnce(urlStr, { timeout = 10000, method = 'GET', maxBody = MAX_BODY } = {}) {
+export function requestOnce(urlStr, { timeout = 10000, method = 'GET', maxBody = MAX_BODY, headers = {} } = {}) {
   return new Promise(async (resolve, reject) => {
     let url;
     try { url = new URL(urlStr); } catch (e) { return reject(e); }
@@ -19,7 +19,7 @@ export function requestOnce(urlStr, { timeout = 10000, method = 'GET', maxBody =
     const lib = url.protocol === 'https:' ? https : http;
     const req = lib.request(url, {
       method,
-      headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/xhtml+xml,*/*;q=0.8', 'Accept-Language': 'nl,en;q=0.5' },
+      headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/xhtml+xml,*/*;q=0.8', 'Accept-Language': 'nl,en;q=0.5', ...headers },
       lookup: dev() ? undefined : pinnedLookup(addrs),
       timeout,
       servername: url.hostname,

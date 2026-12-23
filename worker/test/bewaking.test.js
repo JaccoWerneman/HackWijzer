@@ -1,10 +1,12 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import postgres from 'postgres';
-import { certGrens, controleerDag, controleerOnline, domeinGrens, onderdelenUit, oordeelOnline, verstuurMeldingen } from '../src/bewaking.js';
+import { certGrens, controleerDag, controleerOnline, domeinGrens, meldProefEinde, onderdelenUit, oordeelOnline, verstuurMeldingen } from '../src/bewaking.js';
+import { sporen } from '../src/hackalarm.js';
 import { lekId } from '../src/lekken.js';
 import { leesRdap } from '../src/rdap.js';
 
+const stil = { certificaat: async () => null, domeinStand: async () => null, versieNu: async () => null, zoekLekken: async () => [], googleOordeel: async () => null, leesSporen: async () => null, lijkend: async () => ({ gevonden: [], onzeker: [], bekeken: [] }), even: async () => {} };
 const DAG = 86400e3;
 const over = (d) => new Date(Date.now() + d * DAG);
 
@@ -89,7 +91,7 @@ const plugin = { soort: 'plugin', slug: 'formulier', naam: 'Formulier', versie: 
 test('lek: alleen wat na de laatste check nieuw is, en niet als er al is bijgewerkt', metDb, async () => {
   await maakSite({ onderdelen: [plugin], lek_ids: [lekId(plugin, lek('CVE-1'))] });
   let bron = [lek('CVE-1')], nu = '5.8';
-  const meten = { certificaat: async () => null, domeinStand: async () => null, versieNu: async () => nu, zoekLekken: async (o, v) => (v === '5.9' ? [] : bron) };
+  const meten = { ...stil, certificaat: async () => null, domeinStand: async () => null, versieNu: async () => nu, zoekLekken: async (o, v) => (v === '5.9' ? [] : bron) };
   const ronde = async () => { await nuAanDeBeurt(); await controleerDag(sql, meten); await verstuurMeldingen(sql, stuur, true); };
   await ronde();
   assert.equal(mails.length, 0, 'staat al in het rapport');
@@ -107,14 +109,14 @@ test('lek: alleen wat na de laatste check nieuw is, en niet als er al is bijgewe
 
 test('lek: zonder lijst van de laatste check geen meldingen', metDb, async () => {
   await maakSite({ onderdelen: [plugin] });
-  await controleerDag(sql, { certificaat: async () => null, domeinStand: async () => null, versieNu: async () => null, zoekLekken: async () => [lek('CVE-9')] });
+  await controleerDag(sql, { ...stil, certificaat: async () => null, domeinStand: async () => null, versieNu: async () => null, zoekLekken: async () => [lek('CVE-9')] });
   assert.equal((await meldingen()).length, 0);
 });
 
 test('certificaat en domeinnaam: één mail per grens, vernieuwd is opgelost', metDb, async () => {
   await maakSite();
   let cert = { van: over(-81), tot: over(9) }, dom = { status: 'geen-datum', tot: null };
-  const meten = { certificaat: async () => cert, domeinStand: async () => dom, versieNu: async () => null, zoekLekken: async () => [] };
+  const meten = { ...stil, certificaat: async () => cert, domeinStand: async () => dom, versieNu: async () => null, zoekLekken: async () => [] };
   const ronde = async () => { await nuAanDeBeurt(); await controleerDag(sql, meten); await verstuurMeldingen(sql, stuur, true); };
   await ronde(); await ronde();
   assert.equal(mails.length, 1);
@@ -145,6 +147,76 @@ test('geen abonnement of geen bewijs: geen bewaking', metDb, async () => {
   await sql`update hackwijzer.websites set bewijs_status = 'goed' where id = ${site.id}`;
   await sql`update hackwijzer.abonnementen set loopt_tot = now() - interval '1 day' where website_id = ${site.id}`; await controleerOnline(sql, meten);
   assert.equal(n, 0);
+});
+
+const pagina = (html, url = 'https://voorbeeld.test/') => sporen(html, url);
+
+test('hackalarm: begin is geen nieuws, een vreemd script één mail, "dit klopt" is klaar', metDb, async () => {
+  await maakSite({ vingerafdruk: { scripts: ['cdn.oud.nl'] } });
+  let nu = pagina('<script src="https://a.eerst.nl/x.js"></script>'), tweede = null;
+  const meten = { ...stil, leesSporen: async () => { const r = nu; if (tweede) { nu = tweede; tweede = null; } return r; } };
+  const ronde = async () => { await nuAanDeBeurt(); await controleerDag(sql, meten); await verstuurMeldingen(sql, stuur, true); };
+  await ronde();
+  nu = pagina('<script src="https://b.oud.nl/x.js"></script>'); await ronde();
+  assert.equal((await meldingen()).length, 0);
+  nu = pagina('<script src="https://x.kwaad.top/x.js"></script>'); tweede = pagina('<p>weer gewoon</p>'); await ronde();
+  assert.equal((await meldingen()).length, 0, 'bij de tweede keer kijken weg');
+  nu = pagina('<script src="https://x.kwaad.top/x.js"></script>'); await ronde(); await ronde();
+  assert.equal(mails.length, 1);
+  assert.match(mails[0].onderwerp, /nieuw script/);
+  nu = null; await ronde();
+  assert.equal((await meldingen())[0].opgelost_op, null, 'niet te lezen is niet opgelost');
+  await sql`update hackwijzer.bewaking set goedgekeurd = array['script:kwaad.top'] where website_id = ${site.id}`;
+  await sql`update hackwijzer.meldingen set opgelost_op = now() where website_id = ${site.id}`;
+  nu = pagina('<script src="https://x.kwaad.top/x.js"></script>'); await ronde();
+  assert.equal(mails.length, 1);
+  nu = pagina('viagra cialis'); await ronde();
+  assert.equal(mails.length, 2);
+  assert.match(mails[1].onderwerp, /mogelijk gehackt/);
+  nu = pagina('schoon'); await ronde();
+  assert.ok((await meldingen()).every((m) => m.opgelost_op));
+});
+
+test('google: melding, en weg als Google hem weghaalt', metDb, async () => {
+  await maakSite();
+  let g = { soorten: ['MALWARE'] };
+  const ronde = async () => { await nuAanDeBeurt(); await controleerDag(sql, { ...stil, googleOordeel: async () => g }); await verstuurMeldingen(sql, stuur, true); };
+  await ronde(); g = null; await ronde();
+  assert.equal(mails.length, 1);
+  assert.match(mails[0].html, /Advisory provided by Google/);
+  assert.equal((await meldingen())[0].opgelost_op, null);
+  g = { soorten: [] }; await ronde();
+  assert.ok((await meldingen())[0].opgelost_op);
+});
+
+test('nepsite: alleen namen die er bij het begin nog niet waren', metDb, async () => {
+  await maakSite();
+  const n = (naam) => ({ naam, mail: true });
+  let r = { gevonden: [n('a.nl')], onzeker: ['c.nl'], bekeken: ['a.nl', 'b.nl', 'c.nl'] };
+  const ronde = async () => { await sql`update hackwijzer.bewaking set nepsite_op = null`; await nuAanDeBeurt(); await controleerDag(sql, { ...stil, lijkend: async () => r }); await verstuurMeldingen(sql, stuur, true); };
+  await ronde();
+  r = { ...r, gevonden: [n('a.nl'), n('c.nl')], onzeker: [] }; await ronde();
+  assert.equal((await meldingen()).length, 0, 'c was eerst onzeker en telt als begin');
+  r = { ...r, gevonden: [n('a.nl'), n('b.nl'), n('c.nl')] }; await ronde(); await ronde();
+  assert.deepEqual((await meldingen()).map((m) => m.sleutel), ['nepsite:b.nl']);
+  assert.equal(mails.length, 1);
+  r = { ...r, gevonden: [], onzeker: ['b.nl'] }; await ronde();
+  assert.equal((await meldingen())[0].opgelost_op, null);
+  r = { ...r, onzeker: [] }; await ronde();
+  assert.ok((await meldingen())[0].opgelost_op);
+  r = { ...r, gevonden: [n('b.nl')] }; await ronde();
+  assert.equal(mails.length, 1, 'knippert hij aan en uit, dan niet meteen opnieuw');
+});
+
+test('gratis maand: één mail vlak voor het einde, en alleen bij de gratis maand', metDb, async () => {
+  await maakSite();
+  await sql`update hackwijzer.abonnementen set loopt_tot = now() + interval '3 days' where website_id = ${site.id}`;
+  await meldProefEinde(sql, stuur, true);
+  assert.equal(mails.length, 0);
+  await sql`update hackwijzer.abonnementen set proef = true where website_id = ${site.id}`;
+  await meldProefEinde(sql, stuur, true); await meldProefEinde(sql, stuur, true);
+  assert.equal(mails.length, 1);
+  assert.match(mails[0].tekst, /niets afgeschreven/);
 });
 
 test('onderdelen uit een oud rapport', () => {
