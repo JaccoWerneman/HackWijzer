@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { db } from '@/lib/db';
 import { newToken, sha256 } from '@/lib/beheer/crypto';
 import { clientInfo } from '@/lib/beheer/session';
+import { HINT_COOKIE } from './hint';
 import { stuurMail } from '@/lib/mail';
 import { maakMail } from '@/lib/mailopmaak';
 import { SITE } from '@/lib/site';
@@ -71,5 +72,7 @@ export async function logUit(overal = false) {
     if (overal) await db()`delete from hackwijzer.klant_sessies where klant_id = (select klant_id from hackwijzer.klant_sessies where token_hash = ${sha256(token)})`;
     else await db()`delete from hackwijzer.klant_sessies where token_hash = ${sha256(token)}`;
   }
-  c.delete(COOKIE);
+  // Met secure erbij, anders weigert de browser een __Host-cookie te wissen.
+  c.set(COOKIE, '', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 0 });
+  c.delete(HINT_COOKIE);
 }
