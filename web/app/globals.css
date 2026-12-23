@@ -712,3 +712,16 @@ main:has(> .v3) + .site-foot { margin-top: 0; }
 .v3 .bw-prijs .bw-klein { margin: 12px 0 0; font-size: .95rem; color: #DCE7DF; }
 .v3 .bw-prijs .bw-maand { border-top: 1px solid #ffffff2e; padding-top: 14px; margin-top: 16px; }
 @media (max-width: 560px) { .bw-prijs { padding: 24px 22px; } }
+
+/* Veelgestelde vragen */
+.vv-nav { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 20px 0 0; font-weight: 600; }
+.vv-groep { scroll-margin-top: 72px; }
+.vv-groep details { border-bottom: 1px solid var(--line); }
+.vv-groep h2 + details { border-top: 1px solid var(--line); }
+.vv-groep summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; font-weight: 600; font-size: 1.08rem; line-height: 1.4; }
+.vv-groep summary::-webkit-details-marker { display: none; }
+.vv-groep summary:hover { color: var(--green-dark); }
+.vv-groep summary::after { content: ''; flex: none; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin: -4px 6px 0 0; }
+.vv-groep details[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
+.vv-antwoord { padding: 0 32px 6px 0; }
+.vv-antwoord > :first-child { margin-top: 0; }
