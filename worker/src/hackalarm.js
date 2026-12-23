@@ -86,7 +86,7 @@ export async function googleOordeel(host) {
   const q = new URLSearchParams([...['MALWARE', 'SOCIAL_ENGINEERING', 'UNWANTED_SOFTWARE'].map((t) => ['threatTypes', t]), ['uri', `https://${host}/`]]);
   try {
     const r = await fetch(`https://webrisk.googleapis.com/v1/uris:search?${q}`, { headers: { 'x-goog-api-key': process.env.WEBRISK_KEY }, signal: AbortSignal.timeout(8000) });
-    if (!r.ok) { console.error('web risk:', r.status); return null; }
+    if (!r.ok) { console.error('web risk:', r.status, (await r.json().catch(() => null))?.error?.message?.slice(0, 200) || ''); return null; }
     return { soorten: (await r.json()).threat?.threatTypes || [] };
   } catch { return null; }
 }

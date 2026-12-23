@@ -31,7 +31,7 @@ export function Bewaking({ stand: s, meldingen }: { stand: Stand | null; melding
     ['Nieuwe lekken', s.lekken_op ? `Gecontroleerd op ${moment(s.lekken_op)}` : 'Start na de volgende volledige check', false],
     ...(s.goedgekeurd ? [
       ['Hackalarm', open.some((m) => m.soort === 'gehackt') ? 'Er is iets om naar te kijken' : s.hack_op ? `Niets vreemds gezien op ${moment(s.hack_op)}` : 'Eerste controle volgt', open.some((m) => m.soort === 'gehackt')],
-      ...(s.google_op ? [['Google', open.some((m) => m.sleutel === 'google') ? 'Mogelijk gevaarlijk' : 'Geen melding gezien', open.some((m) => m.sleutel === 'google')] as [string, string, boolean]] : []),
+      ...(s.google_op ? [['Google', open.some((m) => m.sleutel === 'google') ? 'Mogelijk gevaarlijk' : `Geen melding gezien op ${datum(s.google_op)}`, open.some((m) => m.sleutel === 'google')] as [string, string, boolean]] : []),
       ['Lijkende namen', open.some((m) => m.soort === 'nepsite') ? 'Nieuwe naam gezien' : s.nepsite_op ? `Geen nieuwe gezien op ${datum(s.nepsite_op)}` : 'Eerste controle volgt', open.some((m) => m.soort === 'nepsite')],
     ] as [string, string, boolean][] : []),
   ];

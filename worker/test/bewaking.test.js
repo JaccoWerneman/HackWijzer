@@ -1,12 +1,12 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import postgres from 'postgres';
-import { certGrens, controleerDag, controleerOnline, domeinGrens, meldProefEinde, onderdelenUit, oordeelOnline, verstuurMeldingen } from '../src/bewaking.js';
+import { certGrens, controleerDag, controleerGoogle, controleerOnline, GOOGLE_TUSSENTIJD, domeinGrens, meldProefEinde, onderdelenUit, oordeelOnline, verstuurMeldingen } from '../src/bewaking.js';
 import { sporen } from '../src/hackalarm.js';
 import { lekId } from '../src/lekken.js';
 import { leesRdap } from '../src/rdap.js';
 
-const stil = { certificaat: async () => null, domeinStand: async () => null, versieNu: async () => null, zoekLekken: async () => [], googleOordeel: async () => null, leesSporen: async () => null, lijkend: async () => ({ gevonden: [], onzeker: [], bekeken: [] }), even: async () => {} };
+const stil = { certificaat: async () => null, domeinStand: async () => null, versieNu: async () => null, zoekLekken: async () => [], leesSporen: async () => null, lijkend: async () => ({ gevonden: [], onzeker: [], bekeken: [] }), even: async () => {} };
 const DAG = 86400e3;
 const over = (d) => new Date(Date.now() + d * DAG);
 
@@ -179,14 +179,38 @@ test('hackalarm: begin is geen nieuws, een vreemd script één mail, "dit klopt"
 
 test('google: melding, en weg als Google hem weghaalt', metDb, async () => {
   await maakSite();
-  let g = { soorten: ['MALWARE'] };
-  const ronde = async () => { await nuAanDeBeurt(); await controleerDag(sql, { ...stil, googleOordeel: async () => g }); await verstuurMeldingen(sql, stuur, true); };
+  let g = { soorten: ['MALWARE'] }, tijd = Date.now();
+  const ronde = async () => {
+    await sql`update hackwijzer.bewaking set google_op = null where website_id = ${site.id}`;
+    await controleerGoogle(sql, { googleOordeel: async () => g }, tijd += 3600e3);
+    await verstuurMeldingen(sql, stuur, true);
+  };
   await ronde(); g = null; await ronde();
   assert.equal(mails.length, 1);
   assert.match(mails[0].html, /Advisory provided by Google/);
   assert.equal((await meldingen())[0].opgelost_op, null);
   g = { soorten: [] }; await ronde();
   assert.ok((await meldingen())[0].opgelost_op);
+});
+
+test('google: blijft altijd onder het gratis aantal', metDb, async () => {
+  assert.ok(31 * DAG / GOOGLE_TUSSENTIJD < 50_000);
+  await maakSite();
+  let keer = 0, g = { soorten: [] };
+  const start = Date.now() + 100 * DAG;
+  const vraag = async (na, opnieuw = true) => {
+    if (opnieuw) await sql`update hackwijzer.bewaking set google_op = null where website_id = ${site.id}`;
+    await controleerGoogle(sql, { googleOordeel: async () => { keer++; return g; } }, start + na);
+  };
+  await vraag(0); await vraag(30_000); await vraag(64_000);
+  assert.equal(keer, 1, 'binnen de tussentijd geen tweede opvraging');
+  g = null; await vraag(65_000);
+  assert.equal(keer, 2);
+  await vraag(65_000 + 5 * 60_000);
+  assert.equal(keer, 2, 'na een weigering een langere pauze');
+  g = { soorten: [] }; await vraag(3600e3);
+  await vraag(2 * 3600e3, false);
+  assert.equal(keer, 3, 'dezelfde website pas na 12 uur weer');
 });
 
 test('nepsite: alleen namen die er bij het begin nog niet waren', metDb, async () => {
