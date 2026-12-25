@@ -243,7 +243,7 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false 
       <div className="notice no-print"><p><strong>Dit was de gratis basisscan.</strong> Wil je ook weten wat er achter de voordeur zit? <a href="#volledig">Bekijk bewaking en de volledige check</a>.</p></div>
 
       <div className="notice warn">
-        <p><strong>Geen garantie.</strong> Deze scan kijkt alleen naar wat van buitenaf zichtbaar is, op één moment. Een goede score betekent niet dat je site niet gehackt kan worden. Zie de <Link href="/voorwaarden">voorwaarden en disclaimer</Link>.</p>
+        <p><strong>Geen garantie.</strong> Deze scan kijkt alleen naar wat van buitenaf zichtbaar is, op één moment. Een goede score betekent niet dat je site niet gehackt kan worden. Dit cijfer zegt niets over of de verkoper eerlijk is. {!voorbeeld && <>Twijfel je aan een site van een ander? <Link href="/is-deze-website-te-vertrouwen">Gebruik deze checklist</Link>. </>}Zie de <Link href="/voorwaarden">voorwaarden en disclaimer</Link>.</p>
       </div>
 
       <div className="no-print">

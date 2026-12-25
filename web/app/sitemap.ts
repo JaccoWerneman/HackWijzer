@@ -4,6 +4,7 @@ import { SITE } from '@/lib/site';
 
 // Datum van de laatste echte wijziging per vaste pagina. Pas hem aan als je de pagina wijzigt.
 const PAGINAS: Record<string, string> = {
+  'is-deze-website-te-vertrouwen': '2026-12-25',
   voorbeeld: '2026-12-23',
   'voor-webbouwers': '2026-12-23',
   badge: '2026-12-22',
