@@ -59,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <li><Link href="/voor-webbouwers">Voor webbouwers</Link></li>
                   <li><Link href="/badge">Badge voor je website</Link></li>
                   <li><Link href="/veelgestelde-vragen">Veelgestelde vragen</Link></li>
+                  <li><Link href="/is-deze-website-te-vertrouwen">Is een website te vertrouwen?</Link></li>
                   <li><Link href="/contact">Contact</Link></li>
                   {verkoopAan() && <><li><Link href="/account">Mijn account</Link></li><li><Link href="/herroepen">Aankoop ongedaan maken</Link></li></>}
                   <li><Link href="/privacy">Privacyverklaring</Link></li>

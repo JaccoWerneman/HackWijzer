@@ -300,7 +300,7 @@ export const ARTICLES: Article[] = [
           { icoon: 'code', titel: <>Cookies</>, tekst: <p>Zijn de kleine bestandjes die je browser onthoudt goed beveiligd?</p> },
         ]} />
         <p>De volledige lijst staat op <Link href="/scanner">hoe we scannen</Link>.</p>
-        <div className="notice"><p><strong>Goed om te weten:</strong> zoek je een manier om te controleren of een webshop betrouwbaar is voordat je iets koopt? Dat is een andere vraag. Een veiligheidsrapport zegt iets over de techniek, niet over of de verkoper eerlijk is.</p></div>
+        <div className="notice"><p><strong>Goed om te weten:</strong> zoek je een manier om te controleren of een webshop betrouwbaar is voordat je iets koopt? Dat is een andere vraag. Een veiligheidsrapport zegt iets over de techniek, niet over of de verkoper eerlijk is. Gebruik daarvoor onze checklist <Link href="/is-deze-website-te-vertrouwen">Is deze website te vertrouwen?</Link></p></div>
         <ScanHalverwege>Doe deel 1 meteen: test de buitenkant van je eigen site.</ScanHalverwege>
 
         <h2 id="tools">Welke gratis tools zijn er, en wat doen ze?</h2>
