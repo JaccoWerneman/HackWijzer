@@ -84,7 +84,7 @@ async function zoekStoringen(): Promise<Gevonden[]> {
         sleutel: 'checks', titel: 'Er mislukken checks',
         uitleg: `In het afgelopen uur ging het mis bij ${opsomming(hosts(diep.length ? diep : eigen))}. ${diep.length ? 'Dit was een volledige check van een klant. ' : ''}Je kunt ze in Beheer opnieuw starten bij Scans.`,
       });
-    } else if (!gelukt && hosts(mislukt).length >= 4) {
+    } else if (!gelukt && hosts(mislukt.filter((m) => m.type !== 'herscan')).length >= 4) {
       uit.push({
         sleutel: 'checks', titel: 'Geen enkele check lukt',
         uitleg: `Het afgelopen uur reageerde geen enkele website op de scanner: ${opsomming(hosts(mislukt))}. Waarschijnlijk heeft de scanner zelf geen verbinding.`,

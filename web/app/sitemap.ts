@@ -10,9 +10,9 @@ const PAGINAS: Record<string, string> = {
   badge: '2026-12-22',
   over: '2026-12-21',
   scanner: '2026-12-23',
-  'veelgestelde-vragen': '2026-12-23',
+  'veelgestelde-vragen': '2026-12-26',
   contact: '2026-12-23',
-  privacy: '2026-12-23',
+  privacy: '2026-12-26',
   voorwaarden: '2026-12-23',
 };
 const STARTPAGINA = '2026-12-23';

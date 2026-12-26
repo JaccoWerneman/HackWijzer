@@ -30,6 +30,7 @@ function groepen(verkoop: boolean): Groep[] {
       ['Ik heb iets opgelost, maar mijn cijfer is hetzelfde. Hoe kan dat?', <p key="a">We doen hooguit één nieuwe scan per uur voor dezelfde website. Scan je eerder opnieuw, dan zie je de vorige uitslag nog. Wacht een uur en probeer het dan weer.</p>],
       ['Mag ik de website van iemand anders scannen?', <p key="a">Ja, als je dat met een eerlijk doel doet, bijvoorbeeld voor een klant. De gratis scan bekijkt alleen openbare informatie. Je mag de uitkomst niet gebruiken om iemand aan te vallen, te chanteren of zwart te maken.</p>],
       ['Hoe zorg ik dat jullie mijn website niet scannen?', <p key="a">Mail ons via {mail}, het liefst vanaf een adres op dat domein. We zetten je domein dan op een lijst die we nooit meer scannen.</p>],
+      ['Kan ik mijn site vaker laten scannen?', <p key="a">Ja, gratis. Vul onder je rapport je e-mailadres in, dan scannen we je site elke maand opnieuw. Je krijgt alleen een mail als je cijfer verandert, en in elke mail staat een link om je af te melden. Dit is de gewone gratis scan. Betaalde bewaking kijkt ook naar lekken in je plugins en waarschuwt je tussendoor.</p>],
     ] },
     { id: 'volledige-check', titel: 'Volledige check', vragen: [
       ['Wat is het verschil met de gratis scan?', <>
@@ -78,6 +79,7 @@ function groepen(verkoop: boolean): Groep[] {
           <li><strong>Gratis rapporten:</strong> 90 dagen.</li>
           <li><strong>Rapporten van een volledige check:</strong> hooguit 2 jaar.</li>
           <li><strong>Je aanmelding voor een dienst:</strong> tot je je afmeldt, en hooguit 12 maanden.</li>
+          <li><strong>Je aanmelding voor de gratis maandelijkse scan:</strong> tot je je afmeldt.</li>
           <li><strong>Je bestellingen:</strong> 7 jaar, want dat moet van de Belastingdienst.</li>
         </ul>
         <p>De hele lijst staat in onze <Link href="/privacy">privacyverklaring</Link>.</p>

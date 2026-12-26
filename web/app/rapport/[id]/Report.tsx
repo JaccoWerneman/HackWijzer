@@ -7,6 +7,7 @@ import { Vergelijking } from '@/components/Vergelijking';
 import { winst } from '@/lib/cijfer';
 import { SITE } from '@/lib/site';
 import { Feedback } from './Feedback';
+import { HerscanBlok } from './HerscanBlok';
 import { BadgeBlok } from '@/components/BadgeBlok';
 
 type Finding = {
@@ -47,7 +48,7 @@ const ICO: Record<string, string> = { ok: '✓', info: 'i', laag: '!', middel: '
 
 const BEZIG = (s: Scan | null) => !s || s.status === 'wacht' || s.status === 'bezig';
 
-export function Report({ id, initial = null, voorbeeld = false, verkoop = false }: { id: string; initial?: Scan | null; voorbeeld?: boolean; verkoop?: boolean }) {
+export function Report({ id, initial = null, voorbeeld = false, verkoop = false, herscan = false }: { id: string; initial?: Scan | null; voorbeeld?: boolean; verkoop?: boolean; herscan?: boolean }) {
   const [scan, setScan] = useState<Scan | null>(initial);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<'link' | 'bericht' | null>(null);
@@ -189,6 +190,8 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false 
         </div>
       )}
       <p className="form-note no-print">{voorbeeld ? 'Bij je eigen rapport kun je met deze knoppen het rapport delen, een kant-en-klaar bericht kopiëren of een pdf bewaren.' : 'Dit rapport is privé: alleen wie de link heeft, kan het zien. We bewaren het 90 dagen.'}</p>
+
+      {!voorbeeld && herscan && <HerscanBlok scanId={scan.id} hostnaam={scan.hostnaam} />}
 
       {voorbeeld ? (
         <section id="volledig" className="upsell no-print">
