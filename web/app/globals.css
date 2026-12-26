@@ -175,6 +175,12 @@ a.card .more { color: var(--green-dark); font-weight: 600; margin-top: 10px; dis
 .signup-row { display: flex; gap: 10px; flex-wrap: wrap; }
 .signup-row input { flex: 1 1 240px; font: inherit; padding: 13px 16px; border: 2px solid var(--line); border-radius: 12px; }
 .signup-row input:focus { border-color: var(--green); outline: none; }
+.herscan { margin: 28px 0; }
+.herscan h2 { margin: 0 0 6px; font-size: 1.35rem; }
+.herscan p { margin: 0 0 12px; }
+.herscan-vink { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; cursor: pointer; }
+.herscan-vink input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--green); }
+.herscan .form-note:last-child, .herscan > p:last-child { margin-bottom: 0; }
 
 /* Voorpagina: hero met voorbeeldrapport, iconen */
 .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }

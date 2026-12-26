@@ -7,6 +7,7 @@ import { runPassiveScan } from './scan.js';
 import { runDeepScan } from './diep.js';
 import { controleerBewijs } from './bewijs.js';
 import { bewakingsronde } from './bewaking.js';
+import { herscanRonde, ruimHerscansOp } from './herscan.js';
 import { bijMailfout, bijVerzonden, checkMail, stuurMail } from './mail.js';
 import { UserError } from './safety.js';
 import { tel, waarschuwVerbruik } from './verbruik.js';
@@ -148,6 +149,7 @@ async function poll() {
     await hartslag();
     await klantWerk().catch((e) => console.error('klantwerk:', e.message));
     bewaking();
+    herscanRonde(sql).catch((e) => console.error('herscan:', e.message));
     while (running < MAX_PARALLEL) {
       const [scan] = await sql`select * from hackwijzer.claim_scan(${WORKER_ID})`;
       if (!scan) break;
@@ -160,6 +162,7 @@ async function poll() {
       await sql`delete from hackwijzer.scans where aangemaakt_op < now() - interval '2 years'`;
       await sql`delete from hackwijzer.audit_log where tijdstip < now() - interval '12 months'`;
       await sql`delete from hackwijzer.wachtlijst where aangemaakt_op < now() - interval '12 months'`;
+      await ruimHerscansOp(sql);
       if (bewaakt) await sql`delete from hackwijzer.meldingen where opgelost_op < now() - interval '1 year'`;
       if (klantTabellen) {
         await sql`delete from hackwijzer.klant_inloglinks where verloopt_op < now() - interval '1 day'`;

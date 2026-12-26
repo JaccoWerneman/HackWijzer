@@ -51,6 +51,12 @@ Staat klaar achter de schakelaar `VERKOOP_AAN`. Zolang die uit staat, zien bezoe
 
 Aanzetten: draai `db/006_klanten.sql`, `db/007_bewaking.sql`, `db/008_uitbreiding.sql` en `db/009_verbruik.sql`, zet `RESEND_API_KEY` en `MAIL_VAN` in Vercel en Render, sluit de betaling aan en zet `VERKOOP_AAN=1`. Rapporten van volledige checks staan alleen in het account, nooit op `/rapport/<id>`.
 
+## Gratis maandelijkse herscan
+
+Onder een rapport kan een bezoeker zich aanmelden (`web/lib/herscan.ts`, tabel uit `db/013_herscan.sql`). Pas na een klik in de bevestigingsmail gaat het lopen. De worker (`worker/src/herscan.js`) doet elke maand de gewone gratis scan (type `herscan`) en mailt alleen als het cijfer verandert. Een lager cijfer kijkt hij een dag later eerst na. Zijn er vandaag al 70 mails verstuurd, dan wacht de rest tot morgen, zodat er ruimte blijft voor inloglinks. Afmelden verwijdert de rij en ook de aanmelding op de wachtlijst voor dezelfde site. Weigert een mailserver het adres, dan stopt de herscan vanzelf.
+
+Aanzetten: draai `db/013_herscan.sql`. Zonder die tabel of zonder `RESEND_API_KEY` is het blok onder het rapport er niet.
+
 ## Grenzen van de gratis scan
 
 Alleen poort 80/443, hooguit ~10 verzoeken, geen interne IP-adressen (ook niet na doorverwijzingen), max 10 scans per IP per uur, 1 nieuwe scan per domein per uur, blocklist voor domeinen die bezwaar maken, rapporten 90 dagen bewaard en `noindex`.

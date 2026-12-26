@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
+import { stopBijWeigering } from '@/lib/herscan';
 import { noteerMailfout } from '@/lib/mail';
 
 export const dynamic = 'force-dynamic';
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest) {
   // Het Resend-account kan ook mail van andere sites versturen.
   if (REDEN[m.type] && /@hackwijzer\.nl>?$/i.test(m.data?.from ?? '')) {
     for (const aan of m.data?.to ?? []) {
+      if (m.type !== 'email.failed' && (await stopBijWeigering(aan))) continue;
       await noteerMailfout(m.type === 'email.failed' ? 'versturen' : 'bezorging', aan, REDEN[m.type], `${req.headers.get('svix-id')}:${aan}`);
     }
   }
