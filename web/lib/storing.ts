@@ -3,7 +3,7 @@ import { db } from '@/lib/db';
 import { stuurMail } from '@/lib/mail';
 import { maakMail } from '@/lib/mailopmaak';
 import { SITE } from '@/lib/site';
-import { bewakingAan } from './klant/bewaking';
+import { bewakingAan, uitbreidingAan } from './klant/bewaking';
 import { maakWorkerWakker } from './klant/winkel';
 
 // Storingen bij Hackwijzer zelf: scanner stil, checks mislukken, mails komen niet aan.
@@ -68,6 +68,22 @@ async function zoekStoringen(): Promise<Gevonden[]> {
           uitleg: `Al meer dan een half uur niet nagekeken: ${opsomming(achter.map((x) => x.hostnaam))}. De scanner zelf staat wel aan. Kijk in Render naar de meldingen van hackwijzer-worker.`,
         });
       }
+    }
+  }
+
+  // De site is online, maar het hackalarm kan hem al dagen niet lezen. Zonder deze melding merkt niemand dat.
+  if (await uitbreidingAan()) {
+    const blind = await sql`select w.hostnaam from hackwijzer.bewaking b join hackwijzer.websites w on w.id = b.website_id
+      where b.online and w.bewijs_status = 'goed' and not (${r.stil ?? false})
+        and exists (select 1 from hackwijzer.abonnementen a where a.website_id = w.id and a.status in ('actief', 'opgezegd') and a.loopt_tot > now()
+          and coalesce(b.hack_op, a.aangemaakt_op) < now() - interval '3 days')
+        and not exists (select 1 from hackwijzer.blocklist x where x.hostnaam in (w.hostnaam, regexp_replace(w.hostnaam, '^www\\.', '')))
+      order by w.hostnaam`;
+    if (blind.length) {
+      uit.push({
+        sleutel: 'hackalarm', titel: 'Het hackalarm kan een website niet lezen',
+        uitleg: `Al meer dan drie dagen niet gelukt bij ${opsomming(blind.map((x) => x.hostnaam))}. De site is wel online. Vaak houdt een firewall onze scanner tegen. Vraag de klant om HackWijzer-scanner door te laten.`,
+      });
     }
   }
 

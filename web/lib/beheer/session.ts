@@ -1,8 +1,8 @@
 import 'server-only';
 import { cookies, headers } from 'next/headers';
-import { createHash } from 'node:crypto';
 import { EIGEN_COOKIE } from '@/lib/bezoek';
 import { db } from '@/lib/db';
+import { hashVanHeaders } from '@/lib/iphash';
 import { newToken, sha256 } from './crypto';
 
 export const COOKIE = process.env.NODE_ENV === 'production' ? '__Host-hw_beheer' : 'hw_beheer';
@@ -15,9 +15,7 @@ export type Sessie = { id: string; stap: 'wachtwoord' | 'klaar'; foute_codes: nu
 
 export async function clientInfo() {
   const h = await headers();
-  const ip = (h.get('x-forwarded-for') || '').split(',')[0].trim() || h.get('x-real-ip') || 'onbekend';
-  const ipHash = createHash('sha256').update((process.env.IP_HASH_SALT || 'hackwijzer') + ip).digest('hex').slice(0, 32);
-  return { ipHash, apparaat: describeUA(h.get('user-agent') || '') };
+  return { ipHash: hashVanHeaders(h), apparaat: describeUA(h.get('user-agent') || '') };
 }
 
 function describeUA(ua: string) {
@@ -105,4 +103,20 @@ export async function recordFailure(keys: string[]) {
   const sql = db();
   for (const k of keys) await sql`insert into hackwijzer.beheer_pogingen (sleutel) values (${k})`;
   await sql`delete from hackwijzer.beheer_pogingen where tijdstip < now() - interval '1 day'`;
+}
+
+/**
+ * Mag deze beheerder nog een code uit de app proberen? Telt over alle sessies heen, want wie het wachtwoord heeft,
+ * kan steeds een nieuwe sessie beginnen. We tellen vóór het nakijken, zodat veel pogingen tegelijk ook meetellen.
+ * Een reservecode blijft altijd werken, zodat de echte beheerder er nog in kan.
+ */
+export async function magCodeProberen(beheerderId: string) {
+  const key = `code:${beheerderId}`;
+  await recordFailure([key]);
+  return !(await tooManyAttempts(key, 11)) && !(await tooManyAttempts(key, 31, 24 * 60));
+}
+
+/** Na een goede code tellen de eerdere vergissingen niet meer mee. */
+export async function codeWasGoed(beheerderId: string) {
+  await db()`delete from hackwijzer.beheer_pogingen where sleutel = ${`code:${beheerderId}`}`;
 }

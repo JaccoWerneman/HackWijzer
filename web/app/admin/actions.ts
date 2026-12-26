@@ -10,12 +10,13 @@ import {
 } from '@/lib/beheer/crypto';
 import {
   anyAdmin, audit, clientInfo, completeSession, currentSession, endSession,
-  recordFailure, requireAdmin, startSession, tooManyAttempts, FULL_HOURS,
+  codeWasGoed, magCodeProberen, recordFailure, requireAdmin, startSession, tooManyAttempts, FULL_HOURS,
 } from '@/lib/beheer/session';
 
 export type FormState = { error?: string; ok?: string; codes?: string[]; email?: string; link?: string } | null;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CODE_TE_VAAK = 'Te veel codes geprobeerd. Wacht een kwartier. Werkt het dan nog niet, gebruik dan een reservecode.';
 const TE_VAAK = 'Te veel pogingen. Wacht een kwartier en probeer het dan opnieuw.';
 
 function str(fd: FormData, k: string) {
@@ -99,6 +100,10 @@ export async function codeAction(_: FormState, fd: FormData): Promise<FormState>
   let via = 'app';
 
   if (/^\d[\d\s]{5,7}$/.test(input)) {
+    if (!(await magCodeProberen(s.beheerder.id))) {
+      await audit(s.beheerder.email, 'beheer.code_te_vaak_fout', null);
+      return { error: CODE_TE_VAAK };
+    }
     const step = verifyTotp(decrypt(b.totp_geheim), input, Number(b.totp_laatste_stap));
     if (step !== null) {
       const upd = await sql`update hackwijzer.beheerders set totp_laatste_stap = ${step}
@@ -117,6 +122,7 @@ export async function codeAction(_: FormState, fd: FormData): Promise<FormState>
     await sql`update hackwijzer.beheer_sessies set foute_codes = foute_codes + 1 where id = ${s.id}`;
     return { error: 'Deze code klopt niet. Kijk of de tijd op je telefoon goed staat en probeer de nieuwste code.' };
   }
+  await codeWasGoed(s.beheerder.id);
   await completeSession(s.id);
   await sql`update hackwijzer.beheerders set laatst_ingelogd_op = now() where id = ${s.beheerder.id}`;
   await audit(s.beheerder.email, via === 'app' ? 'beheer.ingelogd' : 'beheer.ingelogd_met_reservecode', null);
@@ -255,8 +261,10 @@ export async function newCodesAction(_: FormState, fd: FormData): Promise<FormSt
   const s = await requireAdmin();
   const sql = db();
   const [b] = await sql`select totp_geheim, totp_laatste_stap from hackwijzer.beheerders where id = ${s.beheerder.id}`;
+  if (!(await magCodeProberen(s.beheerder.id))) return { error: CODE_TE_VAAK };
   const step = verifyTotp(decrypt(b.totp_geheim), str(fd, 'code'), Number(b.totp_laatste_stap));
   if (step === null) return { error: 'Deze code klopt niet. Gebruik de nieuwste code uit je app.' };
+  await codeWasGoed(s.beheerder.id);
   await sql`update hackwijzer.beheerders set totp_laatste_stap = ${step} where id = ${s.beheerder.id}`;
   const codes = await freshBackupCodes(s.beheerder.id);
   await audit(s.beheerder.email, 'beheer.reservecodes_vernieuwd', null);
@@ -284,8 +292,10 @@ export async function inviteAction(_: FormState, fd: FormData): Promise<FormStat
   const s = await requireAdmin();
   const sql = db();
   const [b] = await sql`select totp_geheim, totp_laatste_stap from hackwijzer.beheerders where id = ${s.beheerder.id}`;
+  if (!(await magCodeProberen(s.beheerder.id))) return { error: CODE_TE_VAAK };
   const step = verifyTotp(decrypt(b.totp_geheim), str(fd, 'code'), Number(b.totp_laatste_stap));
   if (step === null) return { error: 'Deze code klopt niet. Gebruik de nieuwste code uit je app.' };
+  await codeWasGoed(s.beheerder.id);
   await sql`update hackwijzer.beheerders set totp_laatste_stap = ${step} where id = ${s.beheerder.id}`;
   const naam = str(fd, 'naam').slice(0, 80) || null;
   const token = newToken();

@@ -4,10 +4,12 @@ import { newToken } from '@/lib/beheer/crypto';
 import { mailAan, stuurMail } from '@/lib/mail';
 import { maakMail } from '@/lib/mailopmaak';
 import { SITE } from '@/lib/site';
+import { markeerBevestigd, wisGeweigerd } from '@/lib/wachtlijst';
 
 // Gratis maandelijkse herscan: aanmelden, bevestigen en afmelden. Het scannen en mailen doet de worker (worker/src/herscan.js).
 
 const PER_UUR = 5; // aanmeldingen per IP-adres
+const PER_DAG_PER_IP = 8; // zodat een paar mensen de dag niet voor iedereen opmaken
 const PER_DAG = 40; // bevestigingsmails van iedereen samen, want er gaan maar 100 gratis mails per dag uit
 const MAX_BEVESTIGMAILS = 3; // per adres en website, zodat niemand een ander kan bestoken
 export const MAX_SITES = 10; // per e-mailadres
@@ -33,10 +35,11 @@ export async function meldAan({ email, scanId, nieuws, ipHash }: { email: string
     and not exists (select 1 from hackwijzer.blocklist b where b.hostnaam in (s.hostnaam, regexp_replace(s.hostnaam, '^www\\.', '')))`;
   if (!scan) return 'Dit rapport bestaat niet meer. Doe eerst een nieuwe scan.';
 
-  const [{ uur, dag }] = await sql`select
-      count(*) filter (where ip_hash = ${ipHash} and tijdstip > now() - interval '1 hour')::int as uur, count(*)::int as dag
+  const [{ uur, zelf, dag }] = await sql`select
+      count(*) filter (where ip_hash = ${ipHash} and tijdstip > now() - interval '1 hour')::int as uur,
+      count(*) filter (where ip_hash = ${ipHash})::int as zelf, count(*)::int as dag
     from hackwijzer.audit_log where actie = 'herscan.aanmelding' and tijdstip > now() - interval '1 day'`;
-  if (uur >= PER_UUR || dag >= PER_DAG) return 'Er zijn net te veel aanmeldingen. Probeer het later opnieuw.';
+  if (uur >= PER_UUR || zelf >= PER_DAG_PER_IP || dag >= PER_DAG) return 'Er zijn net te veel aanmeldingen. Probeer het later opnieuw.';
   await sql`insert into hackwijzer.audit_log (actor, actie, doel, ip_hash) values ('bezoeker', 'herscan.aanmelding', ${scan.hostnaam}, ${ipHash})`;
 
   await sql`insert into hackwijzer.herscans (email, hostnaam, token, nieuws, laatste_cijfer) values (${email}, ${scan.hostnaam}, ${newToken()}, ${nieuws}, ${scan.cijfer})
@@ -87,6 +90,7 @@ export async function bevestig(token: string): Promise<'ok' | 'vol' | 'weg'> {
   if (r.nieuws) {
     await sql`insert into hackwijzer.wachtlijst (email, hostnaam, interesse) values (${r.email}, ${r.hostnaam}, 'eenmalig')
       on conflict (lower(email), coalesce(hostnaam, '')) do nothing`;
+    await markeerBevestigd(r.email, r.hostnaam);
   }
   return 'ok';
 }
@@ -105,7 +109,8 @@ export async function stopBijWeigering(email: string) {
   if (!(await herscanAan())) return false;
   const sql = db();
   const weg = await sql`delete from hackwijzer.herscans where lower(email) = lower(${email}) returning id`;
-  if (!weg.length) return false;
+  const ookWachtlijst = await wisGeweigerd(email);
+  if (!weg.length && !ookWachtlijst) return false;
   const [k] = await sql`select 1 from hackwijzer.klanten where lower(email) = lower(${email})`;
   return !k;
 }

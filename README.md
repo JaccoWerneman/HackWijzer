@@ -61,6 +61,14 @@ Aanzetten: draai `db/013_herscan.sql`. Zonder die tabel of zonder `RESEND_API_KE
 
 Alleen poort 80/443, hooguit ~10 verzoeken, geen interne IP-adressen (ook niet na doorverwijzingen), max 10 scans per IP per uur, 1 nieuwe scan per domein per uur, blocklist voor domeinen die bezwaar maken, rapporten 90 dagen bewaard en `noindex`.
 
+Alles wat de html van een vreemde site leest, draait in een aparte draad met een harde tijdgrens (`worker/src/draad.js`). Loopt een pagina vast, dan stopt alleen die draad. Lees tags altijd met `tags()` uit `worker/src/html.js` en nooit met een patroon als `/<meta[^>]*name=/` over een hele pagina: een expres gemaakte pagina laat zo'n patroon minutenlang rekenen. `worker/test/html.test.js` bewaakt dat.
+
+Een foutpagina, een wachtwoordscherm of een controle van een firewall krijgt geen cijfer maar uitleg (`geenEchtePagina()` in `worker/src/scan.js`). Bij een subdomein kijken we voor mail en DNS ook naar het hoofddomein.
+
+## Wachtlijst
+
+`web/lib/wachtlijst.ts`. Na `db/014_wachtlijst_en_volgorde.sql` krijgt iedereen die zich aanmeldt een bevestigingsmail; wie niet klikt, wordt na 7 dagen gewist. Rijen zonder `token` zijn van voor dat script. Datzelfde script laat checks van klanten voorgaan in de wachtrij.
+
 ## Badge
 
 `/api/badge/<host>` geeft een SVG-badge, `/badge/<host>` is de pagina erachter en `/badge` legt hem uit. Alleen een A of B uit een scan van hooguit 90 dagen oud wordt getoond; anders is de badge een neutrale link naar de gratis check. De code staat in `web/lib/badge.ts` (database) en `web/lib/badge-beeld.ts` (plaatje en plakcode). Laat `rel="nofollow"` in de plakcode staan: Google ziet volgbare widgetlinks al snel als linkspam.
