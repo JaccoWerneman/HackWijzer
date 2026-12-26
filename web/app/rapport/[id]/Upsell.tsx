@@ -48,6 +48,7 @@ export function Upsell({ voorproef, verkoop, cijfer, hostnaam, scanId, aantalPro
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [klaar, setKlaar] = useState(false);
+  const [bevestigen, setBevestigen] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
 
   function kies(k: Keuze) {
@@ -68,6 +69,7 @@ export function Upsell({ voorproef, verkoop, cijfer, hostnaam, scanId, aantalPro
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'Er ging iets mis. Probeer het zo nog eens.');
+      setBevestigen(j.bevestigen === true);
       setKlaar(true);
     } catch (err) {
       setFout((err as Error).message);
@@ -128,7 +130,9 @@ export function Upsell({ voorproef, verkoop, cijfer, hostnaam, scanId, aantalPro
 
       {keuze && (
         <div className="signup">
-          {klaar ? (
+          {klaar && bevestigen ? (
+            <p><strong>Nog één klik.</strong> We stuurden een mail naar {email}. Klik daarin op de knop, dan sta je op de lijst. Geen mail gekregen? Kijk even bij je ongewenste mail.</p>
+          ) : klaar ? (
             <p><strong>Je staat op de lijst.</strong> We mailen je zodra {labels[keuze].toLowerCase()} beschikbaar is voor {hostnaam}. Geen spam, en je kunt je altijd afmelden.</p>
           ) : (
             <form onSubmit={aanmelden} noValidate>

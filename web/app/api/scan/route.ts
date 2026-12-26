@@ -1,17 +1,12 @@
 import { after, NextRequest, NextResponse } from 'next/server';
-import { createHash } from 'node:crypto';
 import { telBezoek } from '@/lib/bezoek';
 import { db } from '@/lib/db';
 import { normalizeHost } from '@/lib/host';
+import { ipHash } from '@/lib/iphash';
 
 export const dynamic = 'force-dynamic';
 
 const PER_IP_PER_HOUR = 10;
-
-function ipHash(req: NextRequest) {
-  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'onbekend';
-  return createHash('sha256').update((process.env.IP_HASH_SALT || 'hackwijzer') + ip).digest('hex').slice(0, 32);
-}
 
 export async function POST(req: NextRequest) {
   let body: { url?: unknown } = {};

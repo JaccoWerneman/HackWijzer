@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { isBlockedIp, normalizeHost } from '../src/safety.js';
 import { grade } from '../src/grade.js';
-import { detectSoftware, wpVerouderd, wwwVariant, oordeelWww } from '../src/scan.js';
+import { detectSoftware, domeinGegevens, wpVerouderd, wwwVariant, oordeelWww } from '../src/scan.js';
 
 test('interne adressen worden geweigerd', () => {
   for (const ip of ['10.1.2.3', '127.0.0.1', '192.168.1.1', '172.20.0.1', '169.254.169.254', '::1', 'fd00::1', '::ffff:10.0.0.1', '100.64.1.1', '0.0.0.0'])
@@ -61,6 +61,19 @@ test('WordPress: vorige hoofdversie met de laatste update telt als bij', () => {
   for (const v of ['7.2', '7.2.1', '7.3', '7.1.5']) assert.equal(wpVerouderd(v, offers), false, v);
   for (const v of ['7.1.4', '7.1', '7.0.9', '6.9.12', '5.2.21']) assert.equal(wpVerouderd(v, offers), true, v);
   assert.equal(wpVerouderd('6.0', []), false);
+  // Ook in de nieuwste reeks telt een gemiste update mee.
+  assert.equal(wpVerouderd('7.2', ['7.2.1', '7.2', '7.1.6']), true);
+  assert.equal(wpVerouderd('7.2.1', ['7.2.1', '7.2', '7.1.6']), false);
+});
+
+test('een subdomein gebruikt de mail- en DNS-instellingen van het hoofddomein', async () => {
+  const dns = { 'a.nl': ['v=spf1 -all'], '_dmarc.a.nl': ['v=DMARC1; p=reject'], 'mail.a.nl': ['v=spf1 mx -all'] };
+  const haal = { haalTxt: async (n) => dns[n] || [], haalDnssec: async (d) => d === 'a.nl', haalCaa: async (d) => (d === 'a.nl' ? [{ issue: 'letsencrypt.org' }] : []) };
+  const s = await domeinGegevens('shop.a.nl', haal);
+  assert.deepEqual([s.spfTxt, s.dmarcTxt, s.dnssec, s.caa.length], [dns['a.nl'], dns['_dmarc.a.nl'], true, 1]);
+  assert.deepEqual((await domeinGegevens('mail.a.nl', haal)).spfTxt, dns['mail.a.nl']);
+  assert.deepEqual((await domeinGegevens('b.nl', haal)).spfTxt, []);
+  assert.deepEqual(await domeinGegevens('winkel.myshopify.com', haal), {});
 });
 
 test('WordPress in een zin zonder versienummer is geen versie', async () => {

@@ -2,9 +2,10 @@
 import tls from 'node:tls';
 import { Resolver } from 'node:dns/promises';
 import { CATALOG, GROUPS } from './catalog.js';
-import { fetchFollow, requestOnce, USER_AGENT } from './http.js';
+import { tags } from './html.js';
+import { fetchFollow, USER_AGENT } from './http.js';
 import { voorproef } from './onderdelen.js';
-import { baseDomain, resolvePublic, pinnedLookup } from './safety.js';
+import { baseDomain, hoofddomein, resolvePublic, pinnedLookup, UserError } from './safety.js';
 import { grade } from './grade.js';
 
 export { baseDomain };
@@ -15,7 +16,9 @@ resolver.setServers(process.env.SCANNER_DNS?.split(',') || ['1.1.1.1', '8.8.8.8'
 const dev = () => process.env.SCANNER_DEV_SKIP_DNS === '1';
 
 export function tlsProbe(host, addrs, opts = {}) {
-  return new Promise((resolve) => {
+  return new Promise((klaar) => {
+    let klok;
+    const resolve = (uit) => { clearTimeout(klok); klaar(uit); };
     const sock = tls.connect({
       host, port: 443, servername: host,
       lookup: dev() ? undefined : pinnedLookup(addrs),
@@ -28,6 +31,7 @@ export function tlsProbe(host, addrs, opts = {}) {
       sock.end();
       resolve(out);
     });
+    klok = setTimeout(() => { sock.destroy(); resolve({ ok: false, error: 'timeout' }); }, 16000);
     sock.on('timeout', () => { sock.destroy(); resolve({ ok: false, error: 'timeout' }); });
     sock.on('error', (e) => resolve({ ok: false, error: e.code || e.message }));
   });
@@ -98,14 +102,16 @@ export async function latestWordPress() { return (await wpVersies()).version; }
 /**
  * Is deze WordPress-versie verouderd? De vorige hoofdversie met de laatste update telt nog als bij:
  * vlak na een nieuwe hoofdversie (7.2 op 8-12-2026) zou anders elke nette site op 7.1.5 een D krijgen.
+ * In elke reeks moet de laatste update er wel op staan: 7.2 is verouderd zodra 7.2.1 er is.
  * offers: de nieuwste versie per hoofdreeks, zoals wordpress.org ze geeft.
  */
 export function wpVerouderd(versie, offers) {
   const reeks = (v) => v.split('.').slice(0, 2).join('.');
   const reeksen = [...new Set(offers.map(reeks))].sort((a, b) => cmpVersion(b, a));
-  if (!reeksen.length || cmpVersion(reeks(versie), reeksen[0]) >= 0) return false;
-  const vorige = offers.find((o) => reeks(o) === reeksen[1]);
-  return !(vorige && cmpVersion(versie, vorige) === 0);
+  if (!reeksen.length || cmpVersion(reeks(versie), reeksen[0]) > 0) return false;
+  if (!reeksen.slice(0, 2).includes(reeks(versie))) return true;
+  const laatste = offers.filter((o) => reeks(o) === reeks(versie)).sort(cmpVersion).at(-1);
+  return cmpVersion(versie, laatste) < 0;
 }
 
 export function cmpVersion(a, b) {
@@ -138,9 +144,9 @@ export async function detectSoftware(headers, html) {
   if (asp) found.push({ naam: 'ASP.NET', versie: String(headers['x-aspnet-version']), bron: 'X-AspNet-Version-header' });
 
   // Er kunnen meer generator-tags zijn: een sliderplugin zet er vaak een vóór die van WordPress zelf.
-  const tags = [...html.matchAll(/<meta\b[^>]*\bname=["']generator["'][^>]*>/gi)]
-    .map((m) => m[0].match(/\bcontent=(["'])(.*?)\1/i)?.[2]).filter(Boolean);
-  const gen = tags.find((t) => /^wordpress\s*\d/i.test(t)) ?? tags[0];
+  const generators = [...tags(html)].filter((t) => t.naam === 'meta' && t.a.name?.trim().toLowerCase() === 'generator' && t.a.content)
+    .map((t) => t.a.content.slice(0, 300));
+  const gen = generators.find((t) => /^wordpress\s*\d/i.test(t)) ?? generators[0];
   if (gen) {
     const g = gen;
     const wp = g.match(/wordpress\s*(\d+(?:\.\d+)*)/i);
@@ -154,7 +160,7 @@ export async function detectSoftware(headers, html) {
     }
   }
   // jQuery onder 3.5.0 heeft bekende lekken.
-  const jq = html.match(/jquery[.-]?(\d+\.\d+\.\d+)(?:\.min)?\.js/i) || html.match(/jquery\.js\?ver=(\d+\.\d+\.\d+)/i);
+  const jq = html.match(/jquery[.-]?(\d{1,4}\.\d{1,4}\.\d{1,4})(?:\.min)?\.js/i) || html.match(/jquery\.js\?ver=(\d{1,4}\.\d{1,4}\.\d{1,4})/i);
   if (jq) {
     found.push({ naam: 'jQuery', versie: jq[1], bron: 'scriptnaam' });
     if (cmpVersion(jq[1], '3.5.0') < 0) outdated.push(`jQuery ${jq[1]} (versies onder 3.5.0 hebben bekende lekken)`);
@@ -178,16 +184,35 @@ function checkCookies(setCookies) {
   return bad;
 }
 
-function mixedContent(html) {
+/** Onderdelen die de browser via http:// ophaalt. Een link naar een andere pagina telt niet. */
+export function mixedContent(html, csp = '') {
+  // Met deze regel maakt de browser er zelf https van.
+  if (/upgrade-insecure-requests/i.test(csp)) return [];
   const hits = new Set();
-  const re = /<(script|img|iframe|link|source|video|audio|embed)\b[^>]*?\s(?:src|href)=["'](http:\/\/[^"']+)["']/gi;
-  let m;
-  while ((m = re.exec(html)) && hits.size < 5) {
-    const tag = m[1].toLowerCase();
-    if (tag === 'link' && !/rel=["']?(stylesheet|icon|preload)/i.test(m[0])) continue;
-    hits.add(m[2]);
+  for (const { naam, a } of tags(html)) {
+    if (naam === 'meta' && a['http-equiv']?.trim().toLowerCase() === 'content-security-policy' && /upgrade-insecure-requests/i.test(a.content || '')) return [];
+    let adres = null;
+    if (['script', 'img', 'iframe', 'source', 'video', 'audio', 'embed'].includes(naam)) adres = a.src;
+    else if (naam === 'link' && /(^|\s)(stylesheet|icon|preload)(\s|$)/i.test(a.rel || '')) adres = a.href;
+    if (hits.size < 5 && /^\s*http:\/\//i.test(adres || '')) hits.add(adres.trim().slice(0, 300).toWellFormed());
   }
   return [...hits];
+}
+
+/**
+ * Is dit de echte site, of een foutpagina of een controle van een firewall? Over zo'n pagina geven we geen cijfer:
+ * de instellingen, cookies en software zijn dan niet die van de site. Geeft de uitleg voor de bezoeker, of null.
+ */
+export function geenEchtePagina(status, headers, html) {
+  const firewall = headers['cf-mitigated'] || headers['x-vercel-mitigated']
+    || (html.length < 60_000 && /_Incapsula_Resource|sucuri_cloudproxy_js|\/\.well-known\/(sg)?captcha\//i.test(html));
+  if (firewall || [403, 406, 429].includes(status)) {
+    return 'De beveiliging van deze website houdt onze scanner tegen. We zien daardoor niet de echte site en geven dus geen cijfer. Is het jouw site? Vraag dan je hostingpartij of webbouwer om HackWijzer-scanner door te laten.';
+  }
+  if (status === 401) return 'Deze website zit achter een wachtwoord. We kunnen hem dus niet bekijken en geven geen cijfer.';
+  if (status >= 500) return `De website geeft nu een foutmelding (${status}). Probeer het later opnieuw, als de site weer werkt.`;
+  if (status < 200 || status >= 300) return `Op dit adres staat geen gewone pagina: de website geeft foutmelding ${status}. We geven dus geen cijfer. Klopt het adres?`;
+  return null;
 }
 
 // De andere variant van het adres (met of zonder www). Alleen voor een kaal domein
@@ -212,6 +237,28 @@ export function oordeelWww({ host, alt, altTls, eindHost, hoofdHost }) {
   }
   if (eindHost === alt && hoofdHost !== alt) return ['www.dubbel', `${alt} en ${hoofdHost} tonen allebei de site, zonder door te sturen.`];
   return null; // komt ergens anders uit: geen oordeel
+}
+
+// Hier krijgt iedereen een eigen subdomein. Mail en DNS zijn van de aanbieder, dus daar oordelen we niet over.
+const PLATFORM = /\.(vercel\.app|netlify\.app|pages\.dev|workers\.dev|github\.io|web\.app|firebaseapp\.com|herokuapp\.com|onrender\.com|azurewebsites\.net|myshopify\.com|wixsite\.com|wordpress\.com|blogspot\.com|weebly\.com|webnode\.(nl|com|page)|jouwweb\.(nl|site)|webflow\.io|squarespace\.com|business\.site)$/;
+
+/**
+ * Mail- en DNS-gegevens. shop.voorbeeld.nl heeft meestal geen eigen SPF, DMARC, CAA of DNSSEC: dan geldt wat er
+ * bij voorbeeld.nl staat. null of undefined = geen oordeel.
+ */
+export async function domeinGegevens(domain, { haalTxt = txt, haalDnssec = dnssecEnabled, haalCaa = caaRecords } = {}) {
+  if (PLATFORM.test(domain)) return {};
+  const hoofd = hoofddomein(domain);
+  const opHoofd = async (eigen, haal) => (eigen || domain === hoofd ? eigen : haal());
+  const spf = (l) => (l?.some((t) => /^v=spf1/i.test(t)) ? l : null);
+  const dmarc = (l) => (l?.some((t) => /^v=dmarc1/i.test(t)) ? l : null);
+  const [spfTxt, dmarcTxt, dnssec, caa] = await Promise.all([
+    domain === hoofd ? haalTxt(domain) : haalTxt(domain, { nxIsEmpty: true }).then((l) => opHoofd(spf(l), () => haalTxt(hoofd))),
+    haalTxt(`_dmarc.${domain}`, { nxIsEmpty: true }).then((l) => (domain === hoofd ? l : opHoofd(dmarc(l), () => haalTxt(`_dmarc.${hoofd}`, { nxIsEmpty: true })))),
+    haalDnssec(hoofd),
+    haalCaa(domain).then((l) => (domain === hoofd ? l : opHoofd(l?.length ? l : null, () => haalCaa(hoofd)))),
+  ]);
+  return { spfTxt, dmarcTxt, dnssec, caa };
 }
 
 // De metingen van de gratis scan, nog zonder cijfer. De volledige check (diep.js) bouwt hierop verder.
@@ -246,15 +293,16 @@ export async function verzamelBasis(host, { onStep = () => {} } = {}) {
 
     onStep('Versleuteling controleren');
     const legacyOpts = { ciphers: 'DEFAULT:@SECLEVEL=0', minVersion: 'TLSv1' };
-    const [t10, t11, t13] = await Promise.all([
+    // Node vraagt zelf om de nieuwste versie. Koos de server TLS 1.2, dan kent hij 1.3 dus niet.
+    const t13 = main.protocol === 'TLSv1.3';
+    const [t10, t11] = await Promise.all([
       tlsProbe(host, addrs, { ...legacyOpts, maxVersion: 'TLSv1' }),
       tlsProbe(host, addrs, { ...legacyOpts, maxVersion: 'TLSv1.1' }),
-      tlsProbe(host, addrs, { minVersion: 'TLSv1.3' }),
     ]);
     const old = [t10.ok && t10.protocol === 'TLSv1' && 'TLS 1.0', t11.ok && t11.protocol === 'TLSv1.1' && 'TLS 1.1'].filter(Boolean);
     if (old.length) add('tls.oud', `Nog aangeboden: ${old.join(' en ')}.`);
-    if (!t13.ok) add('tls.geen-13');
-    if (!old.length && t13.ok) add('tls.ok', 'Alleen moderne versies (TLS 1.2/1.3).');
+    if (!t13) add('tls.geen-13');
+    if (!old.length && t13) add('tls.ok', 'Alleen moderne versies (TLS 1.2/1.3).');
   }
 
   // 2. Doorsturen naar https
@@ -262,12 +310,16 @@ export async function verzamelBasis(host, { onStep = () => {} } = {}) {
   let page = null;
   try {
     const plain = await fetchFollow(`http://${host}/`);
-    const endsHttps = plain.chain.some((s) => s.location && /^https:/i.test(new URL(s.location, s.url).toString()));
-    if (httpsWorks) add(endsHttps ? 'redirect.ok' : 'redirect.geen', endsHttps ? null : 'http:// blijft op de onbeveiligde versie.');
+    const eindHttps = plain.final.url.startsWith('https:');
+    if (httpsWorks) add(eindHttps ? 'redirect.ok' : 'redirect.geen', eindHttps ? null : 'http:// blijft op de onbeveiligde versie.');
     if (!httpsWorks) page = plain.final;
-  } catch {
-    // Poort 80 dicht is prima als https werkt.
-    if (httpsWorks) add('redirect.ok', 'De onbeveiligde versie is helemaal niet bereikbaar.');
+  } catch (e) {
+    const stappen = e.keten || [];
+    if (!httpsWorks) { /* hieronder: de website reageerde niet */ }
+    // Hij stuurde wel door naar https, maar daarna ging er iets mis.
+    else if (stappen.some((x) => x.location && /^https:/i.test(URL.parse(x.location, x.url)?.href || ''))) add('redirect.ok');
+    // Poort 80 dicht is prima als https werkt. Bij een andere fout weten we het niet en oordelen we niet.
+    else if (!stappen.length && (e.message === 'timeout' || ['ECONNREFUSED', 'ETIMEDOUT', 'EHOSTUNREACH'].includes(e.code))) add('redirect.ok', 'De onbeveiligde versie is helemaal niet bereikbaar.');
   }
 
   // 3. Homepage via https: headers, cookies, software, inhoud
@@ -283,6 +335,8 @@ export async function verzamelBasis(host, { onStep = () => {} } = {}) {
     }
   }
   if (!page) throw new Error('De website reageerde niet.');
+  const reden = geenEchtePagina(page.status, page.headers, page.body || '');
+  if (reden) throw new UserError(reden);
   const h = page.headers;
   const onHttps = page.url.startsWith('https:');
 
@@ -316,16 +370,14 @@ export async function verzamelBasis(host, { onStep = () => {} } = {}) {
   if (!sw.outdated.length) add('software.ok');
 
   if (onHttps) {
-    const mixed = mixedContent(page.body || '');
+    const mixed = mixedContent(page.body || '', csp);
     add(mixed.length ? 'inhoud.gemengd' : 'inhoud.ok', mixed.length ? mixed.join(', ') : null);
   }
 
   // 4. E-mail en DNS (openbare gegevens)
   onStep('E-mail en domein controleren');
   const domain = baseDomain(host);
-  const [spfTxt, dmarcTxt, dnssec, caa] = await Promise.all([
-    txt(domain), txt(`_dmarc.${domain}`, { nxIsEmpty: true }), dnssecEnabled(domain), caaRecords(domain),
-  ]);
+  const { spfTxt, dmarcTxt, dnssec, caa } = await domeinGegevens(domain);
   if (spfTxt) {
     const spf = spfTxt.find((t) => /^v=spf1/i.test(t));
     add(spf ? 'mail.spf.ok' : 'mail.spf', spf || null);
@@ -337,8 +389,8 @@ export async function verzamelBasis(host, { onStep = () => {} } = {}) {
     const p = (dmarc.match(/;\s*p=(\w+)/i) || [])[1]?.toLowerCase();
     add(p === 'none' || !p ? 'mail.dmarc-zwak' : 'mail.dmarc.ok', dmarc);
   }
-  if (dnssec !== null) add(dnssec ? 'dns.dnssec.ok' : 'dns.dnssec');
-  if (caa !== null) {
+  if (dnssec != null) add(dnssec ? 'dns.dnssec.ok' : 'dns.dnssec');
+  if (caa) {
     // Het record op het hoofddomein telt alleen zeker mee voor het hoofddomein en www.
     const mist = [domain, `www.${domain}`].includes(host) ? caaMist(caa, meta.platform.cms) : null;
     if (mist) add('dns.caa.mist', `Nu toegestaan: ${mist.nu.join(', ') || 'niemand'}. Ontbreekt: ${mist.mist.join(', ')}.`);
@@ -367,10 +419,12 @@ export async function verzamelBasis(host, { onStep = () => {} } = {}) {
   onStep('Contactpunt zoeken');
   if (httpsWorks) {
     try {
-      const st = await requestOnce(`https://${host}/.well-known/security.txt`, { maxBody: 20000, timeout: 6000 });
-      const okTxt = st.status === 200 && /^\s*contact:/im.test(st.body) && !/<html/i.test(st.body);
-      add(okTxt ? 'securitytxt.ok' : 'securitytxt');
-    } catch { add('securitytxt'); }
+      // Met doorverwijzingen, want vaak staat het bestand alleen op het adres met (of zonder) www.
+      const { final: st } = await fetchFollow(`https://${host}/.well-known/security.txt`, { maxBody: 20000, timeout: 6000 });
+      const okTxt = st.status === 200 && st.url.startsWith('https:') && /^[ \t\ufeff]*contact:/im.test(st.body) && !/<html/i.test(st.body);
+      // Alleen een duidelijk "bestaat niet" telt als ontbrekend, niet een storing of een blokkade.
+      if (okTxt || st.status === 200 || st.status === 404 || st.status === 410) add(okTxt ? 'securitytxt.ok' : 'securitytxt');
+    } catch { /* niet te lezen: geen oordeel */ }
   }
 
   return { results, meta, page };

@@ -60,6 +60,12 @@ export function baseDomain(host) {
   return host.replace(/^www\./, '');
 }
 
+/** shop.voorbeeld.nl hoort bij voorbeeld.nl, en shop.voorbeeld.co.uk bij voorbeeld.co.uk. */
+export function hoofddomein(host) {
+  const d = host.split('.');
+  return d.slice(d.length > 2 && /^(co|com|org|net|gov|ac)$/.test(d.at(-2)) && d.at(-1).length === 2 ? -3 : -2).join('.');
+}
+
 export class UserError extends Error {}
 
 // Zoekt de IP-adressen van een host op en weigert als er een intern adres tussen zit.

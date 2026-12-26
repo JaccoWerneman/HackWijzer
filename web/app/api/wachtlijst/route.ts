@@ -3,11 +3,14 @@ import { telBezoek } from '@/lib/bezoek';
 import { db } from '@/lib/db';
 import { normalizeHost } from '@/lib/host';
 import { ipHash } from '@/lib/iphash';
+import { meldAanWachtlijst } from '@/lib/wachtlijst';
 
 export const dynamic = 'force-dynamic';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
+const KLIKKEN_PER_UUR = 20; // per IP-adres
+const KLIKKEN_PER_DAG = 2000; // van iedereen samen
 
 export async function POST(req: NextRequest) {
   let body: { email?: unknown; url?: unknown; scanId?: unknown; interesse?: unknown; klik?: unknown; cijfer?: unknown } = {};
@@ -17,7 +20,11 @@ export async function POST(req: NextRequest) {
   // Alleen een klik op een knop tellen (zonder e-mail), om te meten wat mensen willen.
   if (body.klik === true) {
     const cijfer = /^[A-F]$/.test(String(body.cijfer)) ? String(body.cijfer) : '?';
-    await db()`insert into hackwijzer.audit_log (actor, actie, doel, ip_hash) values ('bezoeker', ${'klik.' + interesse}, ${cijfer}, ${ipHash(req)})`;
+    const iph = ipHash(req);
+    // Met een grens, anders kan iemand de database volschrijven. Erboven tellen we stil niet meer mee.
+    await db()`insert into hackwijzer.audit_log (actor, actie, doel, ip_hash) select 'bezoeker', ${'klik.' + interesse}, ${cijfer}, ${iph}
+      where (select count(*) from hackwijzer.audit_log where ip_hash = ${iph} and actie like 'klik.%' and tijdstip > now() - interval '1 hour') < ${KLIKKEN_PER_UUR}
+        and (select count(*) from hackwijzer.audit_log where actie like 'klik.%' and tijdstip > now() - interval '1 day') < ${KLIKKEN_PER_DAG}`;
     return NextResponse.json({ ok: true });
   }
 
@@ -28,16 +35,8 @@ export async function POST(req: NextRequest) {
   const host = (body.url ? normalizeHost(body.url).host : null) ?? null;
   const scanId = typeof body.scanId === 'string' && UUID.test(body.scanId) ? body.scanId : null;
 
-  const sql = db();
-  const iph = ipHash(req);
-  const [{ n }] = await sql`select count(*)::int as n from hackwijzer.audit_log
-    where ip_hash = ${iph} and actie = 'wachtlijst' and tijdstip > now() - interval '1 hour'`;
-  if (n >= 5) return NextResponse.json({ error: 'Je hebt je al een paar keer aangemeld. Probeer het later nog eens.' }, { status: 429 });
-
-  await sql`insert into hackwijzer.wachtlijst (email, hostnaam, scan_id, interesse, ip_hash)
-    values (${email}, ${host}, ${scanId}, ${interesse}, ${iph})
-    on conflict (lower(email), coalesce(hostnaam, '')) do update set interesse = excluded.interesse`;
-  await sql`insert into hackwijzer.audit_log (actor, actie, doel, ip_hash) values ('bezoeker', 'wachtlijst', ${host}, ${iph})`;
+  const uit = await meldAanWachtlijst({ email, host, scanId, interesse, ipHash: ipHash(req) });
+  if ('fout' in uit) return NextResponse.json({ error: uit.fout }, { status: uit.status });
   after(() => telBezoek(req, { soort: 'aanmelding' }));
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, bevestigen: uit.bevestigen });
 }

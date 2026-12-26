@@ -1,10 +1,11 @@
 // Waarschuwingen voor websites met een lopend abonnement: offline, certificaat, domeinnaam, nieuwe lekken,
 // vreemde inhoud (hackalarm.js) en nieuwe domeinnamen die op die van de klant lijken.
 // Elke gebeurtenis is één rij in hackwijzer.meldingen; daarna gaat er één keer een mail uit.
-import { baseDomain, detectSoftware, tlsProbe, wwwVariant } from './scan.js';
-import { leesVersie, vindScripts, vraag, zoekLijkend } from './diep.js';
-import { beoordeel, googleOordeel, hoofdnaam, leesSporen } from './hackalarm.js';
-import { fetchFollow, requestOnce } from './http.js';
+import { baseDomain, tlsProbe } from './scan.js';
+import { vraag, zoekLijkend } from './diep.js';
+import { inDraad } from './draad.js';
+import { beoordeel, googleOordeel, hoofdnaam } from './hackalarm.js';
+import { requestOnce } from './http.js';
 import { jsLekken, lekId, wpCoreLekken, wpLekken } from './lekken.js';
 import { mailAan, stuurMail, herstelMail, proefEindeMail, waarschuwingMail } from './mail.js';
 import { domeinStand } from './rdap.js';
@@ -63,26 +64,6 @@ export function domeinGrens(tot, nu = Date.now()) {
   return over <= 0 ? 0 : over <= 3 ? 3 : over <= 14 ? 14 : null;
 }
 
-async function pagina(host, pad, maxBody) {
-  const r = await fetchFollow(`https://${host}${pad}`, { timeout: 8000, maxBody });
-  const eind = new URL(r.final.url);
-  return r.final.status === 200 && [host, wwwVariant(host)].includes(eind.hostname) ? r.final : null;
-}
-
-/** Welke versie draait er nu? De klant kan sinds de laatste check al hebben bijgewerkt. null = niet te zien. */
-async function versieNu(host, o) {
-  try {
-    if (o.soort === 'plugin' || o.soort === 'theme') {
-      const r = await pagina(host, `/wp-content/${o.soort}s/${o.slug}/${o.soort === 'plugin' ? 'readme.txt' : 'style.css'}`, 300000);
-      return r && leesVersie(o.soort, r.body);
-    }
-    const r = await pagina(host, '/', 1_500_000);
-    if (!r) return null;
-    if (o.soort === 'core') return (await detectSoftware(r.headers, r.body)).found.find((f) => f.naam === 'WordPress')?.versie || null;
-    return vindScripts(r.body, r.url).libs.find((l) => l.naam === o.slug)?.versie || null;
-  } catch { return null; }
-}
-
 function zoekLekken(o, versie) {
   return o.soort === 'core' ? wpCoreLekken(versie) : o.soort === 'script' ? jsLekken(o.slug, versie) : wpLekken(o.soort, o.slug, versie);
 }
@@ -91,6 +72,11 @@ async function lijkend(domein) {
   return zoekLijkend(domein, { eigenIp: await vraag('A', domein) });
 }
 const even = () => new Promise((r) => setTimeout(r, 5000));
+
+// Deze twee lezen de html van een klant, dus in een aparte draad (draad.js). null = nu niet te zien.
+const nietGelukt = (wat, host) => (e) => { console.error(`${wat} ${host}:`, e.message); return null; };
+const leesSporen = (host) => inDraad('sporen', host, { maxMs: 90_000 }).catch(nietGelukt('hackalarm', host));
+const versieNu = (host, { soort, slug, naam }) => inDraad('versie', { host, onderdeel: { soort, slug, naam } }, { maxMs: 60_000 }).catch(nietGelukt('versie', host));
 
 export const METEN = { isOnline, eigenNetGoed, certificaat, domeinStand, versieNu, zoekLekken, leesSporen, googleOordeel, lijkend, even };
 
