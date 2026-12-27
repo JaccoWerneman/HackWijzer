@@ -72,6 +72,7 @@ export async function meldAanWachtlijst({ email, host, scanId, interesse, ipHash
   return { bevestigen: true };
 }
 
+// 'herstel' wordt sinds 27 december 2026 niet meer aangeboden. Laat hem staan voor wie zich eerder aanmeldde.
 export const DIENST: Record<string, string> = { eenmalig: 'de volledige check', herstel: 'het herstellen van je website', maandelijks: 'de bewaking' };
 
 export async function getAanmelding(token: string) {

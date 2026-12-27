@@ -505,7 +505,7 @@ export const ARTICLES: Article[] = [
           <li>je een webshop met klantgegevens hebt;</li>
           <li>je niet weet wie je site gebouwd heeft.</li>
         </ul>
-        <p>Wat dat kost, lees je in <Link href="/artikelen/kosten-website-beveiligen-mkb">wat website-beveiliging kost voor een kleine ondernemer</Link>. Wil je hulp bij het oplossen van wat de scan vindt? <Link href="/contact">Laat het ons weten</Link>.</p>
+        <p>Wat dat kost, lees je in <Link href="/artikelen/kosten-website-beveiligen-mkb">wat website-beveiliging kost voor een kleine ondernemer</Link>. Met één klik kopieer je uit je rapport een bericht voor je webbouwer.</p>
       </>
     ),
   },
@@ -895,7 +895,7 @@ export const ARTICLES: Article[] = [
         <h2 id="hackwijzer">Wat biedt Hackwijzer?</h2>
         <p>De <Scan /> is gratis en zonder account. Je krijgt binnen een minuut een cijfer van A tot F, met uitleg per punt.</p>
         <p>Binnenkort komt daar een volledige check bij van € 39,95 eenmalig. Die kijkt ook achter de voordeur, zoals naar bekende lekken in je plugins en bestanden die per ongeluk openstaan.</p>
-        <p>Na je gratis scan kun je je er alvast voor aanmelden. Dat kan ook voor bewaking (€ 89 per jaar, of € 9 per maand na een volledige check) of hulp bij het oplossen (vanaf € 149). Vragen? <Link href="/contact">Laat het ons weten</Link>.</p>
+        <p>Na je gratis scan kun je je er alvast voor aanmelden. Dat kan ook voor bewaking (€ 89 per jaar, of € 9 per maand na een volledige check). Vragen? <Link href="/contact">Laat het ons weten</Link>.</p>
       </>
     ),
   },
