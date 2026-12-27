@@ -25,10 +25,10 @@ const faq = [
 const controles: [string, string, string][] = [
   ['slotje', 'Het slotje', 'Is je certificaat geldig, en hoe lang nog?'],
   ['domein', 'Doorsturen naar https', 'Komt iedereen op de beveiligde versie uit?'],
-  ['instellingen', 'Serverinstellingen', 'Welke beveiliging staat aan, en wat ontbreekt?'],
+  ['instellingen', 'Server\u00adinstellingen', 'Welke beveiliging staat aan, en wat ontbreekt?'],
   ['lekken', 'Zichtbare software', 'Draait je site op een verouderde versie?'],
   ['mail', 'Mail uit jouw naam', 'Is het moeilijk genoeg om die na te maken?'],
-  ['testen', 'Je domeinnaam', 'Is die goed beschermd tegen misbruik?'],
+  ['testen', 'Je domein\u00adnaam', 'Is die goed beschermd tegen misbruik?'],
 ];
 
 // Waarschuwingen bij bewaking. Houd dit gelijk met wat worker/src/bewaking.js echt doet.
@@ -36,7 +36,7 @@ const waarschuwingen: [string, string][] = [
   ['Een nieuw lek', 'in een plugin, thema of script dat we op je site zagen.'],
   ['Je site is offline', 'of doet het weer. We kijken elke tien minuten.'],
   ['Iets vreemds op je voorpagina', 'zoals een onbekend script, gokreclame of een doorverwijzing. Ook als Google je site als gevaarlijk aanmerkt.'],
-  ['Een naam die op de jouwe lijkt', 'waarmee oplichters een nepsite kunnen maken.'],
+  ['Een nieuwe domeinnaam die op de jouwe lijkt', 'waarmee oplichters een nepsite kunnen maken.'],
   ['Je certificaat verloopt', 'voordat bezoekers een waarschuwing zien.'],
   ['Je domeinnaam loopt af', 'of staat als opgezegd te boek.'],
 ];
@@ -62,7 +62,7 @@ export default function Home() {
       <section className="wrap v3-sectie">
         <div className="v3-kolom-kop">
           <h2>Wat de gratis scan bekijkt</h2>
-          <p>Zes onderdelen die van buitenaf zichtbaar zijn. Per punt lees je wat je kunt doen, en hoeveel punten het oplevert. <Link href="/scanner">Precies hoe we scannen</Link></p>
+          <p>Zes onderdelen die van buitenaf zichtbaar zijn. <span className="breed">Per punt lees je wat je kunt doen, en hoeveel punten het oplevert. </span><Link href="/scanner">Precies hoe we scannen</Link></p>
         </div>
         <div className="v3-twee vp-scan">
           <ul className="v3-lijst">
@@ -70,11 +70,11 @@ export default function Home() {
               <li key={t} style={{ ['--tbg' as string]: themaVan(th).bg }}>
                 <span className="v3-ill"><Illustratie thema={th} /></span>
                 <h3>{t}</h3>
-                <p>{u}</p>
+                <p className="breed">{u}</p>
               </li>
             ))}
           </ul>
-          <div className="v3-label" role="img" aria-label="Cijfers van A (goed op orde) tot F (direct actie nodig)">
+          <div className="v3-label breed" role="img" aria-label="Cijfers van A (goed op orde) tot F (direct actie nodig)">
             {schaal.map(([g, t], i) => (
               <div key={g} className={`v3-pijl g-${g}`} style={{ width: `${52 + i * 9.5}%` }} aria-hidden="true"><b>{g}</b><span>{t}</span></div>
             ))}
@@ -87,25 +87,25 @@ export default function Home() {
           <div className="v3-twee bw">
             <div>
               <h2>Wij letten op je website, het hele jaar</h2>
-              <p>Een scan laat zien hoe je site er vandaag voor staat. Morgen kan er een lek bekend worden in een plugin die je gebruikt. Met bewaking letten wij daarop, en mailen we je wat je moet doen.</p>
+              <p><span className="breed">Een scan laat zien hoe je site er vandaag voor staat. </span>Er kan elk moment een lek bekend worden in een plugin die je gebruikt. Met bewaking letten wij daarop, en mailen we je wat je moet doen.</p>
               <ul className="bw-punten">
-                <li><strong>We beginnen met een volledige check.</strong> Die zoekt ook naar lekke plugins, bestanden die openstaan en vergeten testsites.</li>
-                <li><strong>Daarna elke twee weken opnieuw</strong> bij een jaarabonnement, met een mail over wat er is veranderd.</li>
-                <li><strong>Een stappenplan per probleem</strong> voor jouw systeem, dat je zelf volgt of doorstuurt naar je webbouwer.</li>
+                <li><strong>We beginnen met een volledige check.</strong><span className="breed"> Die zoekt ook naar lekke plugins, bestanden die openstaan en vergeten testsites.</span></li>
+                <li><strong>Daarna elke twee weken opnieuw</strong> bij een jaarabonnement<span className="breed">, met een mail over wat er is veranderd</span>.</li>
+                <li><strong>Een stappenplan per probleem</strong> voor jouw systeem<span className="breed">, dat je zelf volgt of doorstuurt naar je webbouwer</span>.</li>
               </ul>
             </div>
             <div className="bw-prijs">
               <h3>{AANBOD.jaar.naam}</h3>
               <p className="bw-bedrag"><strong>{euro(AANBOD.jaar.cent)}</strong> per jaar</p>
-              <p>Dat is omgerekend {euro(Math.round(AANBOD.jaar.cent / 12))} per maand. De volledige check van {euro(AANBOD.eenmalig.cent)} zit erbij.</p>
+              <p><span className="breed">Dat is omgerekend {euro(Math.round(AANBOD.jaar.cent / 12))} per maand. </span>De volledige check van {euro(AANBOD.eenmalig.cent)} zit erbij.</p>
               {verkoop ? <Link href="/bestellen?product=jaar" className="btn btn-green">Bewaking bestellen</Link> : <WachtlijstMini interesse="maandelijks" plek="bw" />}
               <p className="bw-klein">{!verkoop && 'Binnenkort te koop. '}Stopt na een jaar vanzelf. Inclusief btw.</p>
-              <p className="bw-klein bw-maand">Liever per maand? Dat kan voor {euro(AANBOD.maand.cent)}, na een volledige check. Je zegt op wanneer je wilt.</p>
+              <p className="bw-klein bw-maand breed">Liever per maand? Dat kan voor {euro(AANBOD.maand.cent)}, na een volledige check. Je zegt op wanneer je wilt.</p>
             </div>
           </div>
           <div className="bw-mail">
             <h3>Tussendoor krijg je een mail bij</h3>
-            <ul>{waarschuwingen.map(([t, u]) => <li key={t}><strong>{t}</strong> {u}</li>)}</ul>
+            <ul>{waarschuwingen.map(([t, u]) => <li key={t}><strong>{t}</strong> <span className="breed">{u}</span></li>)}</ul>
           </div>
         </div>
       </section>
@@ -113,7 +113,7 @@ export default function Home() {
       <section className="wrap v3-sectie">
         <div className="v3-kolom-kop">
           <h2>Gratis scan, volledige check of bewaking</h2>
-          <p>Wil je het één keer goed laten nakijken? Dan kan de volledige check ook los.{!verkoop && ' De volledige check en bewaking zijn binnenkort te koop.'}</p>
+          <p><span className="breed">Wil je het één keer goed laten nakijken? Dan kan de volledige check ook los. </span>{!verkoop && 'De volledige check en bewaking zijn binnenkort te koop.'}</p>
         </div>
         <Vergelijking knoppen kort verkoop={verkoop} />
       </section>
@@ -124,7 +124,7 @@ export default function Home() {
           <p>Hackwijzer is gemaakt door Jacco, een ondernemer die zelf meerdere websites bouwt en beheert. Hij wil laten zien hoe je site ervoor staat, in taal die je zonder IT-kennis begrijpt.</p>
           <p>Heb je een vraag of klopt er iets niet in je rapport? Mail naar <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. <Link href="/over">Meer over Hackwijzer</Link></p>
         </div>
-        <div className="v3-voorwie">
+        <div className="v3-voorwie breed">
           <h3>Voor wie</h3>
           <p><strong>Zzp’ers, kleine bedrijven en webwinkels</strong> zonder IT-afdeling, die willen weten of het goed zit.</p>
           <p><strong>Webbouwers</strong> die hun klanten willen laten zien hoe hun site ervoor staat. <Link href="/voor-webbouwers">Hoe dat werkt</Link></p>
@@ -136,9 +136,9 @@ export default function Home() {
           <h2>Veelgestelde vragen</h2>
           <Link href="/veelgestelde-vragen">Alle vragen</Link>
         </div>
-        <dl className="v3-faq">
-          {faq.map((f) => (<div key={f.v}><dt>{f.v}</dt><dd>{f.a}</dd></div>))}
-        </dl>
+        <div className="v3-faq vv-groep">
+          {faq.map((f) => (<details key={f.v}><summary>{f.v}</summary><p className="vv-antwoord">{f.a}</p></details>))}
+        </div>
       </section>
 
       <section className="v3-band vp-lezen">

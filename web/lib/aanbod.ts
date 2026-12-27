@@ -13,7 +13,8 @@ export const HERCONTROLE_DAGEN = 30;
 export const PROEF_CHECK_NA_DAGEN = 21;
 
 export function euro(cent: number) {
-  return `€ ${(cent / 100).toLocaleString('nl-NL', cent % 100 ? { minimumFractionDigits: 2 } : {})}`;
+  // Vaste spatie, zodat het bedrag nooit los van het euroteken op de volgende regel komt.
+  return `€\u00a0${(cent / 100).toLocaleString('nl-NL', cent % 100 ? { minimumFractionDigits: 2 } : {})}`;
 }
 /** Wat een jaar los zou kosten: de check plus elf maanden, want de eerste maand is gratis bij de check. */
 export const JAAR_LOS = AANBOD.eenmalig.cent + 11 * AANBOD.maand.cent;

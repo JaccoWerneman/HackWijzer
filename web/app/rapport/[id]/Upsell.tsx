@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Vergelijking, PRIJS } from '@/components/Vergelijking';
 import { AANBOD, euro } from '@/lib/aanbod';
+import { stuur } from '@/lib/stuur';
 
 type Keuze = 'eenmalig' | 'herstel' | 'maandelijks';
 
@@ -33,7 +34,7 @@ export function GratisBanner({ cijfer }: { cijfer: string }) {
       <span className="pill">Gratis basisscan</span>
       <span>
         Je ziet alleen de <strong>buitenkant</strong> van je website.{' '}
-        {SLECHT.includes(cijfer) ? 'Juist met dit cijfer is het slim om ook te laten kijken wat erachter zit.' : 'Wat erachter zit, kan deze scan niet zien.'}{' '}
+        {SLECHT.includes(cijfer) ? 'Los eerst de punten hieronder op.' : 'Wat erachter zit, kan deze scan niet zien.'}{' '}
         <a href="#volledig">Bekijk wat bewaking toevoegt</a>
       </span>
     </div>
@@ -48,6 +49,7 @@ export function Upsell({ voorproef, verkoop, cijfer, hostnaam, scanId, aantalPro
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [klaar, setKlaar] = useState(false);
+  const [bevestigen, setBevestigen] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
 
   function kies(k: Keuze) {
@@ -62,12 +64,8 @@ export function Upsell({ voorproef, verkoop, cijfer, hostnaam, scanId, aantalPro
     setBusy(true);
     setFout(null);
     try {
-      const r = await fetch('/api/wachtlijst', {
-        method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email, url: hostnaam, scanId, interesse: keuze }),
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || 'Er ging iets mis. Probeer het zo nog eens.');
+      const j = await stuur('/api/wachtlijst', { email, url: hostnaam, scanId, interesse: keuze });
+      setBevestigen(j.bevestigen === true);
       setKlaar(true);
     } catch (err) {
       setFout((err as Error).message);
@@ -86,7 +84,7 @@ export function Upsell({ voorproef, verkoop, cijfer, hostnaam, scanId, aantalPro
   const intro = goed
     ? `Je basis staat goed: een ${cijfer}. Maar een website verandert: er komen updates, plugins en nieuwe lekken bij, en een certificaat of instelling kan zonder waarschuwing stoppen.`
     : slecht
-    ? `Je website kreeg een ${cijfer}. We vonden ${aantalProblemen} ${aantalProblemen === 1 ? 'punt' : 'punten'} aan de buitenkant, en dat is vaak niet alles: wie de voordeur open laat, heeft meestal ook binnen iets laten liggen. Hackers gebruiken juist wat deze gratis scan niet ziet, zoals verouderde plugins en vergeten bestanden.`
+    ? `Je website kreeg een ${cijfer}. We vonden ${aantalProblemen} ${aantalProblemen === 1 ? 'punt' : 'punten'} aan de buitenkant. Of er binnen ook iets speelt, zoals een verouderde plugin of een vergeten bestand, kan deze gratis scan niet zien.`
     : aantalProblemen > 0
       ? `We vonden ${aantalProblemen} ${aantalProblemen === 1 ? 'punt' : 'punten'} aan de buitenkant. Maar veel hacks bij kleine websites komen binnen via verouderde plugins, vergeten bestanden en open inlogpagina’s. Dat kan deze gratis scan niet zien.`
       : 'De buitenkant ziet er goed uit. Maar veel hacks bij kleine websites komen binnen via verouderde plugins, vergeten bestanden en open inlogpagina’s. Dat kan deze gratis scan niet zien.';
@@ -128,7 +126,9 @@ export function Upsell({ voorproef, verkoop, cijfer, hostnaam, scanId, aantalPro
 
       {keuze && (
         <div className="signup">
-          {klaar ? (
+          {klaar && bevestigen ? (
+            <p><strong>Nog één klik.</strong> We stuurden een mail naar {email}. Klik daarin op de knop, dan sta je op de lijst. Geen mail gekregen? Kijk even bij je ongewenste mail.</p>
+          ) : klaar ? (
             <p><strong>Je staat op de lijst.</strong> We mailen je zodra {labels[keuze].toLowerCase()} beschikbaar is voor {hostnaam}. Geen spam, en je kunt je altijd afmelden.</p>
           ) : (
             <form onSubmit={aanmelden} noValidate>

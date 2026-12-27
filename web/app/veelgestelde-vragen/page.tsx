@@ -25,11 +25,12 @@ function groepen(verkoop: boolean): Groep[] {
         <p>Een groot probleem zet een grens aan je cijfer. Zonder werkend slotje krijg je altijd een F, en met zichtbaar verouderde software hooguit een D. <Link href="/scanner#cijfer">Zo tellen we de punten</Link>.</p>
       </>],
       ['Kan mijn site met een A nog gehackt worden?', <p key="a">Ja, dat kan. Een A betekent dat de buitenkant goed op orde is. Zwakke wachtwoorden, fouten in de code en problemen achter een inlogpagina kan de gratis scan niet zien.</p>],
-      ['Kan de scan iets stukmaken op mijn site?', <p key="a">Nee. De scan opent je homepage zoals een gewone bezoeker en leest wat je server meestuurt. We loggen niet in, vullen geen formulieren in en veranderen niets. <Link href="/scanner">Lees hoe we scannen</Link>.</p>],
+      ['Kan de scan iets stukmaken op mijn site?', <p key="a">Nee. De scan opent je homepage zoals een gewone bezoeker, leest wat je server meestuurt en test welke versleuteling hij aankan. We loggen niet in, vullen geen formulieren in en veranderen niets. <Link href="/scanner">Lees hoe we scannen</Link>.</p>],
       ['Hoe los ik de problemen op?', <p key="a">Bij elk punt in je rapport staat wat het is en wat je eraan kunt doen. Doet iemand anders je website? Kopieer dan met één klik een bericht voor je webbouwer, of bewaar het rapport als pdf.</p>],
       ['Ik heb iets opgelost, maar mijn cijfer is hetzelfde. Hoe kan dat?', <p key="a">We doen hooguit één nieuwe scan per uur voor dezelfde website. Scan je eerder opnieuw, dan zie je de vorige uitslag nog. Wacht een uur en probeer het dan weer.</p>],
       ['Mag ik de website van iemand anders scannen?', <p key="a">Ja, als je dat met een eerlijk doel doet, bijvoorbeeld voor een klant. De gratis scan bekijkt alleen openbare informatie. Je mag de uitkomst niet gebruiken om iemand aan te vallen, te chanteren of zwart te maken.</p>],
-      ['Hoe zorg ik dat jullie mijn website niet scannen?', <p key="a">Mail ons via {mail}, het liefst vanaf een adres op dat domein. We zetten je domein dan op een lijst die we nooit meer scannen.</p>],
+      ['Hoe zorg ik dat jullie mijn website niet scannen?', <p key="a">Mail ons via {mail}, het liefst vanaf een adres op dat domein. We zetten je domein dan op een lijst die we nooit meer scannen. Dat geldt ook voor alle subdomeinen, zoals shop.jouwbedrijf.nl.</p>],
+      ['Kan ik mijn site vaker laten scannen?', <p key="a">Ja, gratis. Vul onder je rapport je e-mailadres in, dan scannen we je site elke maand opnieuw. Je krijgt alleen een mail als je cijfer verandert, en in elke mail staat een link om je af te melden. Dit is de gewone gratis scan. Betaalde bewaking kijkt ook naar lekken in je plugins en waarschuwt je tussendoor.</p>],
     ] },
     { id: 'volledige-check', titel: 'Volledige check', vragen: [
       ['Wat is het verschil met de gratis scan?', <>
@@ -44,7 +45,7 @@ function groepen(verkoop: boolean): Groep[] {
           <li><strong>Op je server,</strong> als klein tekstbestand.</li>
           <li><strong>Bij je domeinnaam,</strong> als DNS-record. Het kan een paar uur duren voordat we dat zien.</li>
         </ul>
-        <p>Laat de code daarna staan, want we kijken er voor elke check opnieuw naar.</p>
+        <p>Laat de code daarna staan, want we kijken er voor elke check opnieuw naar. Is hij weg, dan krijg je een mail en heb je een week om hem terug te zetten. Daarna stoppen we met controleren tot de code er weer staat.</p>
       </>],
       ['Waarom moet ik dat bewijzen?', <p key="a">De volledige check kijkt dieper dan een gewone bezoeker. Met het bewijs voorkomen we dat iemand anders jouw website laat onderzoeken.</p>],
       ['Wat kost de volledige check?', <p key="a">{euro(AANBOD.eenmalig.cent)}, eenmalig en inclusief btw. Je kunt daarna {HERCONTROLE_DAGEN} dagen lang opnieuw controleren of alles is opgelost, en je krijgt de eerste maand bewaking gratis. {!verkoop && <>De volledige check is nog niet te koop. Doe een <Link href="/#scan">gratis scan</Link> en meld je onder je rapport aan, dan mailen we je zodra het kan.</>}</p>],
@@ -70,7 +71,7 @@ function groepen(verkoop: boolean): Groep[] {
       ['Hoe snel weet ik dat mijn site offline is?', <p key="a">We kijken elke tien minuten. Reageert je site niet, dan proberen we het nog twee keer, zodat je geen mail krijgt van een korte hapering. Meestal hoor je het binnen ongeveer een kwartier.</p>],
       ['Wat kost bewaking?', <p key="a">{euro(AANBOD.jaar.cent)} per jaar, en daar zit de volledige check bij. Per maand kan ook, voor {euro(AANBOD.maand.cent)}, na een volledige check. De prijzen zijn inclusief btw.{!verkoop && ' Bewaking is nog niet te koop. Op de voorpagina kun je je aanmelden, dan mailen we je zodra het kan.'}</p>],
       ['Hoe betaal ik voor bewaking?', <p key="a">Online, via Mollie. Een jaar betaal je in één keer. Betaal je per maand, dan schrijven we het bedrag na de eerste betaling elke maand automatisch af, tot je opzegt.</p>],
-      ['Hoe zeg ik op?', <p key="a">Betaal je per maand, dan zeg je op in je account wanneer je wilt. De bewaking loopt door tot het einde van de maand die je hebt betaald. Betaal je per jaar, dan stopt het na dat jaar vanzelf. Ook de gratis eerste maand stopt vanzelf.</p>],
+      ['Hoe zeg ik op?', <p key="a">Betaal je per maand, dan zeg je op in je account wanneer je wilt. De bewaking loopt door tot het einde van de maand die je hebt betaald. Betaal je per jaar, dan stopt het na dat jaar vanzelf. Je krijgt vooraf een mail, en in de laatste 30 dagen kun je een nieuw jaar bestellen zonder dagen kwijt te raken. Ook de gratis eerste maand stopt vanzelf.</p>],
       ['Kan ik de mails uitzetten?', <p key="a">Ja, in je account. De waarschuwingen en de mail na elke automatische controle zet je los van elkaar aan of uit.</p>],
     ] },
     { id: 'privacy', titel: 'Privacy', vragen: [
@@ -79,6 +80,7 @@ function groepen(verkoop: boolean): Groep[] {
           <li><strong>Gratis rapporten:</strong> 90 dagen.</li>
           <li><strong>Rapporten van een volledige check:</strong> hooguit 2 jaar.</li>
           <li><strong>Je aanmelding voor een dienst:</strong> tot je je afmeldt, en hooguit 12 maanden.</li>
+          <li><strong>Je aanmelding voor de gratis maandelijkse scan:</strong> tot je je afmeldt.</li>
           <li><strong>Je bestellingen:</strong> 7 jaar, want dat moet van de Belastingdienst.</li>
         </ul>
         <p>De hele lijst staat in onze <Link href="/privacy">privacyverklaring</Link>.</p>

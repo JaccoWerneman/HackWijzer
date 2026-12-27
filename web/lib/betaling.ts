@@ -34,7 +34,7 @@ export async function startBetaling(bestellingId: string): Promise<string | null
   if (!(await betalingAangesloten())) return null;
   const sql = db();
   const modus = mollieModus()!;
-  const [b] = await sql`select * from hackwijzer.bestellingen where id = ${bestellingId} and status = 'open' and klant_id is not null and website_id is not null`;
+  const [b] = await sql`select * from hackwijzer.bestellingen where id = ${bestellingId} and status = 'open' and klant_id is not null`;
   if (!b || (modus === 'test' && !b.test)) return null;
 
   if (b.mollie_betaling && b.mollie_modus === modus) {
@@ -93,13 +93,7 @@ async function verwerkBetaling(p: MollieBetaling) {
   if (p.amount.currency !== verwacht.currency || p.amount.value !== verwacht.value) { console.error('betaling met ander bedrag:', p.id); return; }
 
   if (p.subscriptionId) await verlengAbonnement(b.id, p.id);
-  else if (b.status === 'open') {
-    // Account of website intussen verwijderd: er is niemand om toegang te geven, dus het geld moet terug.
-    if (!(await activeerBestelling(b.id, p.id))) {
-      const [open] = await sql`select 1 from hackwijzer.bestellingen where id = ${b.id} and status = 'open'`;
-      if (open) await noteerTeVeelBetaald(b.id, p.id);
-    }
-  }
+  else if (b.status === 'open') await activeerBestelling(b.id, p.id); // ook als het account intussen weg is: dan krijgt Beheer een mail
   else if (b.betaal_ref === null && b.mollie_betaling === p.id) {
     // Al met de hand op betaald gezet in Beheer: alleen het kenmerk vastleggen.
     await sql`update hackwijzer.bestellingen set betaal_ref = ${p.id} where id = ${b.id} and betaal_ref is null`;

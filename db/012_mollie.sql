@@ -1,4 +1,4 @@
--- Hackwijzer: betalen via Mollie. Draai dit na 010.
+-- Hackwijzer: betalen via Mollie. Draai dit vóór de nieuwe versie van site en worker live gaat. Mag ook na 015.
 -- Alleen toevoegingen; het bestand mag zonder gevaar twee keer draaien.
 
 -- mollie_betaling = de laatst gestarte betaling van een open bestelling. betaal_ref blijft het kenmerk van de geslaagde betaling.

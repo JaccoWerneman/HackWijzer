@@ -1,7 +1,8 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import postgres from 'postgres';
-import { certGrens, controleerDag, controleerGoogle, controleerOnline, GOOGLE_TUSSENTIJD, domeinGrens, meldProefEinde, onderdelenUit, oordeelOnline, verstuurMeldingen } from '../src/bewaking.js';
+import { certGrens } from '../src/certificaat.js';
+import { controleerDag, controleerGoogle, controleerOnline, GOOGLE_TUSSENTIJD, domeinGrens, meldEinde, onderdelenUit, oordeelOnline, verstuurMeldingen } from '../src/bewaking.js';
 import { sporen } from '../src/hackalarm.js';
 import { lekId } from '../src/lekken.js';
 import { leesRdap } from '../src/rdap.js';
@@ -139,6 +140,17 @@ test('mail: hapert de verzending, dan gaat hij later alsnog; uitgezet is uitgeze
   assert.equal(mails.length, 1);
 });
 
+test('mail: één kapot adres houdt de andere klanten niet op', metDb, async () => {
+  await maakSite();
+  const [k2] = await sql`insert into hackwijzer.klanten (email) values ('kapot@bewaking.test') returning id`;
+  const [s2] = await sql`insert into hackwijzer.websites (klant_id, hostnaam, bewijs_code, bewijs_status) values (${k2.id}, 'aaa.test', 'x', 'goed') returning id`;
+  for (const id of [s2.id, site.id]) await sql`insert into hackwijzer.meldingen (website_id, soort, sleutel, titel, detail) values (${id}, 'domein', 'd', 't', ${sql.json({ tot: null })})`;
+  let pogingen = 0;
+  const half = async (m) => { pogingen++; if (m.aan.startsWith('kapot')) throw Object.assign(new Error('mail niet verstuurd (422)'), { status: 422 }); mails.push(m); };
+  await verstuurMeldingen(sql, half, true); await verstuurMeldingen(sql, half, true);
+  assert.deepEqual([mails.map((m) => m.aan), pogingen], [['jan@bewaking.test'], 2]);
+});
+
 test('geen abonnement of geen bewijs: geen bewaking', metDb, async () => {
   await maakSite();
   let n = 0;
@@ -235,10 +247,10 @@ test('nepsite: alleen namen die er bij het begin nog niet waren', metDb, async (
 test('gratis maand: één mail vlak voor het einde, en alleen bij de gratis maand', metDb, async () => {
   await maakSite();
   await sql`update hackwijzer.abonnementen set loopt_tot = now() + interval '3 days' where website_id = ${site.id}`;
-  await meldProefEinde(sql, stuur, true);
+  await meldEinde(sql, stuur, true);
   assert.equal(mails.length, 0);
   await sql`update hackwijzer.abonnementen set proef = true where website_id = ${site.id}`;
-  await meldProefEinde(sql, stuur, true); await meldProefEinde(sql, stuur, true);
+  await meldEinde(sql, stuur, true); await meldEinde(sql, stuur, true);
   assert.equal(mails.length, 1);
   assert.match(mails[0].tekst, /niets afgeschreven/);
 });

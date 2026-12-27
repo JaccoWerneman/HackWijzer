@@ -26,12 +26,12 @@ export function CheckKnop({ id, label }: { id: string; label: string }) {
   );
 }
 
-export function WeghalenForm({ id, hostnaam }: { id: string; hostnaam: string }) {
+export function WeghalenForm({ id, hostnaam, betaaldTot }: { id: string; hostnaam: string; betaaldTot: string | null }) {
   const [s, actie, bezig] = useActionState(websiteWeghalenAction, null);
   return (
     <form action={actie} className="kl-form">
       <input type="hidden" name="id" value={id} />
-      <label className="kl-vink"><input type="checkbox" name="zeker" value="ja" /><span>Verwijder {hostnaam} met alle rapporten. Een lopend abonnement op deze website stopt dan ook.</span></label>
+      <label className="kl-vink"><input type="checkbox" name="zeker" value="ja" /><span>Verwijder {hostnaam} met alle rapporten.{betaaldTot ? ` De bewaking is betaald tot ${betaaldTot} en stopt dan meteen. Voor de tijd die over is, krijg je geen geld terug.` : ' Loopt er bewaking, dan stopt die ook.'}</span></label>
       {s?.fout && <p className="form-error" role="alert">{s.fout}</p>}
       <button className="btn btn-ghost" disabled={bezig}>Website verwijderen</button>
     </form>

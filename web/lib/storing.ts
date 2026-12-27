@@ -1,10 +1,11 @@
 import 'server-only';
+import { geblokkeerdSql } from '@/lib/blokkade';
 import { db } from '@/lib/db';
 import { stuurMail } from '@/lib/mail';
 import { maakMail } from '@/lib/mailopmaak';
 import { SITE } from '@/lib/site';
 import { werkIncassosBij } from './betaling';
-import { bewakingAan } from './klant/bewaking';
+import { bewakingAan, uitbreidingAan } from './klant/bewaking';
 import { maakWorkerWakker } from './klant/winkel';
 
 // Storingen bij Hackwijzer zelf: scanner stil, checks mislukken, mails komen niet aan.
@@ -61,7 +62,7 @@ async function zoekStoringen(): Promise<Gevonden[]> {
       const achter = await sql`select w.hostnaam from hackwijzer.bewaking b join hackwijzer.websites w on w.id = b.website_id
         where b.volgende_online_op < now() - interval '30 minutes' and w.bewijs_status = 'goed'
           and exists (select 1 from hackwijzer.abonnementen a where a.website_id = w.id and a.status in ('actief', 'opgezegd') and a.loopt_tot > now())
-          and not exists (select 1 from hackwijzer.blocklist x where x.hostnaam in (w.hostnaam, regexp_replace(w.hostnaam, '^www\\.', '')))
+          and not ${geblokkeerdSql(sql, sql`w.hostnaam`)}
         order by w.hostnaam`;
       if (achter.length) {
         uit.push({
@@ -70,6 +71,50 @@ async function zoekStoringen(): Promise<Gevonden[]> {
         });
       }
     }
+  }
+
+  // De site is online, maar het hackalarm kan hem al dagen niet lezen. Zonder deze melding merkt niemand dat.
+  if (await uitbreidingAan()) {
+    const blind = await sql`select w.hostnaam from hackwijzer.bewaking b join hackwijzer.websites w on w.id = b.website_id
+      where b.online and w.bewijs_status = 'goed' and not (${r.stil ?? false})
+        and exists (select 1 from hackwijzer.abonnementen a where a.website_id = w.id and a.status in ('actief', 'opgezegd') and a.loopt_tot > now()
+          and coalesce(b.hack_op, a.aangemaakt_op) < now() - interval '3 days')
+        and not ${geblokkeerdSql(sql, sql`w.hostnaam`)}
+      order by w.hostnaam`;
+    if (blind.length) {
+      uit.push({
+        sleutel: 'hackalarm', titel: 'Het hackalarm kan een website niet lezen',
+        uitleg: `Al meer dan drie dagen niet gelukt bij ${opsomming(blind.map((x) => x.hostnaam))}. De site is wel online. Vaak houdt een firewall onze scanner tegen. Vraag de klant om HackWijzer-scanner door te laten.`,
+      });
+    }
+  }
+
+  // Klanten die betalen maar niet (meer) krijgen waar ze voor betalen. Zij hebben zelf ook een mail gehad.
+  const stil = await sql`select w.hostnaam, w.bewijs_status <> 'goed' as bewijs from hackwijzer.abonnementen a join hackwijzer.websites w on w.id = a.website_id
+    left join lateral (select status, automatisch from hackwijzer.scans where website_id = w.id and type = 'diep' order by aangemaakt_op desc limit 1) s on true
+    where a.status in ('actief', 'opgezegd') and a.loopt_tot > now() and not ${geblokkeerdSql(sql, sql`w.hostnaam`)}
+      and ((w.bewijs_status <> 'goed' and w.bewijs_gestopt_op is not null)
+        or (w.bewijs_status = 'goed' and w.bewijs_weg_op is null and s.status = 'mislukt' and s.automatisch and a.check_pogingen = 0 and a.check_scan_id is null))
+    order by w.hostnaam`;
+  const zonderBewijs = stil.filter((x) => x.bewijs), zonderCheck = stil.filter((x) => !x.bewijs);
+  if (zonderBewijs.length) {
+    uit.push({
+      sleutel: 'bewijs', titel: 'De bewaking van een klant staat stil',
+      uitleg: `De code waarmee de klant laat zien dat de site van hem of haar is, is al meer dan een week weg bij ${opsomming(zonderBewijs.map((x) => x.hostnaam))}. De klant kreeg twee mails. Neem contact op en help de code terug te zetten.`,
+    });
+  }
+  if (zonderCheck.length) {
+    uit.push({
+      sleutel: 'klantcheck', titel: 'Een automatische check lukt niet',
+      uitleg: `Drie keer geprobeerd bij ${opsomming(zonderCheck.map((x) => x.hostnaam))}. Vaak houdt een firewall onze scanner tegen. Vraag de klant om HackWijzer-scanner door te laten en start de check daarna opnieuw.`,
+    });
+  }
+  const zonderAccount = await sql`select doel from hackwijzer.audit_log where actie = 'bestelling.zonder_account' and tijdstip > now() - interval '7 days' order by tijdstip`;
+  if (zonderAccount.length) {
+    uit.push({
+      sleutel: 'zonder-account', titel: 'Er is betaald, maar het account bestaat niet meer',
+      uitleg: `Bestelling ${opsomming(zonderAccount.map((x) => x.doel))}. De klant krijgt nu niets voor het geld. Betaal terug, of neem contact op.`,
+    });
   }
 
   // Een klant die offline is, is geen storing bij ons. Vier verschillende sites tegelijk en geen enkele die lukt wel.
@@ -85,7 +130,7 @@ async function zoekStoringen(): Promise<Gevonden[]> {
         sleutel: 'checks', titel: 'Er mislukken checks',
         uitleg: `In het afgelopen uur ging het mis bij ${opsomming(hosts(diep.length ? diep : eigen))}. ${diep.length ? 'Dit was een volledige check van een klant. ' : ''}Je kunt ze in Beheer opnieuw starten bij Scans.`,
       });
-    } else if (!gelukt && hosts(mislukt).length >= 4) {
+    } else if (!gelukt && hosts(mislukt.filter((m) => m.type !== 'herscan')).length >= 4) {
       uit.push({
         sleutel: 'checks', titel: 'Geen enkele check lukt',
         uitleg: `Het afgelopen uur reageerde geen enkele website op de scanner: ${opsomming(hosts(mislukt))}. Waarschijnlijk heeft de scanner zelf geen verbinding.`,
@@ -108,7 +153,8 @@ async function zoekStoringen(): Promise<Gevonden[]> {
   if (weg.length) {
     uit.push({
       sleutel: 'mail', titel: 'Mails worden niet verstuurd',
-      uitleg: `Het versturen mislukte bij ${opsomming(weg.map((f) => f.aan))}. Reden: ${weg[0].reden}. Kijk in Resend of de daglimiet is bereikt en of de sleutel nog werkt.`,
+      // Zonder adressen: deze regel blijft een jaar staan.
+      uitleg: `Het versturen mislukte bij ${weg.length === 1 ? '1 adres' : `${weg.length} adressen`}. Reden: ${weg[0].reden}. Kijk in Resend of de daglimiet is bereikt en of de sleutel nog werkt.`,
     });
   }
   for (const f of fouten) {

@@ -1,5 +1,6 @@
 // Bewijs dat een website van de klant is: een TXT-record, een bestand of een regel in de homepage.
 // Zonder geldig bewijs draait de volledige check nooit. Vlak voor elke check kijken we opnieuw.
+import { tags } from './html.js';
 import { baseDomain, txt, wwwVariant } from './scan.js';
 import { requestOnce } from './http.js';
 
@@ -25,11 +26,12 @@ async function haal(host, pad) {
 
 /** Staat de code als meta-tag in de <head>? Alleen daar, want in de tekst kunnen bezoekers soms zelf iets plaatsen. */
 export function codeInHead(html, code) {
-  const schoon = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '');
-  const eind = schoon.search(/<\/head\s*>|<body\b/i);
-  const head = eind >= 0 ? schoon.slice(0, eind) : '';
-  return (head.match(/<meta\b[^>]*>/gi) || []).some((t) =>
-    /name=["']?hackwijzer-bewijs["'\s/>]/i.test(t) && (t.match(/content=["']([^"']*)["']/i) || [])[1]?.trim() === code);
+  let gevonden = false;
+  for (const { naam, a } of tags(html)) {
+    if (naam === '/head' || naam === 'body') return gevonden;
+    if (naam === 'meta' && a.name?.trim().toLowerCase() === 'hackwijzer-bewijs' && a.content?.trim() === code) gevonden = true;
+  }
+  return false; // geen einde van de head gezien
 }
 
 /** { ok, methode } of { ok: false, onzeker, melding }. onzeker = door een storing konden we niet goed kijken. */

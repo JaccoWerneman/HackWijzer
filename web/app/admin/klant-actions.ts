@@ -65,6 +65,6 @@ export async function inloglinkAction(_: { link?: string } | null, fd: FormData)
   if (!UUID.test(id)) return null;
   const [k] = await db()`select id, email from hackwijzer.klanten where id = ${id}`;
   if (!k) return null;
-  await audit(s.beheerder.email, 'beheer.inloglink_gemaakt', k.email);
+  await audit(s.beheerder.email, 'beheer.inloglink_gemaakt', k.id);
   return { link: await maakInloglink(k.id) };
 }

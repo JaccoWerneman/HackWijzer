@@ -4,17 +4,18 @@ import { SITE } from '@/lib/site';
 
 // Datum van de laatste echte wijziging per vaste pagina. Pas hem aan als je de pagina wijzigt.
 const PAGINAS: Record<string, string> = {
-  voorbeeld: '2026-12-23',
-  'voor-webbouwers': '2026-12-23',
+  'is-deze-website-te-vertrouwen': '2026-12-25',
+  voorbeeld: '2026-12-27',
+  'voor-webbouwers': '2026-12-27',
   badge: '2026-12-22',
   over: '2026-12-21',
-  scanner: '2026-12-23',
-  'veelgestelde-vragen': '2026-12-23',
-  contact: '2026-12-23',
-  privacy: '2026-12-23',
-  voorwaarden: '2026-12-23',
+  scanner: '2026-12-27',
+  'veelgestelde-vragen': '2026-12-27',
+  contact: '2026-12-27',
+  privacy: '2026-12-27',
+  voorwaarden: '2026-12-27',
 };
-const STARTPAGINA = '2026-12-23';
+const STARTPAGINA = '2026-12-27';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

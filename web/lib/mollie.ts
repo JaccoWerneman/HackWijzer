@@ -10,7 +10,8 @@ export type MollieBetaling = {
 export type MollieAbonnement = { id: string; status: 'pending' | 'active' | 'canceled' | 'suspended' | 'completed' };
 
 export class MollieFout extends Error {
-  constructor(public status: number, uitleg: string) { super(`Mollie ${status}: ${uitleg}`); }
+  status: number;
+  constructor(status: number, uitleg: string) { super(`Mollie ${status}: ${uitleg}`); this.status = status; }
 }
 
 const sleutel = () => process.env.MOLLIE_API_KEY?.trim() ?? '';

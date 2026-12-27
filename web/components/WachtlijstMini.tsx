@@ -1,15 +1,17 @@
 'use client';
 import { useState } from 'react';
+import { stuur } from '@/lib/stuur';
 
 /** Aanmelden voor de wachtlijst van de volledige check of de bewaking, zonder eerst te scannen. */
 export function WachtlijstMini({ interesse = 'eenmalig', plek = 'vgl' }: { interesse?: 'eenmalig' | 'maandelijks'; /** voor een uniek veld-id als het blok vaker op een pagina staat */ plek?: string }) {
   const veld = `${plek}-email-${interesse}`;
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<'idle' | 'bezig' | 'klaar'>('idle');
+  const [status, setStatus] = useState<'idle' | 'bezig' | 'klaar' | 'bevestigen'>('idle');
   const [fout, setFout] = useState<string | null>(null);
 
   if (status === 'klaar') return <p className="vgl-klaar"><strong>Je staat op de lijst.</strong> Je hoort het als eerste.</p>;
+  if (status === 'bevestigen') return <p className="vgl-klaar"><strong>Nog één klik.</strong> We stuurden je een mail. Klik daarin op de knop, dan sta je op de lijst.</p>;
   if (!open) {
     return (
       <button type="button" className={`btn ${interesse === 'maandelijks' ? 'btn-green' : 'btn-ghost'}`} onClick={() => {
@@ -22,10 +24,8 @@ export function WachtlijstMini({ interesse = 'eenmalig', plek = 'vgl' }: { inter
     <form className="vgl-form" noValidate onSubmit={async (e) => {
       e.preventDefault(); setStatus('bezig'); setFout(null);
       try {
-        const r = await fetch('/api/wachtlijst', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, interesse }) });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.error || 'Er ging iets mis.');
-        setStatus('klaar');
+        const j = await stuur('/api/wachtlijst', { email, interesse });
+        setStatus(j.bevestigen ? 'bevestigen' : 'klaar');
       } catch (err) { setFout((err as Error).message); setStatus('idle'); }
     }}>
       <label htmlFor={veld} className="sr-only">E-mailadres</label>

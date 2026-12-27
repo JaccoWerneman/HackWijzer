@@ -27,6 +27,9 @@ export async function websiteWeghalenAction(_: ActieState, fd: FormData): Promis
   const w = id(fd);
   if (!w) return null;
   if (fd.get('zeker') !== 'ja') return { fout: 'Vink aan dat je het zeker weet.' };
+  const [loopt] = await db()`select 1 from hackwijzer.abonnementen where website_id = ${w} and klant_id = ${k.id} and product = 'maand' and status = 'actief' and loopt_tot > now()
+    and coalesce(to_jsonb(abonnementen)->>'proef', 'false') = 'false'`;
+  if (loopt) return { fout: 'Voor deze website loopt nog bewaking per maand. Zeg die eerst op bij Mijn websites. Daarna kun je de website verwijderen.' };
   await db()`delete from hackwijzer.websites where id = ${w} and klant_id = ${k.id}`;
   await werkIncassosBijStil();
   redirect('/account');
@@ -36,7 +39,9 @@ export async function bewijsAction(fd: FormData) {
   const k = await eisKlant();
   const w = id(fd);
   if (!w) return;
-  await db()`update hackwijzer.websites set bewijs_status = 'controleren', bewijs_melding = null where id = ${w} and klant_id = ${k.id} and bewijs_status <> 'controleren'`;
+  await db()`update hackwijzer.websites set bewijs_status = 'controleren', bewijs_melding = null,
+      -- Was het bewijs goed en is het nu weg, dan geeft de worker een week uitstel (worker/src/klantwerk.js).
+      bewijs_weg_op = case when bewijs_status = 'goed' then coalesce(bewijs_weg_op, now()) end where id = ${w} and klant_id = ${k.id} and bewijs_status <> 'controleren'`;
   await maakWorkerWakker();
   revalidatePath(`/account/website/${w}`);
 }

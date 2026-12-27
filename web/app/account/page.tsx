@@ -37,7 +37,7 @@ export default async function Page() {
     sql`select a.*, w.hostnaam from hackwijzer.abonnementen a join hackwijzer.websites w on w.id = a.website_id
       where a.klant_id = ${k.id} and a.status <> 'gestopt' and a.loopt_tot > now() order by w.hostnaam`,
     sql`select id, nummer, hostnaam, product, bedrag_cent, status, aangemaakt_op, herroepen_op,
-        (status = 'betaald' and herroepen_op is null and to_jsonb(b)->>'verlenging_van' is null and betaald_op > now() - make_interval(days => ${BEDENKTIJD_DAGEN})) as herroepbaar
+        (status = 'betaald' and herroepen_op is null and betaald_op > now() - make_interval(days => ${BEDENKTIJD_DAGEN})) as herroepbaar
       from hackwijzer.bestellingen b where klant_id = ${k.id} order by aangemaakt_op desc limit 100`,
     instellingenVan(k.id), signalenVan(k.id), bewakingAan(),
   ]);

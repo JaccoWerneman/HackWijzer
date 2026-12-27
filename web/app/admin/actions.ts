@@ -1,21 +1,24 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { db } from '@/lib/db';
 import { normalizeHost } from '@/lib/host';
+import { maakWorkerWakker } from '@/lib/klant/winkel';
 import {
   adminSecret, decrypt, DUMMY_HASH, hashPassword, newBackupCodes, normalizeBackupCode,
   newToken, safeEqual, sha256, verifyPassword, verifyTotp,
 } from '@/lib/beheer/crypto';
 import {
   anyAdmin, audit, clientInfo, completeSession, currentSession, endSession,
-  recordFailure, requireAdmin, startSession, tooManyAttempts, FULL_HOURS,
+  codeWasGoed, magCodeProberen, recordFailure, requireAdmin, startSession, tooManyAttempts, FULL_HOURS,
 } from '@/lib/beheer/session';
 
 export type FormState = { error?: string; ok?: string; codes?: string[]; email?: string; link?: string } | null;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CODE_TE_VAAK = 'Te veel codes geprobeerd. Wacht een kwartier. Werkt het dan nog niet, gebruik dan een reservecode.';
 const TE_VAAK = 'Te veel pogingen. Wacht een kwartier en probeer het dan opnieuw.';
 
 function str(fd: FormData, k: string) {
@@ -67,13 +70,15 @@ export async function loginAction(_: FormState, fd: FormData): Promise<FormState
   const pw = String(fd.get('wachtwoord') ?? '');
   const { ipHash } = await clientInfo();
   const ipKey = `ip:${ipHash}`;
-  const mailKey = `mail:${sha256(email)}`;
-  if ((await tooManyAttempts(ipKey, 10)) || (await tooManyAttempts(mailKey, 5))) return { error: TE_VAAK, email };
+  // Per adres én aansluiting, zodat een vreemde de beheerder niet kan buitensluiten. Van alle aansluitingen samen geldt een ruimere grens.
+  const adres = `mail:${sha256(email)}`;
+  const mailKey = `${adres}:${ipHash}`;
+  if ((await tooManyAttempts(ipKey, 10)) || (await tooManyAttempts(mailKey, 5)) || (await tooManyAttempts(adres, 40))) return { error: TE_VAAK, email };
 
   const [b] = await db()`select id, wachtwoord_hash from hackwijzer.beheerders where email = ${email}`;
   const ok = await verifyPassword(pw, b?.wachtwoord_hash ?? DUMMY_HASH);
   if (!b || !ok) {
-    await recordFailure([ipKey, mailKey]);
+    await recordFailure([ipKey, mailKey, adres]);
     await audit(email || 'onbekend', 'beheer.inloggen_mislukt', null);
     return { error: 'E-mailadres of wachtwoord klopt niet.', email };
   }
@@ -99,6 +104,10 @@ export async function codeAction(_: FormState, fd: FormData): Promise<FormState>
   let via = 'app';
 
   if (/^\d[\d\s]{5,7}$/.test(input)) {
+    if (!(await magCodeProberen(s.beheerder.id))) {
+      await audit(s.beheerder.email, 'beheer.code_te_vaak_fout', null);
+      return { error: CODE_TE_VAAK };
+    }
     const step = verifyTotp(decrypt(b.totp_geheim), input, Number(b.totp_laatste_stap));
     if (step !== null) {
       const upd = await sql`update hackwijzer.beheerders set totp_laatste_stap = ${step}
@@ -117,6 +126,7 @@ export async function codeAction(_: FormState, fd: FormData): Promise<FormState>
     await sql`update hackwijzer.beheer_sessies set foute_codes = foute_codes + 1 where id = ${s.id}`;
     return { error: 'Deze code klopt niet. Kijk of de tijd op je telefoon goed staat en probeer de nieuwste code.' };
   }
+  await codeWasGoed(s.beheerder.id);
   await completeSession(s.id);
   await sql`update hackwijzer.beheerders set laatst_ingelogd_op = now() where id = ${s.beheerder.id}`;
   await audit(s.beheerder.email, via === 'app' ? 'beheer.ingelogd' : 'beheer.ingelogd_met_reservecode', null);
@@ -199,9 +209,7 @@ export async function retryScanAction(fd: FormData) {
     where id = ${id} and status = 'mislukt' returning hostnaam`;
   if (r.length) {
     await audit(s.beheerder.email, 'beheer.scan_opnieuw', r[0].hostnaam);
-    if (process.env.WORKER_URL) {
-      fetch(`${process.env.WORKER_URL.replace(/\/$/, '')}/wake`, { signal: AbortSignal.timeout(2500) }).catch(() => {});
-    }
+    after(maakWorkerWakker);
   }
   revalidatePath('/admin');
 }
@@ -255,8 +263,10 @@ export async function newCodesAction(_: FormState, fd: FormData): Promise<FormSt
   const s = await requireAdmin();
   const sql = db();
   const [b] = await sql`select totp_geheim, totp_laatste_stap from hackwijzer.beheerders where id = ${s.beheerder.id}`;
+  if (!(await magCodeProberen(s.beheerder.id))) return { error: CODE_TE_VAAK };
   const step = verifyTotp(decrypt(b.totp_geheim), str(fd, 'code'), Number(b.totp_laatste_stap));
   if (step === null) return { error: 'Deze code klopt niet. Gebruik de nieuwste code uit je app.' };
+  await codeWasGoed(s.beheerder.id);
   await sql`update hackwijzer.beheerders set totp_laatste_stap = ${step} where id = ${s.beheerder.id}`;
   const codes = await freshBackupCodes(s.beheerder.id);
   await audit(s.beheerder.email, 'beheer.reservecodes_vernieuwd', null);
@@ -284,8 +294,10 @@ export async function inviteAction(_: FormState, fd: FormData): Promise<FormStat
   const s = await requireAdmin();
   const sql = db();
   const [b] = await sql`select totp_geheim, totp_laatste_stap from hackwijzer.beheerders where id = ${s.beheerder.id}`;
+  if (!(await magCodeProberen(s.beheerder.id))) return { error: CODE_TE_VAAK };
   const step = verifyTotp(decrypt(b.totp_geheim), str(fd, 'code'), Number(b.totp_laatste_stap));
   if (step === null) return { error: 'Deze code klopt niet. Gebruik de nieuwste code uit je app.' };
+  await codeWasGoed(s.beheerder.id);
   await sql`update hackwijzer.beheerders set totp_laatste_stap = ${step} where id = ${s.beheerder.id}`;
   const naam = str(fd, 'naam').slice(0, 80) || null;
   const token = newToken();
@@ -324,7 +336,8 @@ export async function acceptInviteAction(_: FormState, fd: FormData): Promise<Fo
       where token_hash = ${sha256(token)} and gebruikt_op is null and verloopt_op > now() returning id`;
     if (!inv) return { fout: 'verlopen' as const };
     const [bestaat] = await tx`select 1 from hackwijzer.beheerders where email = ${email}`;
-    if (bestaat) return { fout: 'bestaat' as const };
+    // Een fout draait alles terug, zodat de uitnodiging daarna nog werkt met een ander adres.
+    if (bestaat) throw new Error('bestaat');
     const [b] = await tx`insert into hackwijzer.beheerders (email, wachtwoord_hash) values (${email}, ${hash}) returning id`;
     await tx`update hackwijzer.beheer_uitnodigingen set beheerder_id = ${b.id} where id = ${inv.id}`;
     return { id: b.id as string };

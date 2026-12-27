@@ -13,6 +13,9 @@ export const bijVerzonden = (f) => { naVerzenden = f; };
 let bijFout = async () => {};
 export const bijMailfout = (f) => { bijFout = f; };
 
+/** Ligt het aan dit ene adres? Dan gaan we door met de volgende klant. Bij de rest (limiet, storing, sleutel) heeft doorgaan geen zin. */
+export const adresFout = (e) => e.status === 400 || e.status === 422;
+
 export async function stuurMail(mail) {
   if (!mailAan()) return false;
   try { await verstuur(mail); } catch (e) {
@@ -22,14 +25,18 @@ export async function stuurMail(mail) {
   return true;
 }
 
-async function verstuur({ aan, onderwerp, tekst, html }) {
+// eenmalig: kenmerk waarmee Resend dezelfde mail binnen een dag niet nog eens verstuurt. afmelden: adres voor de afmeldknop van het mailprogramma.
+async function verstuur({ aan, onderwerp, tekst, html, eenmalig, afmelden }) {
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: process.env.MAIL_VAN || 'Hackwijzer <info@hackwijzer.nl>', to: [aan], subject: onderwerp, text: tekst, html }),
+    headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'content-type': 'application/json', ...(eenmalig ? { 'idempotency-key': eenmalig } : {}) },
+    body: JSON.stringify({
+      from: process.env.MAIL_VAN || 'Hackwijzer <info@hackwijzer.nl>', to: [aan], subject: onderwerp, text: tekst, html,
+      ...(afmelden ? { headers: { 'List-Unsubscribe': `<${afmelden}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } } : {}),
+    }),
     signal: AbortSignal.timeout(10000),
   });
-  if (!r.ok) throw new Error(`mail niet verstuurd (${r.status})`);
+  if (!r.ok) throw Object.assign(new Error(`mail niet verstuurd (${r.status})`), { status: r.status });
   await naVerzenden().catch((e) => console.error('verbruik:', e.message)); // tellen mag een verstuurde mail nooit laten mislukken
 }
 
@@ -63,6 +70,28 @@ export function checkMail({ hostnaam, websiteId, cijfer, w, automatisch }) {
     blokken: [`We hebben ${hostnaam} opnieuw gecontroleerd.`, { cijfer, titel: hostnaam, sub: w.cijfer_was !== cijfer ? `Vorige keer een ${w.cijfer_was}` : 'Gelijk gebleven' }, ...(lijst.length ? [{ lijst }] : [])],
     ...vast,
   });
+}
+
+/** Gratis maandelijkse herscan: alleen als het cijfer anders is dan de vorige keer. */
+export function herscanMail({ hostnaam, scanId, was, cijfer, token }) {
+  const beter = cijfer < was;
+  return {
+    ...maakMail({
+      onderwerp: `${hostnaam}: je cijfer ging van ${was} naar ${cijfer}`,
+      voorproef: beter ? 'Goed bezig. In het rapport zie je wat er nog beter kan.' : 'In het rapport zie je wat er is veranderd en wat je kunt doen.',
+      kop: beter ? 'Je cijfer is gestegen' : 'Je cijfer is gedaald',
+      blokken: [
+        `Dit is je maandelijkse gratis scan van ${hostnaam}.`,
+        { cijfer, titel: hostnaam, sub: `Vorige keer een ${was}` },
+        ...(beter ? ['In het rapport zie je wat er nog beter kan.']
+          : ['We hebben je site twee keer gescand, met een dag ertussen. Het is dus geen korte hapering.', 'In het rapport staat per punt wat je kunt doen. Er staat ook een bericht klaar dat je naar je webbouwer kunt sturen.']),
+      ],
+      knop: { tekst: 'Bekijk het rapport', url: `${SITE}/rapport/${scanId}` },
+      na: beter ? [] : ['Heb je zelf niets veranderd? Dan is er misschien software verouderd, of let onze scan nu op een extra punt.'],
+      voet: ['Een scan is een momentopname en geen garantie. Het rapport blijft 90 dagen staan.', { tekst: 'Geen maandelijkse scan meer?', link: 'Meld je af', url: `${SITE}/herscan/afmelden/${token}` }],
+    }),
+    afmelden: `${SITE}/api/herscan/afmelden?code=${token}`,
+  };
 }
 
 /* ---------- Waarschuwingen ---------- */
@@ -152,6 +181,44 @@ export function proefEindeMail({ hostnaam, website_id, loopt_tot }) {
       'Wil je dat we blijven opletten? Dan zet je de bewaking voort in je account.'],
     knop: { tekst: 'Bekijk je website', url: `${SITE}/account/website/${website_id}` },
     voet: ['Bewaking is een hulpmiddel en geen garantie dat we alles zien.'],
+  });
+}
+
+/** Het jaar bewaking stopt vanzelf. */
+export function jaarEindeMail({ hostnaam, website_id, loopt_tot }) {
+  return maakMail({
+    onderwerp: `${hostnaam}: je bewaking stopt op ${dag(loopt_tot)}`, voorproef: 'Er wordt niets automatisch afgeschreven.', kop: 'Je jaar bewaking is bijna voorbij',
+    blokken: [`De bewaking van ${hostnaam} loopt tot ${dag(loopt_tot)} en stopt daarna vanzelf. Je hoeft niets op te zeggen en er wordt niets afgeschreven.`,
+      'Wil je dat we blijven opletten? Dan kun je nu al een nieuw jaar bestellen. Dat telt op bij de tijd die je nog hebt.'],
+    knop: { tekst: 'Bekijk je website', url: `${SITE}/account/website/${website_id}` },
+    voet: ['Bewaking is een hulpmiddel en geen garantie dat we alles zien.'],
+  });
+}
+
+/** Het bewijs van eigendom is weg terwijl er een abonnement loopt, of de bewaking is daardoor gestopt. */
+export function bewijsMail({ id, hostnaam, gestopt, stopt_op }) {
+  return maakMail({
+    onderwerp: gestopt ? `${hostnaam}: de bewaking staat stil` : `${hostnaam}: zet je code terug voor ${dag(stopt_op)}`,
+    voorproef: gestopt ? 'We kunnen niet meer zien dat de website van jou is.' : 'Anders stopt de bewaking.', kop: gestopt ? 'De bewaking staat stil' : 'Je code staat niet meer op je site',
+    blokken: [
+      `We kunnen niet meer zien dat ${hostnaam} van jou is. De code die je daarvoor plaatste, is weg. Dat gebeurt vaak na een nieuw thema, een verhuizing of een wijziging in de DNS.`,
+      gestopt ? 'Daarom kijken we nu niet meer naar je website en krijg je geen waarschuwingen. Zet de code terug en klik in je account op "Controleer". Dan gaat de bewaking meteen weer aan.'
+        : `Tot ${dag(stopt_op)} bewaken we gewoon door. Zet de code voor die tijd terug en klik in je account op "Controleer".`,
+    ],
+    knop: { tekst: 'Bekijk je code', url: `${SITE}/account/website/${id}` },
+    na: ['Lukt het niet? Antwoord op deze mail, dan kijken we mee.'],
+    voet: ['We scannen alleen websites waarvan de eigenaar laat zien dat ze van hem of haar zijn.'],
+  });
+}
+
+/** De automatische check mislukte drie keer. */
+export function checkMisluktMail({ hostnaam, website_id }) {
+  return maakMail({
+    onderwerp: `${hostnaam}: de volledige check lukte niet`, voorproef: 'We proberen het bij de volgende ronde weer.', kop: 'De volledige check lukte niet',
+    blokken: [`We probeerden ${hostnaam} drie keer volledig te controleren, maar dat lukte niet. Meestal houdt een firewall onze scanner tegen, of reageert de site te traag.`,
+      'Vraag je hostingpartij om HackWijzer-scanner door te laten. Daarna kun je de check in je account zelf opnieuw starten. De rest van de bewaking loopt gewoon door.'],
+    knop: { tekst: 'Bekijk je website', url: `${SITE}/account/website/${website_id}` },
+    voet: ['Een check is een momentopname en geen garantie.', { tekst: 'Geen mail meer na elke controle?', link: 'Zet dat uit in je account', url: `${SITE}/account` }],
   });
 }
 

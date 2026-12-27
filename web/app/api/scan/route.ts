@@ -1,29 +1,26 @@
 import { after, NextRequest, NextResponse } from 'next/server';
-import { createHash } from 'node:crypto';
 import { telBezoek } from '@/lib/bezoek';
+import { geblokkeerdSql } from '@/lib/blokkade';
 import { db } from '@/lib/db';
 import { normalizeHost } from '@/lib/host';
+import { ipHash } from '@/lib/iphash';
+import { maakWorkerWakker } from '@/lib/klant/winkel';
 
 export const dynamic = 'force-dynamic';
 
 const PER_IP_PER_HOUR = 10;
 
-function ipHash(req: NextRequest) {
-  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'onbekend';
-  return createHash('sha256').update((process.env.IP_HASH_SALT || 'hackwijzer') + ip).digest('hex').slice(0, 32);
-}
-
 export async function POST(req: NextRequest) {
   let body: { url?: unknown } = {};
-  try { body = await req.json(); } catch { /* leeg */ }
+  try { body = (await req.json()) ?? {}; } catch { /* leeg */ }
   const { host, error } = normalizeHost(body.url);
   if (!host) return NextResponse.json({ error }, { status: 400 });
 
   const sql = db();
   const iph = ipHash(req);
 
-  const [blocked] = await sql`select 1 from hackwijzer.blocklist where hostnaam = ${host} or hostnaam = ${host.replace(/^www\./, '')}`;
-  if (blocked) return NextResponse.json({ error: 'De eigenaar van deze website heeft gevraagd om niet gescand te worden.' }, { status: 403 });
+  const [{ dicht }] = await sql`select ${geblokkeerdSql(sql, host)} as dicht`;
+  if (dicht) return NextResponse.json({ error: 'De eigenaar van deze website heeft gevraagd om niet gescand te worden.' }, { status: 403 });
 
   // Per domein hooguit 1 nieuwe scan per uur: daarna tonen we de laatste uitslag.
   const [recent] = await sql`select id from hackwijzer.scans
@@ -42,13 +39,11 @@ export async function POST(req: NextRequest) {
   }
 
   const [scan] = await sql`insert into hackwijzer.scans (hostnaam, aanvrager_ip_hash) values (${host}, ${iph}) returning id`;
-  await sql`insert into hackwijzer.audit_log (actor, actie, doel, ip_hash) values ('bezoeker', 'scan.gratis', ${host}, ${iph})`;
+  // Zonder het adres: dat staat al bij de scan, die we na 90 dagen wissen. Dit logboek bewaren we langer.
+  await sql`insert into hackwijzer.audit_log (actor, actie, doel, ip_hash) values ('bezoeker', 'scan.gratis', null, ${iph})`;
 
   after(() => telBezoek(req, { soort: 'scan' }));
 
-  // Worker wakker maken (gratis Render-dienst slaapt na 15 minuten).
-  if (process.env.WORKER_URL) {
-    fetch(`${process.env.WORKER_URL.replace(/\/$/, '')}/wake`, { signal: AbortSignal.timeout(2500) }).catch(() => {});
-  }
+  after(maakWorkerWakker); // de gratis dienst bij Render slaapt na 15 minuten
   return NextResponse.json({ id: scan.id });
 }

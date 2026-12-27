@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { checkMail, herstelMail, proefEindeMail, waarschuwingMail } from '../src/mail.js';
+import { checkMail, herscanMail, herstelMail, proefEindeMail, waarschuwingMail } from '../src/mail.js';
 
 test('de opmaak is in de worker en op de site gelijk', () => {
   const lees = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -39,4 +39,15 @@ test('elke mail heeft platte tekst en opmaak, met dezelfde link', () => {
 test('tekst van een gescande site kan geen HTML in de mail zetten', () => {
   const m = waarschuwingMail([{ website_id: 'w1', hostnaam: 'a.nl', soort: 'lek', detail: { soort: 'plugin', slug: 'x', naam: '<img src=x onerror=alert(1)>', versie: '"><a href=//kwaad.test>', lek: { onopgelost: false } } }]);
   assert.doesNotMatch(m.html, /<img src=x|<a href=\/\/kwaad/);
+});
+
+test('de maandelijkse herscan noemt oud en nieuw cijfer en heeft een afmeldlink', () => {
+  for (const [was, cijfer, kop] of [['B', 'D', 'gedaald'], ['D', 'A', 'gestegen']]) {
+    const m = herscanMail({ hostnaam: 'a.nl', scanId: 's1', was, cijfer, token: 'tok' });
+    assert.equal(m.onderwerp, `a.nl: je cijfer ging van ${was} naar ${cijfer}`);
+    assert.match(m.html, new RegExp(`Je cijfer is ${kop}`));
+    assert.match(m.tekst, /\/rapport\/s1/);
+    assert.match(m.tekst, /\/herscan\/afmelden\/tok/);
+    assert.equal(m.afmelden, 'https://hackwijzer.nl/api/herscan/afmelden?code=tok');
+  }
 });

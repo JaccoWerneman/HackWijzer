@@ -57,6 +57,14 @@ test('lijkende namen', () => {
   assert.ok(lijkendeNamen('kpn.nl').every((d) => !/^(kn|pkn|pn)\.nl$/.test(d)));
 });
 
+test('wijzigingen: wat we niet konden meten is niet opgelost, en later niet nieuw', () => {
+  const f = { sleutel: 'dns.dnssec', titel: 'x', ernst: 'laag', groep: 'dns' };
+  const met = { meta: { gescand_op: '' }, findings: [f] }, zonder = { meta: { gescand_op: '', niet_gemeten: ['dns.dnssec'] }, findings: [] };
+  assert.deepEqual(wijzigingen(met, zonder).opgelost, []);
+  assert.deepEqual(wijzigingen(zonder, met).nieuw, []);
+  assert.equal(wijzigingen(met, { meta: { gescand_op: '' }, findings: [] }).opgelost.length, 1);
+});
+
 test('wijzigingen: niet gecontroleerd is niet opgelost', () => {
   const f = (sleutel, groep) => ({ sleutel, groep, titel: sleutel, ok: false, ernst: 'hoog' });
   const oud = { cijfer: 'D', punten: 60, findings: [f('plugins.lek', 'plugins'), f('redirect.geen', 'verbinding')], meta: { vingerafdruk: { scripts: ['a.nl'], mx: ['m1'], ns: null } } };

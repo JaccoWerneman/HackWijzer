@@ -3,7 +3,7 @@ import { audit, clientInfo } from '@/lib/beheer/session';
 import { sha256 } from '@/lib/beheer/crypto';
 import { isOnderwerp, MAX, ONDERWERPEN } from '@/lib/contact';
 import { db } from '@/lib/db';
-import { mailAan, stuurMail } from '@/lib/mail';
+import { MAIL_LAAG, mailAan, mailRuimte, stuurMail } from '@/lib/mail';
 import { maakMail } from '@/lib/mailopmaak';
 import { SITE } from '@/lib/site';
 
@@ -12,6 +12,7 @@ export type ContactState = { fout?: string; veld?: keyof ContactVelden; ok?: boo
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
 const PER_UUR = 5; // per IP-adres
+const PER_DAG_PER_IP = 8; // zodat een paar mensen de dag niet voor iedereen opmaken
 const PER_DAG = 40; // van iedereen samen, zodat spam nooit de gratis mails (100 per dag) voor klanten opmaakt
 
 export async function contactAction(_: ContactState, fd: FormData): Promise<ContactState> {
@@ -35,10 +36,11 @@ export async function contactAction(_: ContactState, fd: FormData): Promise<Cont
   if (!mailAan()) return nietGelukt;
   try {
     const { ipHash } = await clientInfo();
-    const [{ uur, dag }] = await db()`select
-        count(*) filter (where ip_hash = ${ipHash} and tijdstip > now() - interval '1 hour')::int as uur, count(*)::int as dag
+    const [{ uur, zelf, dag }] = await db()`select
+        count(*) filter (where ip_hash = ${ipHash} and tijdstip > now() - interval '1 hour')::int as uur,
+        count(*) filter (where ip_hash = ${ipHash})::int as zelf, count(*)::int as dag
       from hackwijzer.audit_log where actie = 'contact' and tijdstip > now() - interval '1 day'`;
-    if (uur >= PER_UUR || dag >= PER_DAG) return { fout: `Er zijn net te veel berichten verstuurd. Probeer het later opnieuw, of mail ons op ${SITE.email}.`, velden };
+    if (uur >= PER_UUR || zelf >= PER_DAG_PER_IP || dag >= PER_DAG || !(await mailRuimte(MAIL_LAAG))) return { fout: `Er zijn net te veel berichten verstuurd. Probeer het later opnieuw, of mail ons op ${SITE.email}.`, velden };
     // In het logboek komt alleen het onderwerp, nooit de naam, het adres of het bericht.
     await audit('bezoeker', 'contact', onderwerp);
 

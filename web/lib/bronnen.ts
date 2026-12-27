@@ -53,6 +53,8 @@ export function schoonPad(v: unknown): string | null {
   if (/^\/(admin|api|account)(\/|$)/.test(pad)) return null;
   // Achter /inloggen/ staat de eenmalige sleutel uit de mail.
   if (pad.startsWith('/inloggen/')) return '/inloggen';
+  if (pad.startsWith('/herscan/')) return '/herscan';
+  if (pad.startsWith('/wachtlijst/')) return '/wachtlijst';
   if (pad.startsWith('/bestellen/')) return '/bestellen/[id]';
   if (pad.startsWith('/rapport/')) return '/rapport';
   if (pad.startsWith('/badge/')) return '/badge/[site]';

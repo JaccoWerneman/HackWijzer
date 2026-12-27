@@ -2,8 +2,9 @@
 // We vergelijken steeds met hoe de site eruitzag toen de bewaking begon. Dit bestand oordeelt alleen;
 // opslaan en mailen gebeurt in bewaking.js.
 import { fetchFollow } from './http.js';
+import { tags, zonderScripts } from './html.js';
 import { vindScripts } from './onderdelen.js';
-import { baseDomain } from './safety.js';
+import { baseDomain, hoofddomein } from './safety.js';
 
 // Bij deze diensten kan iedereen iets neerzetten. Daar telt het hele adres, niet alleen de hoofdnaam.
 const GEDEELD = /(^|\.)(cloudfront\.net|amazonaws\.com|googleapis\.com|azureedge\.net|windows\.net|vercel\.app|netlify\.app|pages\.dev|workers\.dev|github\.io|web\.app|b-cdn\.net|r2\.dev)$/;
@@ -13,8 +14,7 @@ const BEKEND = new Set(['googletagmanager.com', 'google-analytics.com', 'google.
 /** cdn.dienst.nl en www.dienst.nl tellen als één partij. */
 export function hoofdnaam(host) {
   if (GEDEELD.test(host)) return host;
-  const d = host.split('.');
-  return d.slice(d.length > 2 && /^(co|com|org|net|gov|ac)$/.test(d.at(-2)) && d.at(-1).length === 2 ? -3 : -2).join('.');
+  return hoofddomein(host);
 }
 const verwant = (a, b) => hoofdnaam(baseDomain(a)) === hoofdnaam(baseDomain(b));
 
@@ -28,11 +28,16 @@ const ZOEK = Object.entries(WOORDEN).map(([soort, l]) => [soort, l.map((w) => [w
 /** Wat we van een pagina onthouden: waar je uitkomt, welke partijen scripts leveren en welke spamwoorden erin staan. */
 export function sporen(html, url) {
   // Ook verborgen tekst en links tellen mee, want daar staat spam meestal. Scripts en opmaak niet.
-  const tekst = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').toLowerCase().replace(/&nbsp;|[-_+\s]+/g, ' ');
+  const tekst = zonderScripts(html).toLowerCase().replace(/&nbsp;|[-_+\s]+/g, ' ');
   const woorden = {};
   for (const [soort, l] of ZOEK) woorden[soort] = l.filter(([, re]) => re.test(tekst)).map(([w]) => w);
   let eind = new URL(url).hostname;
-  const meta = html.match(/<meta\b[^>]*http-equiv=["']?refresh["']?[^>]*>/i)?.[0].match(/url=\s*['"]?([^"'\s>]+)/i)?.[1];
+  let meta = null;
+  for (const { naam, a } of tags(html)) {
+    if (naam !== 'meta' || a['http-equiv']?.trim().toLowerCase() !== 'refresh') continue;
+    meta = (a.content || '').slice(0, 2000).match(/url=\s*['"]?([^"'\s>]+)/i)?.[1];
+    break;
+  }
   if (meta) { try { eind = new URL(meta, url).hostname; } catch { /* geen geldig adres */ } }
   return {
     eind, woorden,

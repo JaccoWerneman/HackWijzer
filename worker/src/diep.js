@@ -3,6 +3,7 @@
 // en bewaren nooit de inhoud van een gevonden bestand.
 import { randomBytes } from 'node:crypto';
 import { baseDomain, herkenPlatform, cmpVersion, latestWordPress, maakRapport, resolver, txt, verzamelBasis, wwwVariant } from './scan.js';
+import { heeftWachtwoordveld, tags } from './html.js';
 import { fetchFollow, requestOnce } from './http.js';
 import { vindScripts, vindWpOnderdelen } from './onderdelen.js';
 import { jsLekken, lekId, wpCoreLekken, wpLekken, wpWinkel } from './lekken.js';
@@ -39,16 +40,17 @@ export { herkenPlatform, vindScripts, vindWpOnderdelen };
 /** Versie uit de readme.txt van een plugin of de style.css van een thema. */
 export function leesVersie(soort, tekst) {
   if (isHtml(tekst)) return null;
-  return (tekst.match(soort === 'plugin' ? /^\s*Stable tag:\s*v?(\d[\w.]*)/im : /^\s*\*?\s*Version:\s*v?(\d[\w.]*)/im) || [])[1] || null;
+  return (tekst.match(soort === 'plugin' ? /^[ \t]*Stable tag:[ \t]*v?(\d[\w.]{0,40})/im : /^[ \t*]*Version:[ \t]*v?(\d[\w.]{0,40})/im) || [])[1] || null;
 }
 
 const REST_PLUGINS = { 'contact-form-7': 'contact-form-7', yoast: 'wordpress-seo', wc: 'woocommerce', elementor: 'elementor', rankmath: 'seo-by-rank-math', wordfence: 'wordfence', 'really-simple-security': 'really-simple-ssl', jetpack: 'jetpack', redirection: 'redirection', litespeed: 'litespeed-cache', complianz: 'complianz-gdpr' };
 
 function interneLinks(html, origin, max = 4) {
   const uit = new Set();
-  for (const m of html.matchAll(/<a\b[^>]*\shref=["']([^"'#]+)["']/gi)) {
+  for (const { naam, a } of tags(html)) {
+    if (naam !== 'a' || !a.href || a.href.includes('#')) continue;
     let u;
-    try { u = new URL(m[1], origin); } catch { continue; }
+    try { u = new URL(a.href.slice(0, 2000), origin); } catch { continue; }
     // Nooit adressen met een vraagteken of een actie erin: een bezoek mag niets veranderen.
     if (u.origin !== origin || u.search || u.pathname === '/' || /\.(pdf|jpe?g|png|zip|docx?|xlsx?)$/i.test(u.pathname)) continue;
     if (/log-?out|uitloggen|delete|verwijder|cart|winkelwagen|checkout|afrekenen/i.test(u.pathname)) continue;
@@ -61,7 +63,7 @@ function interneLinks(html, origin, max = 4) {
 /* ---------- Openstaande bestanden ---------- */
 
 const isHtml = (b) => /<(!doctype|html|head|body)\b/i.test(b.slice(0, 2000));
-const ENV = (b) => !isHtml(b) && /^\s*(export\s+)?[A-Z][A-Z0-9_]{2,}\s*=/m.test(b);
+const ENV = (b) => !isHtml(b) && /^[ \t]*(export[ \t]+)?[A-Z][A-Z0-9_]{2,80}[ \t]*=/m.test(b);
 const PHPCONF = (b) => /<\?php/i.test(b) && /DB_(PASSWORD|NAME)|\$(db|password)/i.test(b);
 const SQL = (b) => !isHtml(b) && /(create table|insert into|-- mysql dump|-- mariadb dump|postgresql database dump)/i.test(b);
 const ARCHIEF = (b) => /^PK\u0003\u0004/.test(b) || b.charCodeAt(0) === 0x1f;
@@ -84,8 +86,8 @@ export function bestandslijst(host) {
     ['/wp-content/uploads/', 'bestand.maplijst', (b) => /<title>Index of \//i.test(b)],
     ['/uploads/', 'bestand.maplijst', (b) => /<title>Index of \//i.test(b)],
     ['/backup/', 'bestand.maplijst', (b) => /<title>Index of \//i.test(b)],
-    ['/adminer.php', 'toegang.database', (b) => /adminer/i.test(b) && /<input[^>]+password/i.test(b)],
-    ['/phpmyadmin/', 'toegang.database', (b) => /phpmyadmin/i.test(b) && /pma_password|<input[^>]+password/i.test(b)],
+    ['/adminer.php', 'toegang.database', (b) => /adminer/i.test(b) && heeftWachtwoordveld(b)],
+    ['/phpmyadmin/', 'toegang.database', (b) => /phpmyadmin/i.test(b) && (/pma_password/i.test(b) || heeftWachtwoordveld(b))],
   ];
 }
 
@@ -169,14 +171,15 @@ export function wijzigingen(oud, nieuw) {
   const a = kern(oud), b = kern(nieuw);
   // Wat we deze keer niet konden controleren, telt niet als opgelost.
   const gemist = zet(nieuw.meta.niet_gecontroleerd?.flatMap((n) => n.groepen || []));
+  const nietNu = zet(nieuw.meta.niet_gemeten), nietToen = zet(oud.meta.niet_gemeten);
   const groepVan = new Map(oud.findings.map((f) => [f.sleutel, f.groep]));
   const v = oud.meta.vingerafdruk, n = nieuw.meta.vingerafdruk;
   const erbij = (k) => (v?.[k] && n?.[k] ? n[k].filter((x) => !zet(v[k]).has(x)) : []);
   const weg = (k) => (v?.[k] && n?.[k] ? v[k].filter((x) => !zet(n[k]).has(x)) : []);
   return {
     sinds: oud.meta.gescand_op, cijfer_was: oud.cijfer, punten_was: oud.punten,
-    nieuw: [...b].filter(([k]) => !a.has(k)).map(([sleutel, titel]) => ({ sleutel, titel })),
-    opgelost: [...a].filter(([k]) => !b.has(k) && !gemist.has(groepVan.get(k))).map(([sleutel, titel]) => ({ sleutel, titel })),
+    nieuw: [...b].filter(([k]) => !a.has(k) && !nietToen.has(k)).map(([sleutel, titel]) => ({ sleutel, titel })),
+    opgelost: [...a].filter(([k]) => !b.has(k) && !nietNu.has(k) && !gemist.has(groepVan.get(k))).map(([sleutel, titel]) => ({ sleutel, titel })),
     scripts_erbij: erbij('scripts'), plugins_erbij: erbij('plugins'), subdomeinen_erbij: erbij('subdomeinen'),
     mail_gewijzigd: erbij('mx').length + weg('mx').length > 0, dns_gewijzigd: erbij('ns').length + weg('ns').length > 0,
   };
@@ -206,17 +209,17 @@ export async function runDeepScan(host, { onStep = () => {}, vorige = null } = {
 
   // 1. Een paar pagina's lezen
   onStep('Een paar pagina’s van je site lezen');
-  let html = opEigenDomein ? page.body || '' : '';
-  const paginas = [];
-  for (const l of interneLinks(html, origin)) {
+  const paginas = [opEigenDomein ? page.body || '' : ''];
+  for (const l of interneLinks(paginas[0], origin)) {
     const r = await haal(new URL(l).pathname);
-    if (r?.status === 200 && /html/i.test(String(r.headers['content-type'] || ''))) { paginas.push(r.body); html += '\n' + r.body; }
+    if (r?.status === 200 && /html/i.test(String(r.headers['content-type'] || ''))) paginas.push(r.body);
   }
+  const html = paginas.join('\n');
   const platform = herkenPlatform(page.headers, html);
-  const { libs, partijen } = vindScripts(html, origin + '/');
+  const { libs, partijen } = vindScripts(paginas, origin + '/');
   meta.externe_scripts = partijen;
 
-  if (/<form\b[^>]*\saction=["']http:\/\//i.test(html)) add('formulier.onveilig', 'Een formulier op je site verstuurt naar een adres dat met http:// begint.');
+  if (paginas.some((h) => [...tags(h)].some((t) => t.naam === 'form' && /^\s*http:\/\//i.test(t.a.action || '')))) add('formulier.onveilig', 'Een formulier op je site verstuurt naar een adres dat met http:// begint.');
 
   // 2. Plugins, thema en WordPress zelf
   const onderdelen = platform.cms === 'wordpress' ? vindWpOnderdelen(html) : [];
@@ -316,7 +319,7 @@ export async function runDeepScan(host, { onStep = () => {}, vorige = null } = {
     if (login?.status === 200 && /id=["']loginform["']/i.test(login.body)) add('toegang.login', '/wp-login.php');
   } else if (platform.cms === 'joomla') {
     const login = await haal('/administrator/');
-    if (login?.status === 200 && /<input[^>]+type=["']password/i.test(login.body)) add('toegang.login', '/administrator/');
+    if (login?.status === 200 && heeftWachtwoordveld(login.body)) add('toegang.login', '/administrator/');
   }
   if (!toegang) add('toegang.ok');
 
@@ -324,9 +327,8 @@ export async function runDeepScan(host, { onStep = () => {}, vorige = null } = {
   onStep('Mailinstellingen volledig nalopen');
   const [mx, ns] = await Promise.all([vraag('MX', domein), vraag('NS', domein)]);
   const mxNamen = mx?.map((m) => m.exchange.toLowerCase()).sort() ?? null;
-  const spf = results.find((r) => r.sleutel === 'mail.spf.ok')?.detail;
+  const spf = results.find((r) => ['mail.spf.ok', 'mail.spf-open'].includes(r.sleutel))?.detail;
   if (spf) {
-    if (/\s[+?]?all\b/i.test(spf) && !/\s[~-]all\b/i.test(spf)) add('mail.spf-open', spf);
     const n = await telSpf(spf, (d) => txt(d, { nxIsEmpty: true }));
     if (n > 10) add('mail.spf-lang', `${n} verwijzingen, 10 is het maximum.`);
   }
@@ -335,7 +337,8 @@ export async function runDeepScan(host, { onStep = () => {}, vorige = null } = {
     const sel = nep?.length ? [] : (await perStuk(DKIM, 8, async (s) => ((await txt(`${s}._domainkey.${domein}`, { nxIsEmpty: true })) || []).some((t) => /p=[A-Za-z0-9+/]{20,}/.test(t)) && s)).filter(Boolean);
     if (sel.length) add('mail.dkim.ok', `Gevonden: ${sel.join(', ')}.`);
     else if (nep !== null && !nep.length) add('mail.dkim');
-  }
+    else meta.niet_gemeten.push('mail.dkim');
+  } else if (mxNamen === null) meta.niet_gemeten.push('mail.dkim');
 
   // 7. Subdomeinen: alleen bij een kaal domein of www
   const kaal = domein.split('.').length === 2;
@@ -361,7 +364,7 @@ export async function runDeepScan(host, { onStep = () => {}, vorige = null } = {
         try {
           const r = await fetchFollow(`https://${naam}/`, { timeout: 7000, maxBody: 60000 });
           // Stuurt hij door naar de echte site, dan is er niets aan de hand.
-          if (r.final.status === 200 && new URL(r.final.url).hostname === naam && !/<input[^>]+type=["']password/i.test(r.final.body)) open.push(naam);
+          if (r.final.status === 200 && new URL(r.final.url).hostname === naam && !heeftWachtwoordveld(r.final.body)) open.push(naam);
         } catch { /* niet te openen */ }
       }
       if (wees.length) add('subdomein.wees', wees.join(', '));
