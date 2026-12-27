@@ -36,6 +36,12 @@ export const CATALOG = {
     uitleg: 'Het certificaat past niet bij dit webadres of komt niet van een erkende uitgever. Browsers tonen dan een waarschuwing en bezoekers kunnen niet zien of ze echt op jouw site zijn.',
     oplossing: 'Laat je hostingpartij een geldig certificaat plaatsen dat ook dit exacte adres dekt (met én zonder www).',
   },
+  'cert.keten': {
+    groep: 'certificaat', ernst: 'middel', aftrek: 5,
+    titel: 'Je server stuurt het certificaat niet compleet mee',
+    uitleg: 'Er ontbreekt een tussencertificaat. De meeste browsers halen dat zelf op, dus veel bezoekers merken niets. Sommige apps, oudere apparaten en andere servers kunnen je site daardoor niet openen.',
+    oplossing: 'Vraag je hostingpartij om het tussencertificaat (de "chain" of "CA bundle") ook te installeren.',
+  },
   'cert.bijna-verlopen': {
     groep: 'certificaat', ernst: 'hoog', aftrek: 10,
     titel: 'Het certificaat verloopt binnenkort',
@@ -162,6 +168,18 @@ export const CATALOG = {
     titel: 'Er is geen SPF-record voor je domein',
     uitleg: 'SPF vertelt andere mailservers welke servers namens jouw domein mogen mailen. Zonder SPF kan iedereen makkelijker mail versturen die van jou lijkt te komen.',
     oplossing: 'Vraag je mailprovider om het juiste SPF-record en zet dat in je DNS. Mail je niet vanaf dit domein? Gebruik dan v=spf1 -all.',
+  },
+  'mail.spf-open': {
+    groep: 'mail', ernst: 'hoog', aftrek: 10,
+    titel: 'Je SPF-record laat iedereen namens jou mailen',
+    uitleg: 'Het record eindigt op +all of ?all. Daarmee staat er in feite dat elke server ter wereld jouw mail mag versturen.',
+    oplossing: 'Laat het record eindigen op ~all, en later op -all als al je mail goed aankomt.',
+  },
+  'mail.spf-dubbel': {
+    groep: 'mail', ernst: 'middel', aftrek: 5,
+    titel: 'Er staan meer SPF-records op je domein',
+    uitleg: 'Er mag er maar één zijn. Staan er twee, dan keuren ontvangers ze allebei af en komt je mail vaker in de spam.',
+    oplossing: 'Voeg de records samen tot één record en verwijder de rest.',
   },
   'mail.spf.ok': { groep: 'mail', ok: true, titel: 'Er is een SPF-record' },
   'mail.dmarc': {
@@ -316,12 +334,6 @@ export const CATALOG = {
     oplossing: 'Zoek in het paneel van je mailprovider naar DKIM, zet het aan en neem het record over in je DNS.',
   },
   'mail.dkim.ok': { groep: 'mail', ok: true, titel: 'Je mail heeft een DKIM-handtekening' },
-  'mail.spf-open': {
-    groep: 'mail', ernst: 'hoog', aftrek: 10,
-    titel: 'Je SPF-record laat iedereen namens jou mailen',
-    uitleg: 'Het record eindigt op +all of ?all. Daarmee staat er in feite dat elke server ter wereld jouw mail mag versturen.',
-    oplossing: 'Laat het record eindigen op ~all, en later op -all als al je mail goed aankomt.',
-  },
   'mail.spf-lang': {
     groep: 'mail', ernst: 'middel', aftrek: 5,
     titel: 'Je SPF-record is te lang en werkt daardoor niet',

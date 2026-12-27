@@ -6,7 +6,7 @@ import { startBetaling } from '@/lib/betaling';
 import { db } from '@/lib/db';
 import { normalizeHost } from '@/lib/host';
 import { huidigeKlant } from '@/lib/klant/sessie';
-import { geblokkeerd, klantVoor, maakBestelling } from '@/lib/klant/winkel';
+import { BIJNA_OM, geblokkeerd, klantVoor, maakBestelling } from '@/lib/klant/winkel';
 import { magBestellen } from './mag';
 import { SITE } from '@/lib/site';
 
@@ -38,7 +38,8 @@ export async function bestelAction(_: BestelState, fd: FormData): Promise<Bestel
   }
   if (klant && AANBOD[product].elkeDagen) {
     const [loopt] = await sql`select 1 from hackwijzer.abonnementen a join hackwijzer.websites w on w.id = a.website_id
-      where w.klant_id = ${klant.id} and w.hostnaam = ${host} and a.status = 'actief' and a.loopt_tot > now()`;
+      where w.klant_id = ${klant.id} and w.hostnaam = ${host} and a.status = 'actief' and a.loopt_tot > now()
+        and coalesce(to_jsonb(a)->>'proef', 'false') = 'false' and not ${BIJNA_OM(sql)}`;
     if (loopt) return { ...terug, fout: 'Voor deze website loopt al een abonnement. Je ziet het in je account.' };
   }
 

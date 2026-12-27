@@ -12,6 +12,18 @@ export async function noteerMailfout(soort: 'versturen' | 'bezorging', aan: stri
     on conflict (ref) do nothing`.catch((e) => console.error('mailfout:', e.message));
 }
 
+// Per dag (UTC) gaan er 100 gratis mails uit, van site en worker samen. Zo blijft er altijd ruimte voor wat het hardst nodig is.
+export const MAIL_LAAG = 70; // contact en bevestigingen; de maandelijkse herscan stopt hier ook (worker/src/herscan.js)
+export const MAIL_INLOG = 90; // inloglinks; de laatste tien zijn voor bestellingen, waarschuwingen en storingen
+
+/** Mag er vandaag nog een mail van deze soort uit? Lukt tellen niet, dan wel. */
+export async function mailRuimte(grens: number) {
+  try {
+    const [r] = await db()`select coalesce(sum(aantal), 0)::int as n from hackwijzer.verbruik where dienst = 'mail' and dag = (now() at time zone 'UTC')::date`;
+    return r.n < grens;
+  } catch { return true; }
+}
+
 /** Verstuurt via Resend. Geeft false als mail nog niet is ingesteld. Met eenmalig gaat dezelfde mail hooguit één keer per dag weg. */
 export async function stuurMail(m: Mail & { aan: string; antwoordAan?: string; eenmalig?: string }) {
   if (!mailAan()) return false;

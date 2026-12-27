@@ -11,7 +11,7 @@ const dev = () => process.env.SCANNER_DEV_SKIP_DNS === '1';
 
 // timeout = zo lang mag het stil zijn, totaal = zo lang mag alles bij elkaar duren. Zonder totaal kan een server
 // die elke paar seconden één teken stuurt, ons eindeloos bezighouden.
-export function requestOnce(urlStr, { timeout = 10000, totaal = timeout * 2, method = 'GET', maxBody = MAX_BODY, headers = {} } = {}) {
+export function requestOnce(urlStr, { timeout = 10000, totaal = timeout * 2, method = 'GET', maxBody = MAX_BODY, headers = {}, /* body als Buffer */ ruw = false } = {}) {
   return new Promise(async (resolve, reject) => {
     let url;
     try { url = new URL(urlStr); } catch (e) { return reject(e); }
@@ -41,7 +41,7 @@ export function requestOnce(urlStr, { timeout = 10000, totaal = timeout * 2, met
         status: res.statusCode,
         headers: res.headers,
         setCookies: res.headers['set-cookie'] || [],
-        body: Buffer.concat(chunks).toString('utf8'),
+        body: ruw ? Buffer.concat(chunks) : Buffer.concat(chunks).toString('utf8'),
         authorized: res.socket?.authorized,
       }); };
       res.on('end', done);

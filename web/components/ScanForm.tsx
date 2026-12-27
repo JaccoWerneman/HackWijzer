@@ -1,6 +1,7 @@
 'use client';
 import { useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { stuur } from '@/lib/stuur';
 
 export function ScanForm({ autoFocus = false, label = 'Controleer mijn website', notitie = true, start = '' }: { autoFocus?: boolean; label?: string; /** @deprecated id's zijn nu altijd uniek via useId */ naam?: string; notitie?: boolean; /** vooraf ingevuld webadres */ start?: string }) {
   const router = useRouter();
@@ -14,9 +15,7 @@ export function ScanForm({ autoFocus = false, label = 'Controleer mijn website',
     setBusy(true);
     setError(null);
     try {
-      const r = await fetch('/api/scan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.id) throw new Error(j.error || 'Er ging iets mis. Probeer het zo nog eens.');
+      const j = await stuur<{ id: string }>('/api/scan', { url });
       router.push(`/rapport/${j.id}`);
     } catch (err) {
       setError((err as Error).message);
@@ -33,7 +32,7 @@ export function ScanForm({ autoFocus = false, label = 'Controleer mijn website',
         <button className="btn btn-green" type="submit" disabled={busy}>{busy ? 'Even geduld…' : label}</button>
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}
-      {notitie && <p className="form-note" id={`${naam}-note`}>Gratis, zonder account. We kijken alleen naar wat iedere bezoeker ook ziet.</p>}
+      {notitie && <p className="form-note" id={`${naam}-note`}>Gratis, zonder account. We kijken alleen naar wat van buitenaf zichtbaar is. Er gelden <a href="/voorwaarden">voorwaarden</a>.</p>}
     </form>
   );
 }

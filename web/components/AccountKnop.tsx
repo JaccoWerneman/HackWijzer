@@ -21,5 +21,5 @@ export function AccountKnop() {
     setIngelogd(isIngelogd());
   }, [pad]);
 
-  return <Link href={ingelogd ? '/account' : '/inloggen'} className="nav-knop" prefetch={false}>{ingelogd ? 'Mijn account' : 'Inloggen'}</Link>;
+  return <Link href={ingelogd ? '/account' : '/inloggen'} className={`nav-knop${ingelogd ? ' ingelogd' : ''}`} prefetch={false}>{ingelogd ? 'Mijn account' : 'Inloggen'}</Link>;
 }

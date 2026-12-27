@@ -5,7 +5,7 @@ import { ipHash } from '@/lib/iphash';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
-  const body = await req.json().catch(() => ({}));
+  const body = (await req.json().catch(() => null)) ?? {};
   const antwoord = body.antwoord === 'ja' ? 'ja' : body.antwoord === 'nee' ? 'nee' : null;
   const scanId = typeof body.scanId === 'string' && /^[0-9a-f-]{36}$/i.test(body.scanId) ? body.scanId : null;
   if (!antwoord || !scanId) return NextResponse.json({ error: 'Ongeldig' }, { status: 400 });

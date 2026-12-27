@@ -1,9 +1,11 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { db } from '@/lib/db';
 import { normalizeHost } from '@/lib/host';
+import { maakWorkerWakker } from '@/lib/klant/winkel';
 import {
   adminSecret, decrypt, DUMMY_HASH, hashPassword, newBackupCodes, normalizeBackupCode,
   newToken, safeEqual, sha256, verifyPassword, verifyTotp,
@@ -68,13 +70,15 @@ export async function loginAction(_: FormState, fd: FormData): Promise<FormState
   const pw = String(fd.get('wachtwoord') ?? '');
   const { ipHash } = await clientInfo();
   const ipKey = `ip:${ipHash}`;
-  const mailKey = `mail:${sha256(email)}`;
-  if ((await tooManyAttempts(ipKey, 10)) || (await tooManyAttempts(mailKey, 5))) return { error: TE_VAAK, email };
+  // Per adres én aansluiting, zodat een vreemde de beheerder niet kan buitensluiten. Van alle aansluitingen samen geldt een ruimere grens.
+  const adres = `mail:${sha256(email)}`;
+  const mailKey = `${adres}:${ipHash}`;
+  if ((await tooManyAttempts(ipKey, 10)) || (await tooManyAttempts(mailKey, 5)) || (await tooManyAttempts(adres, 40))) return { error: TE_VAAK, email };
 
   const [b] = await db()`select id, wachtwoord_hash from hackwijzer.beheerders where email = ${email}`;
   const ok = await verifyPassword(pw, b?.wachtwoord_hash ?? DUMMY_HASH);
   if (!b || !ok) {
-    await recordFailure([ipKey, mailKey]);
+    await recordFailure([ipKey, mailKey, adres]);
     await audit(email || 'onbekend', 'beheer.inloggen_mislukt', null);
     return { error: 'E-mailadres of wachtwoord klopt niet.', email };
   }
@@ -205,9 +209,7 @@ export async function retryScanAction(fd: FormData) {
     where id = ${id} and status = 'mislukt' returning hostnaam`;
   if (r.length) {
     await audit(s.beheerder.email, 'beheer.scan_opnieuw', r[0].hostnaam);
-    if (process.env.WORKER_URL) {
-      fetch(`${process.env.WORKER_URL.replace(/\/$/, '')}/wake`, { signal: AbortSignal.timeout(2500) }).catch(() => {});
-    }
+    after(maakWorkerWakker);
   }
   revalidatePath('/admin');
 }
@@ -334,7 +336,8 @@ export async function acceptInviteAction(_: FormState, fd: FormData): Promise<Fo
       where token_hash = ${sha256(token)} and gebruikt_op is null and verloopt_op > now() returning id`;
     if (!inv) return { fout: 'verlopen' as const };
     const [bestaat] = await tx`select 1 from hackwijzer.beheerders where email = ${email}`;
-    if (bestaat) return { fout: 'bestaat' as const };
+    // Een fout draait alles terug, zodat de uitnodiging daarna nog werkt met een ander adres.
+    if (bestaat) throw new Error('bestaat');
     const [b] = await tx`insert into hackwijzer.beheerders (email, wachtwoord_hash) values (${email}, ${hash}) returning id`;
     await tx`update hackwijzer.beheer_uitnodigingen set beheerder_id = ${b.id} where id = ${inv.id}`;
     return { id: b.id as string };

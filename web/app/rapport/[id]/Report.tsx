@@ -46,31 +46,40 @@ const leesMeer = (sleutel: string) => LEES_MEER.find(([v]) => sleutel === v || s
 
 const ICO: Record<string, string> = { ok: '✓', info: 'i', laag: '!', middel: '!', hoog: '!', kritiek: '!' };
 
+const HAPERT = 'We kunnen de uitslag nu niet ophalen. We proberen het zo opnieuw.';
+
 const BEZIG = (s: Scan | null) => !s || s.status === 'wacht' || s.status === 'bezig';
 
 export function Report({ id, initial = null, voorbeeld = false, verkoop = false, herscan = false }: { id: string; initial?: Scan | null; voorbeeld?: boolean; verkoop?: boolean; herscan?: boolean }) {
   const [scan, setScan] = useState<Scan | null>(initial);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState<'link' | 'bericht' | null>(null);
+  const [copied, setCopied] = useState<'link' | 'bericht' | 'fout' | null>(null);
   const [toonBericht, setToonBericht] = useState(false);
+  const [hapert, setHapert] = useState(false);
 
   useEffect(() => {
     let stop = false;
     let timer: ReturnType<typeof setTimeout>;
-    let tries = 0;
+    let tries = 0, mislukt = 0;
     async function load() {
       try {
         const r = await fetch(`/api/scan/${id}`, { cache: 'no-store' });
         const j = await r.json();
-        if (!r.ok) throw new Error(j.error || 'Dit rapport konden we niet laden.');
         if (stop) return;
+        if (r.status === 404) { setError(j.error || 'Dit rapport bestaat niet (meer).'); return; }
+        if (!r.ok) throw new Error();
+        mislukt = 0;
+        setHapert(false);
         setScan(j);
         if (j.status === 'wacht' || j.status === 'bezig') {
           tries++;
           timer = setTimeout(load, tries < 40 ? 1500 : 5000);
         }
-      } catch (e) {
-        if (!stop) setError((e as Error).message);
+      } catch {
+        // Even geen verbinding of een storing bij ons: de scan loopt gewoon door, dus we blijven vragen.
+        if (stop) return;
+        setHapert(++mislukt > 1);
+        timer = setTimeout(load, Math.min(20000, 1500 * 2 ** mislukt));
       }
     }
     // Afgeronde rapporten komen al kant-en-klaar van de server; alleen lopende scans verversen.
@@ -79,14 +88,14 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false,
   }, [id, initial]);
 
   if (error) return <div className="wrap narrow page"><h1>Rapport niet gevonden</h1><p>{error}</p><ScanForm /></div>;
-  if (!scan) return <div className="wrap progress"><div className="spinner" /><p>Rapport laden…</p></div>;
+  if (!scan) return <div className="wrap progress"><div className="spinner" /><p>{hapert ? HAPERT : 'Rapport laden…'}</p></div>;
 
   if (scan.status === 'wacht' || scan.status === 'bezig') {
     return (
       <div className="wrap narrow progress" aria-live="polite">
         <div className="spinner" />
         <h1 style={{ fontSize: '1.8rem' }}>We bekijken {scan.hostnaam}</h1>
-        <p>{scan.status === 'wacht'
+        <p>{hapert ? HAPERT : scan.status === 'wacht'
           ? (scan.voor_jou > 0 ? `Er ${scan.voor_jou === 1 ? 'is nog 1 scan' : `zijn nog ${scan.voor_jou} scans`} voor je. Even geduld…` : 'De scanner wordt gestart. Dat kan soms een minuutje duren…')
           : `${scan.huidige_stap || 'Bezig'}…`}</p>
         <p className="form-note">Je kunt deze pagina open laten staan. De uitslag verschijnt vanzelf.</p>
@@ -123,7 +132,10 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false,
     (top.length ? top : oplosbaar).map((t) => `- ${t.titel}${t.oplossing ? `\n  Wat er moet gebeuren: ${t.oplossing}` : ''}`).join('\n') || '- Er zijn geen belangrijke punten gevonden.'
   }\n\nHet volledige rapport met uitleg per punt:\n${link}\n\nKun je me laten weten wat het kost en wanneer het klaar kan zijn?\n\nGroet,\n`;
   const mail = `mailto:?subject=${encodeURIComponent(`Veiligheidsrapport ${scan.hostnaam}`)}&body=${encodeURIComponent(bericht)}`;
-  const kopieer = (tekst: string, wat: 'link' | 'bericht') => { navigator.clipboard?.writeText(tekst).then(() => setCopied(wat)).catch(() => setToonBericht(true)); };
+  const kopieer = (tekst: string, wat: 'link' | 'bericht') => {
+    // Zonder klembord (oude browser, of niet toegestaan) laten we de tekst zien, dan kan iemand hem zelf kopiëren.
+    (navigator.clipboard ? navigator.clipboard.writeText(tekst) : Promise.reject()).then(() => setCopied(wat), () => { setCopied('fout'); setToonBericht(true); });
+  };
   const printen = () => {
     document.querySelectorAll('details.finding').forEach((d) => d.setAttribute('open', ''));
     window.print();
@@ -185,7 +197,7 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false,
       </div>
       {toonBericht && (
         <div className="bericht no-print">
-          <label htmlFor="bericht-tekst"><strong>Je bericht</strong> (al gekopieerd; plak het in je mail, WhatsApp of e-mailprogramma)</label>
+          <label htmlFor="bericht-tekst"><strong>Je bericht</strong> {copied === 'fout' ? 'Kopiëren lukte niet. Selecteer de tekst en kopieer hem zelf. De link naar je rapport staat erin.' : 'Plak het in je mail of in WhatsApp.'}</label>
           <textarea id="bericht-tekst" readOnly rows={10} value={bericht} onFocus={(e) => e.currentTarget.select()} />
         </div>
       )}
@@ -213,7 +225,7 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false,
           <h2>{g.titel}</h2>
           {g.items.map((f) => f.ok ? (
             <div key={f.sleutel} className="finding is-ok">
-              <div className="summary-row" style={{ display: 'flex', gap: 12, padding: '14px 16px' }}>
+              <div className="summary-row">
                 <span className="ico ico-ok" aria-hidden="true">{ICO.ok}</span>
                 <span className="ttl">{f.titel}{f.detail ? <span className="form-note" style={{ display: 'block', margin: 0 }}>{f.detail}</span> : null}</span>
                 <span className="tag">In orde</span>
@@ -228,9 +240,9 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false,
                 <span className="tag">{f.regelt ? `Regelt ${f.regelt}` : ERNST_LABEL[f.ernst]}</span>
               </summary>
               <div className="body">
-                <h4>Waarom is dit belangrijk?</h4>
+                <h3>Waarom is dit belangrijk?</h3>
                 <p>{f.uitleg}</p>
-                <h4>Wat kun je doen?</h4>
+                <h3>Wat kun je doen?</h3>
                 <p>{f.oplossing}</p>
                 {(() => { const l = leesMeer(f.sleutel); return l ? <p><Link href={l[1]}>Lees meer: {l[2]}</Link></p> : null; })()}
                 {f.detail && <div className="detail">{f.detail}</div>}

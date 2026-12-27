@@ -34,10 +34,10 @@ function Punt({ f, host, r, websiteId, gedaan }: { f: Bevinding; host: string; r
         <p>{f.uitleg}</p>
         {f.detail && <div className="detail">{f.detail}</div>}
         <Lekken f={f} />
-        <h4>{f.regelt ? 'Wat kun je doen?' : 'Zo los je het op'}</h4>
+        <h3>{f.regelt ? 'Wat kun je doen?' : 'Zo los je het op'}</h3>
         {plan.vooraf && <p className="kl-vooraf">{plan.vooraf}</p>}
         {f.regelt ? <p>{plan.stappen[0]}</p> : <ol className="kl-stappen">{plan.stappen.map((s, i) => <li key={i}>{s}</li>)}</ol>}
-        {!f.regelt && <h4>Is het gelukt?</h4>}
+        {!f.regelt && <h3>Is het gelukt?</h3>}
         <p>{plan.controle}</p>
         {!f.regelt && (
           <div className="kl-punt-voet no-print">

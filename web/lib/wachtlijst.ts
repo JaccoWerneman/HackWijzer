@@ -1,7 +1,7 @@
 import 'server-only';
 import { db } from '@/lib/db';
 import { newToken } from '@/lib/beheer/crypto';
-import { mailAan, stuurMail } from '@/lib/mail';
+import { MAIL_LAAG, mailAan, mailRuimte, stuurMail } from '@/lib/mail';
 import { maakMail } from '@/lib/mailopmaak';
 import { SITE } from '@/lib/site';
 
@@ -35,7 +35,7 @@ export async function meldAanWachtlijst({ email, host, scanId, interesse, ipHash
       count(*) filter (where ip_hash = ${ipHash})::int as dag, count(*)::int as samen
     from hackwijzer.audit_log where actie = 'wachtlijst' and tijdstip > now() - interval '1 day'`;
   if (uur >= PER_UUR || dag >= PER_DAG_PER_IP) return { fout: 'Je hebt je al een paar keer aangemeld. Probeer het later nog eens.', status: 429 };
-  if (bevestigen && samen >= PER_DAG) return { fout: `Er zijn vandaag te veel aanmeldingen. Probeer het morgen opnieuw, of mail ons op ${SITE.email}.`, status: 429 };
+  if (bevestigen && (samen >= PER_DAG || !(await mailRuimte(MAIL_LAAG)))) return { fout: `Er zijn vandaag te veel aanmeldingen. Probeer het morgen opnieuw, of mail ons op ${SITE.email}.`, status: 429 };
   await sql`insert into hackwijzer.audit_log (actor, actie, doel, ip_hash) values ('bezoeker', 'wachtlijst', ${host}, ${ipHash})`;
 
   if (!bevestigen) {

@@ -3,7 +3,7 @@ import { db } from '@/lib/db';
 import { HERCONTROLE_DAGEN } from '@/lib/aanbod';
 import { magBestellen } from '@/app/bestellen/mag';
 import { bewakingVan, instellingenVan } from '@/lib/klant/bewaking';
-import { toegangTot } from '@/lib/klant/winkel';
+import { BEWIJS_UITSTEL_DAGEN, toegangTot } from '@/lib/klant/winkel';
 import { bewijsAction } from '../../actions';
 import { CheckKnop, Kopieer, Voortgang, WeghalenForm } from '../../forms';
 import { Bewaking } from './Bewaking';
@@ -14,12 +14,13 @@ export const dynamic = 'force-dynamic';
 
 const datum = (d: Date | string) => new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Amsterdam' });
 
-function Bewijs({ w }: { w: Record<string, string> }) {
+function Bewijs({ w, weg }: { w: Record<string, string>; weg?: boolean }) {
   const domein = w.hostnaam.replace(/^www\./, '');
   const tag = `<meta name="hackwijzer-bewijs" content="${w.bewijs_code}">`;
   return (
     <section className="kl-bewijs">
-      <h2>Laat zien dat {w.hostnaam} van jou is</h2>
+      <h2>{weg ? 'Zet je code terug' : `Laat zien dat ${w.hostnaam} van jou is`}</h2>
+      {weg && <p>{w.bewijs_weg_op ? <>We vinden je code niet meer op {w.hostnaam}. Tot {datum(new Date(+new Date(w.bewijs_weg_op) + BEWIJS_UITSTEL_DAGEN * 86400e3))} bewaken we gewoon door. Zet hem voor die tijd terug, anders stopt de bewaking.</> : <>We vinden je code niet meer op {w.hostnaam}. De bewaking staat daarom stil. Zet hem terug, dan gaat de bewaking meteen weer aan.</>}</p>}
       <p>De volledige check kijkt dieper dan een gewone bezoeker. Daarom draait hij alleen voor de eigenaar. Kies één van deze drie manieren. Laat de code daarna staan, want we kijken er voor elke check opnieuw naar.</p>
       <div className="kl-code"><code>{w.bewijs_code}</code><Kopieer tekst={w.bewijs_code} label="Kopieer code" /></div>
       <details open name="bewijs"><summary>Met een regel in je website</summary>
@@ -69,7 +70,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               {kanBestellen ? <Link href={bestel}>{rapport ? 'Bekijk bewaking' : 'Bestel de volledige check'}</Link> : 'Bestellen kan binnenkort.'}{' '}
               {!rapport && <Link href="/#scan">Doe eerst een gratis scan</Link>}</p>
           </div>
-        ) : w.bewijs_status !== 'goed' ? <Bewijs w={w as unknown as Record<string, string>} />
+        ) : w.bewijs_status !== 'goed' || w.bewijs_weg_op ? <Bewijs w={w as unknown as Record<string, string>} weg={Boolean(w.bewijs_weg_op || w.bewijs_gestopt_op)} />
         : (
           <div className="kl-start">
             {laatste?.status === 'mislukt' && <div className="notice warn"><p><strong>De laatste check lukte niet.</strong> {laatste.fout}</p></div>}
@@ -81,6 +82,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       {oud && <div className="notice"><p>Je bekijkt een ouder rapport. <Link href={`/account/website/${id}`}>Ga naar het nieuwste</Link></p></div>}
       {toegang.proef && <div className="notice"><p>Je hebt een maand gratis bewaking, tot {datum(toegang.tot!)}. Daarna stopt die vanzelf.{kanBestellen && <> <Link href={`${bestel}&product=maand`}>Ga door met bewaking</Link></>}</p></div>}
+      {toegang.bijnaOm && <div className="notice"><p>Je bewaking loopt tot {datum(toegang.tot!)} en stopt daarna vanzelf.{kanBestellen && <> <Link href={`${bestel}&product=jaar`}>Bestel een nieuw jaar</Link></>}</p></div>}
       {w.bewijs_status === 'goed' && <Bewaking {...bewaking} />}
       {rapport && huis.bureau && <p className="no-print"><Link href={`/account/website/${id}/klantrapport?check=${checkId}`} className="btn btn-ghost">Rapport voor je klant</Link></p>}
       {rapport && checkId && <Rapport websiteId={id} host={w.hostnaam} r={rapport} checkId={checkId} gedaan={taken.map((t) => t.sleutel as string)} />}
@@ -95,7 +97,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         </ul>
       </>}
 
-      <details className="kl-weg no-print"><summary>Website uit mijn account halen</summary><WeghalenForm id={id} hostnaam={w.hostnaam} /></details>
+      <details className="kl-weg no-print"><summary>Website uit mijn account halen</summary><WeghalenForm id={id} hostnaam={w.hostnaam} betaaldTot={toegang.via === 'abonnement' && !toegang.proef ? datum(toegang.tot!) : null} /></details>
     </div>
   );
 }

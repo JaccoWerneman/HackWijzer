@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="site-head">
           <div className="wrap">
             <Link href="/" className="logo" aria-label="Hackwijzer, naar de startpagina"><Logo /></Link>
-            <nav className="nav" aria-label="Hoofdmenu">
+            <nav className={`nav${verkoopAan() ? '' : ' geen-verkoop'}`} aria-label="Hoofdmenu">
               <Link href="/">Gratis scan</Link>
               <Link href="/artikelen" className="hide-xs">Artikelen</Link>
               <Link href="/over" className="hide-sm">Over</Link>
@@ -61,7 +61,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <li><Link href="/veelgestelde-vragen">Veelgestelde vragen</Link></li>
                   <li><Link href="/is-deze-website-te-vertrouwen">Is een website te vertrouwen?</Link></li>
                   <li><Link href="/contact">Contact</Link></li>
-                  {verkoopAan() && <><li><Link href="/account">Mijn account</Link></li><li><Link href="/herroepen">Aankoop ongedaan maken</Link></li></>}
+                  <li><Link href="/account" prefetch={false}>Mijn account</Link></li>
+                  {verkoopAan() && <li><Link href="/herroepen">Aankoop ongedaan maken</Link></li>}
                   <li><Link href="/privacy">Privacyverklaring</Link></li>
                   <li><Link href="/voorwaarden">Voorwaarden en disclaimer</Link></li>
                 </ul>

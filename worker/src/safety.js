@@ -23,21 +23,25 @@ export function isBlockedIp(ip) {
     });
   }
   if (net.isIPv6(ip)) {
-    const x = ip.toLowerCase();
-    if (x === '::' || x === '::1') return true;
-    const mapped = x.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-    if (mapped) return isBlockedIp(mapped[1]);
-    if (/^(fc|fd)/.test(x)) return true; // unique local
-    if (/^fe[89ab]/.test(x)) return true; // link-local
-    if (/^ff/.test(x)) return true; // multicast
-    if (x.startsWith('2001:db8')) return true; // documentatie
-    if (x.startsWith('64:ff9b')) return true; // NAT64
-    return false;
+    let x;
+    try { x = new URL(`http://[${ip}]/`).hostname.slice(1, -1); } catch { return true; } // altijd dezelfde schrijfwijze
+    const mapped = x.match(/^::ffff:([0-9a-f]+):([0-9a-f]+)$/);
+    if (mapped) {
+      const [a, b] = mapped.slice(1).map((d) => parseInt(d, 16));
+      return isBlockedIp(`${a >> 8}.${a & 255}.${b >> 8}.${b & 255}`);
+    }
+    // Alleen 2000::/3 is openbaar internet. Alles daarbuiten (intern, multicast, NAT64) weigeren we, en hierbinnen
+    // ook de reeksen waar een ander adres in verstopt zit (Teredo, 6to4) of die voor documentatie zijn.
+    const [g1, g2] = x.split(':').map((d) => parseInt(d || '0', 16));
+    if (g1 < 0x2000 || g1 > 0x3fff) return true;
+    return (g1 === 0x2001 && (g2 < 0x200 || g2 === 0xdb8)) || g1 === 0x2002 || (g1 === 0x3fff && g2 < 0x1000);
   }
   return true;
 }
 
 const HOST_RE = /^(?=.{1,253}$)(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))*\.[a-z]{2,63}$/;
+
+const GEEN_ADRES = 'Dit lijkt geen volledig webadres. Vul het in met .nl of .com erachter, bijvoorbeeld jouwbedrijf.nl.';
 
 // Maakt van wat iemand intypt een nette hostnaam, of gooit een fout met Nederlandse uitleg.
 export function normalizeHost(input) {
@@ -45,13 +49,13 @@ export function normalizeHost(input) {
   if (!s) throw new UserError('Vul een webadres in, bijvoorbeeld jouwbedrijf.nl.');
   if (!/^[a-z][a-z0-9+.-]*:\/\//.test(s)) s = 'https://' + s;
   let u;
-  try { u = new URL(s); } catch { throw new UserError('Dit lijkt geen geldig webadres.'); }
+  try { u = new URL(s); } catch { throw new UserError(GEEN_ADRES); }
   if (!['http:', 'https:'].includes(u.protocol)) throw new UserError('Alleen websites (http of https) kunnen we controleren.');
   if (u.port && !['80', '443'].includes(u.port)) throw new UserError('We controleren alleen websites op de gewone poorten.');
   const host = u.hostname.replace(/\.$/, '');
   if (net.isIP(host) || host.startsWith('[')) throw new UserError('Vul een domeinnaam in, geen IP-adres.');
-  if (!HOST_RE.test(host)) throw new UserError('Dit lijkt geen geldig webadres.');
-  if (/(^|\.)hackwijzer\.nl$/.test(host)) throw new UserError('Hackwijzer controleert zichzelf niet via deze scan.');
+  if (!HOST_RE.test(host)) throw new UserError(GEEN_ADRES);
+  if (/(^|\.)hackwijzer\.nl$/.test(host)) throw new UserError('Onszelf een cijfer geven zou niet eerlijk zijn. Controleer hackwijzer.nl op Internet.nl, een onafhankelijke test.');
   if (/\.(local|internal|lan|home|corp|localhost|onion)$/.test(host)) throw new UserError('Dit adres is niet openbaar bereikbaar.');
   return host;
 }

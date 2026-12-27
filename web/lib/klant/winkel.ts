@@ -1,5 +1,7 @@
 import 'server-only';
 import { randomBytes } from 'node:crypto';
+import type { ISql } from 'postgres';
+import { geblokkeerdSql } from '@/lib/blokkade';
 import { db } from '@/lib/db';
 import { AANBOD, HERCONTROLE_DAGEN, PROEF_CHECK_NA_DAGEN, type Product } from '@/lib/aanbod';
 import { stuurMail } from '@/lib/mail';
@@ -11,17 +13,22 @@ import { maakInloglink } from './sessie';
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const BEDENKTIJD_DAGEN = 14;
 const CHECKS_PER_DAG = 6;
+/** Zo lang bewaken we door als het bewijs weg is. Zelfde getal als UITSTEL_DAGEN in worker/src/klantwerk.js. */
+export const BEWIJS_UITSTEL_DAGEN = 7;
+
+/** De gewone verbinding, of een transactie. */
+type Sql = ISql<{}>;
 
 const nieuweCode = () => 'hw-' + Array.from(randomBytes(24), (b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
 
 export async function geblokkeerd(host: string) {
-  const [b] = await db()`select 1 from hackwijzer.blocklist where hostnaam in (${host}, ${host.replace(/^www\./, '')})`;
-  return Boolean(b);
+  const sql = db();
+  const [b] = await sql`select ${geblokkeerdSql(sql, host)} as ja`;
+  return b.ja as boolean;
 }
 
 /** Zoekt of maakt de website in het account. */
-export async function websiteVoor(klantId: string, host: string): Promise<string> {
-  const sql = db();
+export async function websiteVoor(klantId: string, host: string, sql: Sql = db()): Promise<string> {
   await sql`insert into hackwijzer.websites (klant_id, hostnaam, bewijs_code) values (${klantId}, ${host}, ${nieuweCode()}) on conflict (klant_id, hostnaam) do nothing`;
   const [w] = await sql`select id from hackwijzer.websites where klant_id = ${klantId} and hostnaam = ${host}`;
   return w.id;
@@ -41,6 +48,60 @@ export async function maakBestelling(klantId: string, host: string, product: Pro
   return { id: b.id as string, nummer: Number(b.nummer) };
 }
 
+/** De volgende betaalde periode. Loopt er al bewaking, dan begint hij pas als die voorbij is. */
+async function nieuwePeriode(sql: Sql, websiteId: string, product: Product): Promise<{ van: Date; tot: Date }> {
+  await sql`select 1 from hackwijzer.websites where id = ${websiteId} for update`; // nooit twee betalingen tegelijk
+  const duur = product === 'jaar' ? '1 year' : '1 month';
+  const [p] = await sql`select van, van + ${duur}::interval as tot from (select greatest(now(), max(loopt_tot)) as van
+    from hackwijzer.abonnementen where website_id = ${websiteId} and status in ('actief', 'opgezegd')) x`;
+  return p as unknown as { van: Date; tot: Date };
+}
+
+/**
+ * Haalt alleen weg wat de klant met deze bestelling kocht en nog niet gebruikte. Was er al bewaking betaald, of liep de
+ * gratis maand nog, dan gaat die gewoon verder.
+ */
+async function trekPeriodeAf(sql: Sql, id: string) {
+  const [b] = await sql`select website_id, periode_van, periode_tot, greatest(periode_van, now()) as rest_van, periode_tot > now() as over from hackwijzer.bestellingen where id = ${id}`;
+  if (!b?.periode_tot || !b.website_id) {
+    await sql`update hackwijzer.abonnementen set status = 'gestopt', opgezegd_op = coalesce(opgezegd_op, now()) where bestelling_id = ${id} and status <> 'gestopt'`;
+    return;
+  }
+  if (!b.over) return;
+  const rest = sql`(${b.periode_tot}::timestamptz - ${b.rest_van}::timestamptz)`;
+  // Een periode die hierna zou komen, begint nu eerder.
+  await sql`update hackwijzer.bestellingen set periode_van = periode_van - ${rest}, periode_tot = periode_tot - ${rest}
+    where website_id = ${b.website_id} and id <> ${id} and periode_van >= ${b.periode_tot}`;
+  const [a] = await sql`update hackwijzer.abonnementen set loopt_tot = loopt_tot - ${rest}, einde_gemaild_op = null
+    where website_id = ${b.website_id} and status in ('actief', 'opgezegd') returning id, loopt_tot > now() + interval '1 minute' as loopt`;
+  if (!a) return;
+  if (!a.loopt) {
+    await sql`update hackwijzer.abonnementen set status = 'gestopt', opgezegd_op = coalesce(opgezegd_op, now()) where id = ${a.id}`;
+    return;
+  }
+  // Waar hoort de tijd bij die overblijft? Bij een eerdere bestelling, of bij de gratis maand.
+  const [vorige] = await sql`select id, product from hackwijzer.bestellingen where website_id = ${b.website_id} and id <> ${id}
+    and status = 'betaald' and herroepen_op is null and periode_tot > now() order by periode_tot desc limit 1`;
+  if (vorige) {
+    // Een maandabonnement eindigt met de maand die al betaald is. Zo schrijven we na het ongedaan maken niets meer af.
+    await sql`update hackwijzer.abonnementen set bestelling_id = ${vorige.id}, product = ${vorige.product}, elke_dagen = ${AANBOD[vorige.product as Product].elkeDagen}, proef = false,
+      status = ${vorige.product === 'maand' ? 'opgezegd' : 'actief'}, opgezegd_op = case when ${vorige.product === 'maand'} then coalesce(opgezegd_op, now()) end where id = ${a.id}`;
+    return;
+  }
+  const [check] = await sql`select id from hackwijzer.bestellingen where website_id = ${b.website_id} and product = 'eenmalig' and status = 'betaald' and herroepen_op is null
+    order by betaald_op desc limit 1`;
+  await sql`update hackwijzer.abonnementen set bestelling_id = ${check?.id ?? null}, product = 'maand', elke_dagen = ${AANBOD.maand.elkeDagen}, proef = true, status = 'actief', opgezegd_op = null where id = ${a.id}`;
+}
+
+/** Betaald, maar het account is intussen weg. Bewaar de betaling en laat de storingsmail (lib/storing.ts) Beheer waarschuwen. */
+async function betaaldZonderAccount(sql: Sql, id: string, betaalRef: string | null) {
+  const [b] = await sql`update hackwijzer.bestellingen set status = 'betaald', betaald_op = now(), betaal_ref = ${betaalRef}
+    where id = ${id} and status = 'open' and klant_id is null returning nummer`;
+  if (!b) return;
+  await sql`insert into hackwijzer.audit_log (actor, actie, doel) values ('betaling', 'bestelling.zonder_account', ${String(b.nummer)})`;
+  console.error(`bestelling ${b.nummer}: betaald, maar het account bestaat niet meer`);
+}
+
 /**
  * Zet een bestelling op betaald en geeft de klant toegang. De betaalprovider roept dit straks aan;
  * tot die tijd kan het met de hand op /admin. Twee keer aanroepen heeft geen effect.
@@ -48,21 +109,26 @@ export async function maakBestelling(klantId: string, host: string, product: Pro
 export async function activeerBestelling(id: string, betaalRef: string | null) {
   const metProef = await uitbreidingAan();
   const klant = await db().begin(async (sql) => {
+    // De klant kan de website tussen bestellen en betalen uit het account hebben gehaald. Dan zetten we hem terug.
+    const [los] = await sql`select klant_id, hostnaam from hackwijzer.bestellingen where id = ${id} and status = 'open' and klant_id is not null and website_id is null for update`;
+    if (los) await sql`update hackwijzer.bestellingen set website_id = ${await websiteVoor(los.klant_id, los.hostnaam, sql)} where id = ${id}`;
     const [b] = await sql`update hackwijzer.bestellingen set status = 'betaald', betaald_op = now(), betaal_ref = ${betaalRef}
       where id = ${id} and status = 'open' and klant_id is not null and website_id is not null returning *`;
-    if (!b) return null;
+    if (!b) { await betaaldZonderAccount(sql, id, betaalRef); return null; }
     const p = AANBOD[b.product as Product];
     if (p.elkeDagen) {
-      const duur = b.product === 'jaar' ? '1 year' : '1 month';
+      const { van, tot } = await nieuwePeriode(sql, b.website_id, b.product);
+      await sql`update hackwijzer.bestellingen set periode_van = ${van}, periode_tot = ${tot} where id = ${b.id}`;
       // Loopt er al een abonnement op deze website, dan telt de nieuwe periode erbij op.
       await sql`insert into hackwijzer.abonnementen (klant_id, website_id, bestelling_id, product, elke_dagen, loopt_tot)
-        values (${b.klant_id}, ${b.website_id}, ${b.id}, ${b.product}, ${p.elkeDagen}, now() + ${duur}::interval)
+        values (${b.klant_id}, ${b.website_id}, ${b.id}, ${b.product}, ${p.elkeDagen}, ${tot})
         on conflict (website_id) where status in ('actief', 'opgezegd') do update set
           bestelling_id = excluded.bestelling_id, product = excluded.product, status = 'actief', opgezegd_op = null,
           elke_dagen = least(hackwijzer.abonnementen.elke_dagen, excluded.elke_dagen),
-          loopt_tot = greatest(hackwijzer.abonnementen.loopt_tot, now()) + ${duur}::interval`;
+          loopt_tot = excluded.loopt_tot`;
       // Gaat iemand door na de gratis maand, dan is het vanaf nu een gewoon abonnement.
       if (metProef) {
+        await sql`update hackwijzer.abonnementen set einde_gemaild_op = null where website_id = ${b.website_id} and status = 'actief'`;
         await sql`update hackwijzer.abonnementen set proef = false, volgende_check_op = least(volgende_check_op, now() + make_interval(days => elke_dagen))
           where website_id = ${b.website_id} and status = 'actief' and proef`;
       }
@@ -99,21 +165,23 @@ export async function verlengAbonnement(bestellingId: string, betaalRef: string)
     const [n] = await sql`insert into hackwijzer.bestellingen (klant_id, website_id, hostnaam, product, bedrag_cent, status, betaal_ref, betaald_op)
       select b.klant_id, b.website_id, b.hostnaam, b.product, b.bedrag_cent, 'betaald', ${betaalRef}, now()
         from hackwijzer.bestellingen b join hackwijzer.abonnementen a on a.bestelling_id = b.id and a.status = 'actief'
-       where b.id = ${bestellingId} and b.product = 'maand' on conflict (betaal_ref) do nothing returning id`;
+       where b.id = ${bestellingId} and b.product = 'maand' on conflict (betaal_ref) do nothing returning id, website_id`;
     if (!n) return false;
-    await sql`update hackwijzer.abonnementen set loopt_tot = greatest(loopt_tot, now()) + interval '1 month' where bestelling_id = ${bestellingId} and status = 'actief'`;
+    const { van, tot } = await nieuwePeriode(sql, n.website_id, 'maand');
+    await sql`update hackwijzer.bestellingen set periode_van = ${van}, periode_tot = ${tot} where id = ${n.id}`;
+    await sql`update hackwijzer.abonnementen set loopt_tot = ${tot} where bestelling_id = ${bestellingId} and status = 'actief'`;
     return true;
   });
 }
 
-/** De klant maakt de aankoop ongedaan. Toegang stopt meteen; terugbetalen doet de beheerder. */
+/** De klant maakt de aankoop ongedaan. Wat hij hiermee kocht, stopt meteen; terugbetalen doet de beheerder. */
 export async function herroep(waar: { nummer: number; email: string }) {
   const b = await db().begin(async (sql) => {
     const [r] = await sql`update hackwijzer.bestellingen b set herroepen_op = now() from hackwijzer.klanten k
       where b.nummer = ${waar.nummer} and k.id = b.klant_id and lower(k.email) = ${waar.email.toLowerCase()} and b.status = 'betaald'
         and b.herroepen_op is null and b.betaald_op > now() - make_interval(days => ${BEDENKTIJD_DAGEN}) returning b.id, b.nummer, b.hostnaam, k.email`;
     if (!r) return null;
-    await sql`update hackwijzer.abonnementen set status = 'gestopt', opgezegd_op = now() where bestelling_id = ${r.id}`;
+    await trekPeriodeAf(sql, r.id);
     await sql`insert into hackwijzer.audit_log (actor, actie, doel) values ('klant', 'klant.herroepen', ${String(r.nummer)})`;
     return r;
   });
@@ -134,19 +202,22 @@ export async function herroep(waar: { nummer: number; email: string }) {
 /** Terugbetaald (door de beheerder of de betaalprovider). */
 export async function trekBestellingIn(id: string) {
   return db().begin(async (sql) => {
-    const [b] = await sql`update hackwijzer.bestellingen set status = 'terugbetaald' where id = ${id} and status = 'betaald' returning nummer, hostnaam`;
+    const [b] = await sql`update hackwijzer.bestellingen set status = 'terugbetaald' where id = ${id} and status = 'betaald' returning nummer, hostnaam, herroepen_op`;
     if (!b) return null;
-    await sql`update hackwijzer.abonnementen set status = 'gestopt', opgezegd_op = coalesce(opgezegd_op, now()) where bestelling_id = ${id}`;
+    if (!b.herroepen_op) await trekPeriodeAf(sql, id); // na ongedaan maken is dat al gebeurd
     return b;
   });
 }
 
-export type Toegang = { mag: boolean; tot: Date | null; via: 'abonnement' | 'eenmalig' | null; bestellingId: string | null; /** de gratis eerste maand */ proef: boolean };
+/** Een jaar bewaking stopt vanzelf. In de laatste dertig dagen kan de klant er een nieuw jaar achteraan bestellen. */
+export const BIJNA_OM = (sql: Sql) => sql`(a.product = 'jaar' and a.loopt_tot < now() + interval '30 days')`;
+
+export type Toegang = { mag: boolean; tot: Date | null; via: 'abonnement' | 'eenmalig' | null; bestellingId: string | null; /** de gratis eerste maand */ proef: boolean; /** een jaar dat binnen dertig dagen stopt */ bijnaOm?: boolean };
 
 export async function toegangTot(websiteId: string): Promise<Toegang> {
   const sql = db();
-  const [a] = await sql`select * from hackwijzer.abonnementen where website_id = ${websiteId} and status in ('actief', 'opgezegd') and loopt_tot > now()`;
-  if (a) return { mag: true, tot: a.loopt_tot, via: 'abonnement', bestellingId: null, proef: a.proef === true };
+  const [a] = await sql`select *, ${BIJNA_OM(sql)} as bijna_om from hackwijzer.abonnementen a where website_id = ${websiteId} and status in ('actief', 'opgezegd') and loopt_tot > now()`;
+  if (a) return { mag: true, tot: a.loopt_tot, via: 'abonnement', bestellingId: null, proef: a.proef === true, bijnaOm: a.bijna_om };
   const [b] = await sql`select id, toegang_tot from hackwijzer.bestellingen where website_id = ${websiteId} and product = 'eenmalig' and status = 'betaald'
       and herroepen_op is null and (toegang_tot is null or toegang_tot > now()) order by toegang_tot nulls last limit 1`;
   return b ? { mag: true, tot: b.toegang_tot, via: 'eenmalig', bestellingId: b.id, proef: false } : { mag: false, tot: null, via: null, bestellingId: null, proef: false };
