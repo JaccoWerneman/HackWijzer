@@ -1,3 +1,4 @@
+import { geblokkeerdSql } from '@/lib/blokkade';
 import { db } from '@/lib/db';
 import { bewakingAan, uitbreidingAan } from '@/lib/klant/bewaking';
 
@@ -6,7 +7,7 @@ const dag = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'short', timeZone: 'Eu
 const UUR = 3600e3;
 
 type Site = {
-  id: string; hostnaam: string; email: string; klant_id: string; mails: boolean; bewijs_status: string; geblokkeerd: boolean;
+  id: string; hostnaam: string; email: string; klant_id: string; mails: boolean; bewijs_status: string; gestopt: boolean; geblokkeerd: boolean;
   product: string; status: string; proef: boolean; test: boolean; loopt_tot: Date; volgende_check_op: Date;
   online: boolean | null; fouten: number | null; volgende_online_op: Date | null; stuk_sinds: Date | null;
   lekken_op: Date | null; hack_op: Date | null; google_op: Date | null; nepsite_op: Date | null;
@@ -20,14 +21,14 @@ function laatstOnline(s: Site) {
 }
 
 /** Waarom kijken we niet naar deze site, terwijl er wel een abonnement loopt? */
-const reden = (s: Site) => (s.geblokkeerd ? 'Staat op de blokkeerlijst' : s.bewijs_status !== 'goed' ? 'De klant heeft het eigendom nog niet bewezen' : null);
+const reden = (s: Site) => (s.geblokkeerd ? 'Staat op de blokkeerlijst' : s.gestopt ? 'De code van de klant is weg, ook na een week uitstel' : s.bewijs_status !== 'goed' ? 'De klant heeft het eigendom nog niet bewezen' : null);
 
 export async function Bewaking() {
   if (!(await bewakingAan()) || !(await uitbreidingAan())) return <p>De bewaking staat nog niet in de database. Draai eerst <code>db/007_bewaking.sql</code> en <code>db/008_uitbreiding.sql</code>.</p>;
   const sql = db();
   const [sites, open] = await Promise.all([
-    sql<Site[]>`select w.id, w.hostnaam, w.bewijs_status, k.id as klant_id, k.email, coalesce(i.waarschuwingen, true) as mails,
-        exists (select 1 from hackwijzer.blocklist x where x.hostnaam in (w.hostnaam, regexp_replace(w.hostnaam, '^www\\.', ''))) as geblokkeerd,
+    sql<Site[]>`select w.id, w.hostnaam, w.bewijs_status, w.bewijs_gestopt_op is not null as gestopt, k.id as klant_id, k.email, coalesce(i.waarschuwingen, true) as mails,
+        ${geblokkeerdSql(sql, sql`w.hostnaam`)} as geblokkeerd,
         a.product, a.status, a.proef, a.loopt_tot, a.volgende_check_op, a.bestelling_id is null or coalesce(to_jsonb(o)->>'test', 'false') = 'true' as test,
         b.online, b.fouten, b.volgende_online_op, b.stuk_sinds, b.lekken_op, b.hack_op, b.google_op, b.nepsite_op
       from hackwijzer.abonnementen a join hackwijzer.websites w on w.id = a.website_id join hackwijzer.klanten k on k.id = w.klant_id

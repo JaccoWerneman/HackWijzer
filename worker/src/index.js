@@ -5,7 +5,9 @@ import os from 'node:os';
 import postgres from 'postgres';
 import { inDraad } from './draad.js';
 import { bewakingsronde } from './bewaking.js';
+import { geblokkeerd } from './blokkade.js';
 import { herscanRonde, ruimHerscansOp } from './herscan.js';
+import { BEWIJS_WEG, bewijsGoed, bewijsWegBijCheck, loopBewijzenNa, mailBewijs, planChecks, schuifNaEersteCheck, verwerkChecks } from './klantwerk.js';
 import { bijMailfout, bijVerzonden, checkMail, stuurMail } from './mail.js';
 import { UserError } from './safety.js';
 import { tel, waarschuwVerbruik } from './verbruik.js';
@@ -39,8 +41,7 @@ let lastPrune = 0;
 // Vlak voor de volledige check kijken we altijd opnieuw of het bewijs er nog staat.
 async function volledigeCheck(scan, onStep, signal) {
   onStep('Bewijs controleren dat de site van jou is');
-  const [w] = await sql`select w.*, exists(select 1 from hackwijzer.blocklist b
-      where b.hostnaam in (w.hostnaam, regexp_replace(w.hostnaam, '^www\\.', ''))) as geblokkeerd
+  const [w] = await sql`select w.*, ${geblokkeerd(sql, sql`w.hostnaam`)} as geblokkeerd
     from hackwijzer.websites w where w.id = ${scan.website_id} and w.hostnaam = ${scan.hostnaam}`;
   if (!w) throw new UserError('Deze website staat niet meer in een account.');
   if (w.geblokkeerd) throw new UserError('Deze website staat op de lijst met sites die we niet scannen.');
@@ -49,13 +50,19 @@ async function volledigeCheck(scan, onStep, signal) {
   const eigen = w.bewijs_status === 'goed' && w.bewijs_methode === 'beheer';
   const b = eigen ? { ok: true, methode: 'beheer' } : await controleerBewijs(w.hostnaam, w.bewijs_code, signal);
   if (!b.ok) {
-    if (!b.onzeker) await sql`update hackwijzer.websites set bewijs_status = 'mislukt', bewijs_melding = ${b.melding} where id = ${w.id}`;
-    throw new UserError(b.onzeker ? b.melding : 'Het bewijs dat deze website van jou is, staat er niet meer. Zet de code terug en probeer het opnieuw.');
+    if (!b.onzeker) await bewijsWegBijCheck(sql, w.id, b.melding);
+    throw new UserError(b.onzeker ? b.melding : BEWIJS_WEG);
   }
-  await sql`update hackwijzer.websites set bewijs_status = 'goed', bewijs_methode = ${b.methode}, bewijs_melding = null where id = ${w.id}`;
+  await bewijsGoed(sql, w.id, b.methode);
   const [vorige] = await sql`select resultaat from hackwijzer.scans
     where website_id = ${w.id} and type = 'diep' and status = 'klaar' and id <> ${scan.id} order by aangemaakt_op desc limit 1`;
   return inDraad('diep', { host: scan.hostnaam, vorige: vorige?.resultaat ?? null }, { maxMs: 8 * 60_000, onStep, signal });
+}
+
+async function gratisCheck(scan, onStep, signal) {
+  const [{ dicht }] = await sql`select ${geblokkeerd(sql, scan.hostnaam)} as dicht`;
+  if (dicht) throw new UserError('De eigenaar van deze website heeft gevraagd om niet gescand te worden.');
+  return inDraad('gratis', scan.hostnaam, { maxMs: 60_000, onStep, signal });
 }
 
 async function mailUitslag(scan, result) {
@@ -75,14 +82,14 @@ async function runOne(scan) {
     .then((r) => { if (!r.length) stop.abort(); }, () => {});
   const heartbeat = setInterval(() => bijwerken(null), 30_000);
   try {
-    const result = await (diep ? volledigeCheck(scan, bijwerken, stop.signal)
-      : inDraad('gratis', scan.hostnaam, { maxMs: 60_000, onStep: bijwerken, signal: stop.signal }));
+    const result = await (diep ? volledigeCheck : gratisCheck)(scan, bijwerken, stop.signal);
     const [af] = await sql`update hackwijzer.scans
       set status = 'klaar', cijfer = ${result.cijfer}, punten = ${result.punten},
           resultaat = ${sql.json(result)}, huidige_stap = null, klaar_op = now()
       where ${vanOns} returning id`;
     if (!af) { console.log(`geannuleerd ${scan.hostnaam}`); return; }
     console.log(`klaar ${scan.hostnaam} ${scan.type} ${result.cijfer} (${result.punten})`);
+    if (diep) await schuifNaEersteCheck(sql, scan).catch((e) => console.error('schuiven:', e.message));
     if (diep) await mailUitslag(scan, result).catch((e) => console.error('mail:', e.message));
   } catch (e) {
     const msg = e instanceof UserError ? e.message
@@ -103,12 +110,9 @@ async function controleerBewijzen() {
   if (bewijsBezig) return;
   bewijsBezig = true;
   try {
-    for (const w of await sql`select id, hostnaam, bewijs_code from hackwijzer.websites where bewijs_status = 'controleren' limit 5`) {
-      const b = await controleerBewijs(w.hostnaam, w.bewijs_code).catch((e) => ({ ok: false, melding: e instanceof UserError ? e.message : 'Er ging iets mis bij het controleren.' }));
-      await sql`update hackwijzer.websites set bewijs_status = ${b.ok ? 'goed' : 'mislukt'}, bewijs_methode = ${b.methode ?? null},
-          bewijs_melding = ${b.ok ? null : b.melding}, bewezen_op = case when ${b.ok} then coalesce(bewezen_op, now()) else bewezen_op end
-        where id = ${w.id} and bewijs_status = 'controleren'`;
-    }
+    await loopBewijzenNa(sql, (w) => controleerBewijs(w.hostnaam, w.bewijs_code)
+      .catch((e) => ({ ok: false, onzeker: true, melding: e instanceof UserError ? e.message : 'Er ging iets mis bij het controleren.' })));
+    await mailBewijs(sql);
   } finally { bewijsBezig = false; }
 }
 
@@ -121,15 +125,8 @@ async function klantWerk() {
     klantTabellen = true;
   }
   controleerBewijzen().catch((e) => console.error('bewijs:', e.message));
-  // Automatische controles van lopende abonnementen in de wachtrij zetten.
-  await sql`with aan_de_beurt as (
-      update hackwijzer.abonnementen a set volgende_check_op = now() + make_interval(days => a.elke_dagen)
-       from hackwijzer.websites w
-       where w.id = a.website_id and w.bewijs_status = 'goed' and a.status in ('actief', 'opgezegd')
-         and a.loopt_tot > now() and a.volgende_check_op <= now()
-      returning a.website_id, w.hostnaam)
-    insert into hackwijzer.scans (type, hostnaam, website_id, automatisch)
-    select 'diep', hostnaam, website_id, true from aan_de_beurt on conflict do nothing`;
+  await verwerkChecks(sql);
+  await planChecks(sql);
 }
 
 // Bewaking loopt los van de scans, zodat een trage website niemand ophoudt.
@@ -151,8 +148,12 @@ if (process.env.RENDER_EXTERNAL_URL) {
   setInterval(() => { if (bewaakt > 0) fetch(`${process.env.RENDER_EXTERNAL_URL}/health`, { signal: AbortSignal.timeout(10000) }).catch(() => {}); }, 10 * 60_000).unref();
 }
 
+// Er loopt nooit meer dan één ronde tegelijk. Komt er tussendoor een seintje, dan volgt er meteen nog één.
+let bezig = false, nogEens = false;
 async function poll() {
   pollTimer = null;
+  bezig = true;
+  nogEens = false;
   try {
     await hartslag();
     await klantWerk().catch((e) => console.error('klantwerk:', e.message));
@@ -174,8 +175,8 @@ async function poll() {
       const [k] = await sql`select 1 from information_schema.columns where table_schema = 'hackwijzer' and table_name = 'wachtlijst' and column_name = 'bevestigmail_op'`;
       if (k) await sql`delete from hackwijzer.wachtlijst where token is not null and bevestigd_op is null and aangemaakt_op < now() - interval '7 days'`;
       await ruimHerscansOp(sql);
-      if (bewaakt) await sql`delete from hackwijzer.meldingen where opgelost_op < now() - interval '1 year'`;
       if (klantTabellen) {
+        await sql`delete from hackwijzer.meldingen where opgelost_op < now() - interval '1 year'`;
         await sql`delete from hackwijzer.klant_inloglinks where verloopt_op < now() - interval '1 day'`;
         await sql`delete from hackwijzer.klant_sessies where verloopt_op < now()`;
         // Nooit betaalde bestellingen ruimen we na 30 dagen op, met het account als daar verder niets in zit.
@@ -187,17 +188,20 @@ async function poll() {
   } catch (e) {
     console.error('poll-fout:', e.message);
   }
-  schedule(3000);
+  bezig = false;
+  schedule(nogEens ? 0 : 3000);
 }
 
 function schedule(ms) {
+  if (bezig) { nogEens ||= ms === 0; return; }
   if (pollTimer) { if (ms > 0) return; clearTimeout(pollTimer); }
   pollTimer = setTimeout(poll, ms);
 }
 
+let laatstGewekt = 0; // /wake is openbaar, dus hooguit één keer per seconde
 http.createServer((req, res) => {
   if (req.url === '/wake' || req.url === '/health') {
-    if (req.url === '/wake') schedule(0);
+    if (req.url === '/wake' && Date.now() - laatstGewekt > 1000) { laatstGewekt = Date.now(); schedule(0); }
     res.writeHead(200, { 'content-type': 'application/json' });
     return res.end(JSON.stringify({ ok: true, running }));
   }

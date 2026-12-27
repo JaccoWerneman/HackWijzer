@@ -1,6 +1,7 @@
 // Gratis maandelijkse herscan (db/013_herscan.sql). Bezoekers melden zich aan onder hun rapport (web/lib/herscan.ts).
 // Alleen de gewone gratis scan, en alleen een mail als het cijfer verandert.
-import { herscanMail, mailAan, stuurMail } from './mail.js';
+import { geblokkeerd } from './blokkade.js';
+import { adresFout, herscanMail, mailAan, stuurMail } from './mail.js';
 
 const PER_RONDE = 10; // websites tegelijk in de wachtrij, zodat hij niet volloopt
 const TUSSENTIJD = 15_000;
@@ -20,7 +21,7 @@ export async function zetKlaar(sql) {
   await sql`with beurt as (
       select h.hostnaam from hackwijzer.herscans h
        where h.status = 'actief' and h.volgende_op <= now() and h.scan_id is null
-         and not exists (select 1 from hackwijzer.blocklist b where b.hostnaam in (h.hostnaam, regexp_replace(h.hostnaam, '^www\\.', '')))
+         and not ${geblokkeerd(sql, sql`h.hostnaam`)}
        group by h.hostnaam order by min(h.volgende_op) limit ${PER_RONDE}),
     nieuw as (insert into hackwijzer.scans (type, hostnaam) select 'herscan', hostnaam from beurt returning id, hostnaam)
     update hackwijzer.herscans h set scan_id = n.id from nieuw n
@@ -49,8 +50,13 @@ export async function verwerk(sql, stuur = stuurMail) {
       if (n >= MAIL_RUIMTE) continue; // blijft klaarstaan tot morgen
       const m = herscanMail({ hostnaam: h.hostnaam, scanId: h.scan_id, was: h.laatste_cijfer, cijfer: h.cijfer, token: h.token });
       // Eerst mailen, dan pas afvinken. Gaat er daartussen iets mis, dan houdt het kenmerk een dubbele mail tegen.
-      if (!(await stuur({ aan: h.email, ...m, eenmalig: `herscan-${h.id}-${h.scan_id}` }))) return mails;
-      mails++;
+      try {
+        if (!(await stuur({ aan: h.email, ...m, eenmalig: `herscan-${h.id}-${h.scan_id}` }))) return mails;
+        mails++;
+      } catch (e) {
+        if (!adresFout(e)) throw e;
+        console.error('herscanmail:', e.message); // dit adres werkt niet; de rest gaat gewoon door
+      }
     }
     await sql`update hackwijzer.herscans set scan_id = null, mislukt = 0, nakijken = false, laatste_cijfer = ${h.cijfer}, volgende_op = now() + interval '1 month' where id = ${h.id}`;
   }

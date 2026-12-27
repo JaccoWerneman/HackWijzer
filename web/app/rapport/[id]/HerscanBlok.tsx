@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { stuur } from '@/lib/stuur';
 
 /** Aanmelden voor de gratis maandelijkse herscan (lib/herscan.ts). */
 export function HerscanBlok({ scanId, hostnaam }: { scanId: string; hostnaam: string }) {
@@ -13,9 +14,7 @@ export function HerscanBlok({ scanId, hostnaam }: { scanId: string; hostnaam: st
     setStatus('bezig');
     setFout(null);
     try {
-      const r = await fetch('/api/herscan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, scanId, nieuws }) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || 'Er ging iets mis. Probeer het zo nog eens.');
+      await stuur('/api/herscan', { email, scanId, nieuws });
       setStatus('klaar');
     } catch (err) {
       setFout((err as Error).message);

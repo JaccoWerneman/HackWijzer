@@ -1,7 +1,8 @@
 import 'server-only';
+import { geblokkeerdSql } from '@/lib/blokkade';
 import { db } from '@/lib/db';
 import { newToken } from '@/lib/beheer/crypto';
-import { mailAan, stuurMail } from '@/lib/mail';
+import { MAIL_LAAG, mailAan, mailRuimte, stuurMail } from '@/lib/mail';
 import { maakMail } from '@/lib/mailopmaak';
 import { SITE } from '@/lib/site';
 import { markeerBevestigd, wisGeweigerd } from '@/lib/wachtlijst';
@@ -32,14 +33,14 @@ export async function meldAan({ email, scanId, nieuws, ipHash }: { email: string
   if (!(await herscanAan())) return 'Aanmelden kan nu even niet. Probeer het later opnieuw.';
   const sql = db();
   const [scan] = await sql`select hostnaam, cijfer from hackwijzer.scans s where id = ${scanId} and type <> 'diep' and status = 'klaar' and cijfer is not null
-    and not exists (select 1 from hackwijzer.blocklist b where b.hostnaam in (s.hostnaam, regexp_replace(s.hostnaam, '^www\\.', '')))`;
+    and not ${geblokkeerdSql(sql, sql`s.hostnaam`)}`;
   if (!scan) return 'Dit rapport bestaat niet meer. Doe eerst een nieuwe scan.';
 
   const [{ uur, zelf, dag }] = await sql`select
       count(*) filter (where ip_hash = ${ipHash} and tijdstip > now() - interval '1 hour')::int as uur,
       count(*) filter (where ip_hash = ${ipHash})::int as zelf, count(*)::int as dag
     from hackwijzer.audit_log where actie = 'herscan.aanmelding' and tijdstip > now() - interval '1 day'`;
-  if (uur >= PER_UUR || zelf >= PER_DAG_PER_IP || dag >= PER_DAG) return 'Er zijn net te veel aanmeldingen. Probeer het later opnieuw.';
+  if (uur >= PER_UUR || zelf >= PER_DAG_PER_IP || dag >= PER_DAG || !(await mailRuimte(MAIL_LAAG))) return 'Er zijn net te veel aanmeldingen. Probeer het later opnieuw.';
   await sql`insert into hackwijzer.audit_log (actor, actie, doel, ip_hash) values ('bezoeker', 'herscan.aanmelding', ${scan.hostnaam}, ${ipHash})`;
 
   await sql`insert into hackwijzer.herscans (email, hostnaam, token, nieuws, laatste_cijfer) values (${email}, ${scan.hostnaam}, ${newToken()}, ${nieuws}, ${scan.cijfer})

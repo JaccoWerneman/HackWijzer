@@ -14,7 +14,7 @@ const KLIKKEN_PER_DAG = 2000; // van iedereen samen
 
 export async function POST(req: NextRequest) {
   let body: { email?: unknown; url?: unknown; scanId?: unknown; interesse?: unknown; klik?: unknown; cijfer?: unknown } = {};
-  try { body = await req.json(); } catch { /* leeg */ }
+  try { body = (await req.json()) ?? {}; } catch { /* leeg */ }
   const interesse = ['eenmalig', 'herstel', 'maandelijks'].includes(String(body.interesse)) ? String(body.interesse) : 'eenmalig';
 
   // Alleen een klik op een knop tellen (zonder e-mail), om te meten wat mensen willen.

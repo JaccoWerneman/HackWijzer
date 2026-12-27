@@ -30,7 +30,7 @@ export default function Page() {
         <li><strong>Bij een nieuwe klant of een overname.</strong> Scan de huidige site vóór het eerste gesprek. Dan weet je wat je aantreft en kun je gericht offreren.</li>
         <li><strong>Bij oplevering.</strong> Lever op met een A of B en stuur het rapport mee. Met de knop &quot;Bewaar als pdf&quot; heb je het netjes in je opleverdossier. In overleg met je klant kun je ook de <Link href="/badge">gratis badge</Link> met het cijfer op de site zetten.</li>
         <li><strong>In het onderhoudsgesprek.</strong> Scan opnieuw en laat de vergelijking met de vorige scan zien: hoeveel punten er zijn opgelost en wat het cijfer deed.</li>
-        <li><strong>Periodiek.</strong> Een certificaat verloopt of een plugin raakt verouderd zonder dat iemand het merkt. Een maandelijkse scan vangt dat op.</li>
+        <li><strong>Periodiek.</strong> Een certificaat verloopt of een instelling verdwijnt na een update zonder dat iemand het merkt. Met een maandelijkse scan zie je dat. Verouderde plugins ziet de gratis scan niet; daar kijkt alleen de volledige check naar.</li>
       </ol>
 
       <h2>Wat staat er in het rapport?</h2>
@@ -38,7 +38,7 @@ export default function Page() {
       <p>Wil je de achtergrond erbij voor je klant? Bij elk punt staat een link naar een uitlegartikel, zoals <Link href="/artikelen/security-headers-uitleg">security headers instellen</Link>, <Link href="/artikelen/spf-dkim-dmarc-uitleg">SPF, DKIM en DMARC</Link> of <Link href="/artikelen/wordpress-website-beveiligen">WordPress beveiligen</Link>.</p>
 
       <h2>Wat kost het pakket voor webbouwers?</h2>
-      <p><strong>{euro(BUREAU.cent)} per maand voor maximaal {BUREAU.sites} websites</strong>, inclusief btw. Het pakket is nog niet te koop. Dit zit er straks in:</p>
+      <p><strong>{euro(BUREAU.cent)} per maand voor maximaal {BUREAU.sites} websites</strong>, inclusief btw. Dat is {euro(Math.round(BUREAU.cent / 1.21))} zonder btw. Het pakket is nog niet te koop. Dit zit er straks in:</p>
       <ul>
         <li><strong>Elke maand een volledige check</strong> van elke website, met een stappenplan per punt.</li>
         <li><strong>Een rapport met je eigen logo.</strong> Je klant krijgt een pdf in gewone taal met jouw naam, logo en contactgegevens: het cijfer, wat er is opgelost en wat aandacht vraagt. Technische details die niet op straat horen, laten we weg.</li>

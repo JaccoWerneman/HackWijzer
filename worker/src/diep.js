@@ -171,14 +171,15 @@ export function wijzigingen(oud, nieuw) {
   const a = kern(oud), b = kern(nieuw);
   // Wat we deze keer niet konden controleren, telt niet als opgelost.
   const gemist = zet(nieuw.meta.niet_gecontroleerd?.flatMap((n) => n.groepen || []));
+  const nietNu = zet(nieuw.meta.niet_gemeten), nietToen = zet(oud.meta.niet_gemeten);
   const groepVan = new Map(oud.findings.map((f) => [f.sleutel, f.groep]));
   const v = oud.meta.vingerafdruk, n = nieuw.meta.vingerafdruk;
   const erbij = (k) => (v?.[k] && n?.[k] ? n[k].filter((x) => !zet(v[k]).has(x)) : []);
   const weg = (k) => (v?.[k] && n?.[k] ? v[k].filter((x) => !zet(n[k]).has(x)) : []);
   return {
     sinds: oud.meta.gescand_op, cijfer_was: oud.cijfer, punten_was: oud.punten,
-    nieuw: [...b].filter(([k]) => !a.has(k)).map(([sleutel, titel]) => ({ sleutel, titel })),
-    opgelost: [...a].filter(([k]) => !b.has(k) && !gemist.has(groepVan.get(k))).map(([sleutel, titel]) => ({ sleutel, titel })),
+    nieuw: [...b].filter(([k]) => !a.has(k) && !nietToen.has(k)).map(([sleutel, titel]) => ({ sleutel, titel })),
+    opgelost: [...a].filter(([k]) => !b.has(k) && !nietNu.has(k) && !gemist.has(groepVan.get(k))).map(([sleutel, titel]) => ({ sleutel, titel })),
     scripts_erbij: erbij('scripts'), plugins_erbij: erbij('plugins'), subdomeinen_erbij: erbij('subdomeinen'),
     mail_gewijzigd: erbij('mx').length + weg('mx').length > 0, dns_gewijzigd: erbij('ns').length + weg('ns').length > 0,
   };
@@ -326,9 +327,8 @@ export async function runDeepScan(host, { onStep = () => {}, vorige = null } = {
   onStep('Mailinstellingen volledig nalopen');
   const [mx, ns] = await Promise.all([vraag('MX', domein), vraag('NS', domein)]);
   const mxNamen = mx?.map((m) => m.exchange.toLowerCase()).sort() ?? null;
-  const spf = results.find((r) => r.sleutel === 'mail.spf.ok')?.detail;
+  const spf = results.find((r) => ['mail.spf.ok', 'mail.spf-open'].includes(r.sleutel))?.detail;
   if (spf) {
-    if (/\s[+?]?all\b/i.test(spf) && !/\s[~-]all\b/i.test(spf)) add('mail.spf-open', spf);
     const n = await telSpf(spf, (d) => txt(d, { nxIsEmpty: true }));
     if (n > 10) add('mail.spf-lang', `${n} verwijzingen, 10 is het maximum.`);
   }
@@ -337,7 +337,8 @@ export async function runDeepScan(host, { onStep = () => {}, vorige = null } = {
     const sel = nep?.length ? [] : (await perStuk(DKIM, 8, async (s) => ((await txt(`${s}._domainkey.${domein}`, { nxIsEmpty: true })) || []).some((t) => /p=[A-Za-z0-9+/]{20,}/.test(t)) && s)).filter(Boolean);
     if (sel.length) add('mail.dkim.ok', `Gevonden: ${sel.join(', ')}.`);
     else if (nep !== null && !nep.length) add('mail.dkim');
-  }
+    else meta.niet_gemeten.push('mail.dkim');
+  } else if (mxNamen === null) meta.niet_gemeten.push('mail.dkim');
 
   // 7. Subdomeinen: alleen bij een kaal domein of www
   const kaal = domein.split('.').length === 2;

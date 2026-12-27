@@ -13,6 +13,9 @@ export const bijVerzonden = (f) => { naVerzenden = f; };
 let bijFout = async () => {};
 export const bijMailfout = (f) => { bijFout = f; };
 
+/** Ligt het aan dit ene adres? Dan gaan we door met de volgende klant. Bij de rest (limiet, storing, sleutel) heeft doorgaan geen zin. */
+export const adresFout = (e) => e.status === 400 || e.status === 422;
+
 export async function stuurMail(mail) {
   if (!mailAan()) return false;
   try { await verstuur(mail); } catch (e) {
@@ -33,7 +36,7 @@ async function verstuur({ aan, onderwerp, tekst, html, eenmalig, afmelden }) {
     }),
     signal: AbortSignal.timeout(10000),
   });
-  if (!r.ok) throw new Error(`mail niet verstuurd (${r.status})`);
+  if (!r.ok) throw Object.assign(new Error(`mail niet verstuurd (${r.status})`), { status: r.status });
   await naVerzenden().catch((e) => console.error('verbruik:', e.message)); // tellen mag een verstuurde mail nooit laten mislukken
 }
 
@@ -178,6 +181,44 @@ export function proefEindeMail({ hostnaam, website_id, loopt_tot }) {
       'Wil je dat we blijven opletten? Dan zet je de bewaking voort in je account.'],
     knop: { tekst: 'Bekijk je website', url: `${SITE}/account/website/${website_id}` },
     voet: ['Bewaking is een hulpmiddel en geen garantie dat we alles zien.'],
+  });
+}
+
+/** Het jaar bewaking stopt vanzelf. */
+export function jaarEindeMail({ hostnaam, website_id, loopt_tot }) {
+  return maakMail({
+    onderwerp: `${hostnaam}: je bewaking stopt op ${dag(loopt_tot)}`, voorproef: 'Er wordt niets automatisch afgeschreven.', kop: 'Je jaar bewaking is bijna voorbij',
+    blokken: [`De bewaking van ${hostnaam} loopt tot ${dag(loopt_tot)} en stopt daarna vanzelf. Je hoeft niets op te zeggen en er wordt niets afgeschreven.`,
+      'Wil je dat we blijven opletten? Dan kun je nu al een nieuw jaar bestellen. Dat telt op bij de tijd die je nog hebt.'],
+    knop: { tekst: 'Bekijk je website', url: `${SITE}/account/website/${website_id}` },
+    voet: ['Bewaking is een hulpmiddel en geen garantie dat we alles zien.'],
+  });
+}
+
+/** Het bewijs van eigendom is weg terwijl er een abonnement loopt, of de bewaking is daardoor gestopt. */
+export function bewijsMail({ id, hostnaam, gestopt, stopt_op }) {
+  return maakMail({
+    onderwerp: gestopt ? `${hostnaam}: de bewaking staat stil` : `${hostnaam}: zet je code terug voor ${dag(stopt_op)}`,
+    voorproef: gestopt ? 'We kunnen niet meer zien dat de website van jou is.' : 'Anders stopt de bewaking.', kop: gestopt ? 'De bewaking staat stil' : 'Je code staat niet meer op je site',
+    blokken: [
+      `We kunnen niet meer zien dat ${hostnaam} van jou is. De code die je daarvoor plaatste, is weg. Dat gebeurt vaak na een nieuw thema, een verhuizing of een wijziging in de DNS.`,
+      gestopt ? 'Daarom kijken we nu niet meer naar je website en krijg je geen waarschuwingen. Zet de code terug en klik in je account op "Controleer". Dan gaat de bewaking meteen weer aan.'
+        : `Tot ${dag(stopt_op)} bewaken we gewoon door. Zet de code voor die tijd terug en klik in je account op "Controleer".`,
+    ],
+    knop: { tekst: 'Bekijk je code', url: `${SITE}/account/website/${id}` },
+    na: ['Lukt het niet? Antwoord op deze mail, dan kijken we mee.'],
+    voet: ['We scannen alleen websites waarvan de eigenaar laat zien dat ze van hem of haar zijn.'],
+  });
+}
+
+/** De automatische check mislukte drie keer. */
+export function checkMisluktMail({ hostnaam, website_id }) {
+  return maakMail({
+    onderwerp: `${hostnaam}: de volledige check lukte niet`, voorproef: 'We proberen het bij de volgende ronde weer.', kop: 'De volledige check lukte niet',
+    blokken: [`We probeerden ${hostnaam} drie keer volledig te controleren, maar dat lukte niet. Meestal houdt een firewall onze scanner tegen, of reageert de site te traag.`,
+      'Vraag je hostingpartij om HackWijzer-scanner door te laten. Daarna kun je de check in je account zelf opnieuw starten. De rest van de bewaking loopt gewoon door.'],
+    knop: { tekst: 'Bekijk je website', url: `${SITE}/account/website/${website_id}` },
+    voet: ['Een check is een momentopname en geen garantie.', { tekst: 'Geen mail meer na elke controle?', link: 'Zet dat uit in je account', url: `${SITE}/account` }],
   });
 }
 

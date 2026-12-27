@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next';
 
-// Hackwijzer moet zelf natuurlijk een A halen op zijn eigen scan.
+// Dezelfde beveiliging die onze scan bij anderen verwacht. Onze eigen scan weigert hackwijzer.nl (lib/host.ts).
 const securityHeaders = [
   { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },

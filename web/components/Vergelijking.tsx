@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { AANBOD, euro, HERCONTROLE_DAGEN, JAAR_KORTING } from '@/lib/aanbod';
 import { WachtlijstMini } from './WachtlijstMini';
 
-export const PRIJS = { volledig: euro(AANBOD.eenmalig.cent), herstel: 'vanaf € 149', wachter: `${euro(AANBOD.maand.cent)} per maand` };
+export const PRIJS = { volledig: euro(AANBOD.eenmalig.cent), herstel: 'vanaf € 149', bewaking: `${euro(AANBOD.jaar.cent)} per jaar, of ${euro(AANBOD.maand.cent)} per maand na een volledige check` };
 
 type Cel = boolean | string;
 // [regel, gratis scan, volledige check, bewaking]. Een tekst komt in plaats van het vinkje.
@@ -13,6 +13,7 @@ const alles = (t: string): [string, Cel, Cel, Cel] => [t, true, true, true];
 const betaald = (t: string): [string, Cel, Cel, Cel] => [t, false, true, true];
 const MAAND = 'Eerste maand gratis';
 const EENMALIG = 'Eén keer';
+const ELKE = 'Elke 2 weken, of elke maand als je per maand betaalt';
 const REGELS: [string, Cel, Cel, Cel][] = [
   alles('Cijfer van A tot F, met uitleg per punt'),
   alles('Slotje, https en beveiligingsinstellingen van je server'),
@@ -27,7 +28,7 @@ const REGELS: [string, Cel, Cel, Cel][] = [
   betaald('Stappenplan per probleem voor jouw platform'),
   betaald('Kant-en-klare opdracht voor een AI-agent'),
   ['Zelf opnieuw controleren of het echt is opgelost', false, `${HERCONTROLE_DAGEN} dagen`, 'Doorlopend'],
-  ['Automatisch opnieuw gecontroleerd, met een mail over wat er is veranderd', false, EENMALIG, 'Elke maand of 2 weken'],
+  ['Automatisch opnieuw gecontroleerd, met een mail over wat er is veranderd', false, EENMALIG, ELKE],
   ['Mail bij een nieuw lek in software die je gebruikt', false, MAAND, true],
   ['Mail als je site offline is of weer terug is', false, MAAND, true],
   ['Hackalarm: mail als er vreemde scripts, spam of een doorverwijzing op je site verschijnt', false, MAAND, true],
@@ -42,7 +43,7 @@ const KORT: [string, Cel, Cel, Cel][] = [
   betaald('Bekende lekken in je plugins, thema en CMS (zoals WordPress)'),
   betaald('Openstaande bestanden, beheerpagina’s en vergeten testsites'),
   betaald('Stappenplan per probleem voor jouw platform'),
-  ['Automatisch opnieuw gecontroleerd', false, EENMALIG, 'Elke maand of 2 weken'],
+  ['Automatisch opnieuw gecontroleerd', false, EENMALIG, ELKE],
   ['Mail bij een nieuw lek, storing, hack of nepsite', false, MAAND, true],
 ];
 
@@ -87,7 +88,7 @@ export function Vergelijking({ knoppen = false, verkoop = false, kort = false }:
         <span role="columnheader" className="vgl-regel">Wat je krijgt</span>
         <span role="columnheader" className="vgl-plan">
           <strong>Gratis scan</strong>
-          <span className="vgl-prijs">€ 0</span>
+          <span className="vgl-prijs">€ 0</span>
           <span className="vgl-badge grijs">Nu beschikbaar</span>
         </span>
         <span role="columnheader" className="vgl-plan">
@@ -119,7 +120,7 @@ export function Vergelijking({ knoppen = false, verkoop = false, kort = false }:
       )}
     </div>
     <div className="vgl vgl-stapel">
-      <Pakket naam="Gratis scan" prijs="€ 0" punten={regels.filter(([, gratis]) => gratis).map(([t]) => t)}
+      <Pakket naam="Gratis scan" prijs="€ 0" punten={regels.filter(([, gratis]) => gratis).map(([t]) => t)}
         knop={knoppen && <Link href="/#scan" className="btn btn-ghost">Start gratis scan</Link>} />
       <Pakket naam="Volledige check" prijs={PRIJS.volledig} per="eenmalig" vooraf="Alles van de gratis scan, en ook:" punten={extraVolledig(regels)}
         knop={knoppen && (verkoop ? <Link href="/bestellen" className="btn btn-ghost">Volledige check</Link> : <WachtlijstMini plek="vgl-tel" />)} />

@@ -1,13 +1,15 @@
 // Waarschuwingen voor websites met een lopend abonnement: offline, certificaat, domeinnaam, nieuwe lekken,
 // vreemde inhoud (hackalarm.js) en nieuwe domeinnamen die op die van de klant lijken.
 // Elke gebeurtenis is één rij in hackwijzer.meldingen; daarna gaat er één keer een mail uit.
+import { certGrens } from './certificaat.js';
 import { baseDomain, tlsProbe } from './scan.js';
 import { vraag, zoekLijkend } from './diep.js';
 import { inDraad } from './draad.js';
 import { beoordeel, googleOordeel, hoofdnaam } from './hackalarm.js';
 import { requestOnce } from './http.js';
 import { jsLekken, lekId, wpCoreLekken, wpLekken } from './lekken.js';
-import { mailAan, stuurMail, herstelMail, proefEindeMail, waarschuwingMail } from './mail.js';
+import { geblokkeerd } from './blokkade.js';
+import { adresFout, herstelMail, jaarEindeMail, mailAan, proefEindeMail, stuurMail, waarschuwingMail } from './mail.js';
 import { domeinStand } from './rdap.js';
 import { resolvePublic, UserError } from './safety.js';
 import { reserveerGoogle } from './verbruik.js';
@@ -45,18 +47,6 @@ async function certificaat(host) {
   const r = await tlsProbe(host, await resolvePublic(host));
   if (!r.ok || !r.cert?.valid_to) return null;
   return { van: new Date(r.cert.valid_from), tot: new Date(r.cert.valid_to) };
-}
-
-/**
- * Bij hoeveel dagen waarschuwen we? 10, 3 en 0. Certificaten verlengen zichzelf meestal als een derde
- * van de looptijd over is, dus op 10 dagen is er bijna altijd iets mis. Kort geldige certificaten
- * (een week) horen al laat te verlengen en melden we pas in het laatste kwart.
- */
-export function certGrens({ van, tot }, nu = Date.now()) {
-  const over = (tot - nu) / DAG, looptijd = (tot - van) / DAG;
-  if (over <= 0) return 0;
-  if (over > looptijd / 4) return null;
-  return over <= 3 ? 3 : over <= 10 ? 10 : null;
 }
 
 export function domeinGrens(tot, nu = Date.now()) {
@@ -112,7 +102,7 @@ const bewaakt = (sql, wanneer, volgorde, max) => sql`select b.*, w.hostnaam from
   join hackwijzer.websites w on w.id = b.website_id
   where ${wanneer} and w.bewijs_status = 'goed'
     and exists (select 1 from hackwijzer.abonnementen a where a.website_id = w.id and a.status in ('actief', 'opgezegd') and a.loopt_tot > now())
-    and not exists (select 1 from hackwijzer.blocklist x where x.hostnaam in (w.hostnaam, regexp_replace(w.hostnaam, '^www\\.', '')))
+    and not ${geblokkeerd(sql, sql`w.hostnaam`)}
   order by ${volgorde} limit ${max}`;
 
 /* ---------- Online ---------- */
@@ -293,23 +283,29 @@ export async function verstuurMeldingen(sql, stuur = stuurMail, aan = mailAan())
     if (geclaimd.length !== ids.length) continue;
     try { await stuur({ aan: rijen[0].email, ...maak(rijen) }); } catch (e) {
       console.error('waarschuwing:', e.message);
+      // Dit adres werkt niet. Beheer krijgt daar een melding van; de andere klanten krijgen hun mail gewoon.
+      if (adresFout(e)) continue;
       await sql`update hackwijzer.meldingen set ${sql(kolom)} = null where id in ${sql(ids)}`;
       return; // mail hapert; volgende ronde opnieuw
     }
   }
 }
 
-/** Vijf dagen voor het einde van de gratis eerste maand: één mail, zodat niemand denkt dat de bewaking doorloopt. */
-export async function meldProefEinde(sql, stuur = stuurMail, aan = mailAan()) {
+/**
+ * Eén mail vóór het einde, zodat niemand denkt dat de bewaking doorloopt: vijf dagen voor het einde van de gratis
+ * eerste maand, en dertig dagen voor het einde van een jaar.
+ */
+export async function meldEinde(sql, stuur = stuurMail, aan = mailAan()) {
   if (!aan) return;
   const rijen = await sql`update hackwijzer.abonnementen a set einde_gemaild_op = now()
     from hackwijzer.websites w, hackwijzer.klanten k
-    where w.id = a.website_id and k.id = a.klant_id and a.proef and a.status = 'actief' and a.einde_gemaild_op is null
-      and a.loopt_tot > now() and a.loopt_tot < now() + interval '5 days'
-    returning a.id, a.loopt_tot, a.website_id, w.hostnaam, k.email`;
+    where w.id = a.website_id and k.id = a.klant_id and (a.proef or a.product = 'jaar') and a.status = 'actief' and a.einde_gemaild_op is null
+      and a.loopt_tot > now() and a.loopt_tot < now() + case when a.proef then interval '5 days' else interval '30 days' end
+    returning a.id, a.proef, a.loopt_tot, a.website_id, w.hostnaam, k.email`;
   for (const r of rijen) {
-    try { await stuur({ aan: r.email, ...proefEindeMail(r) }); } catch (e) {
-      console.error('einde proefmaand:', e.message);
+    try { await stuur({ aan: r.email, ...(r.proef ? proefEindeMail(r) : jaarEindeMail(r)) }); } catch (e) {
+      console.error('einde bewaking:', e.message);
+      if (adresFout(e)) continue;
       await sql`update hackwijzer.abonnementen set einde_gemaild_op = null where id = ${r.id}`;
     }
   }
@@ -359,7 +355,7 @@ export async function bewakingsronde(sql) {
     const [r] = await sql`select 1 from information_schema.columns where table_schema = 'hackwijzer' and table_name = 'abonnementen' and column_name = 'einde_gemaild_op'`;
     uitbreiding = Boolean(r); // anders is db/008_uitbreiding.sql nog niet gedraaid
   }
-  if (uitbreiding) await meldProefEinde(sql);
+  if (uitbreiding) await meldEinde(sql);
   const [{ n }] = await sql`select count(distinct website_id)::int as n from hackwijzer.abonnementen where status in ('actief', 'opgezegd') and loopt_tot > now()`;
   return n;
 }

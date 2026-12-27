@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { stuur } from '@/lib/stuur';
 
 /** Aanmelden voor de wachtlijst van de volledige check of de bewaking, zonder eerst te scannen. */
 export function WachtlijstMini({ interesse = 'eenmalig', plek = 'vgl' }: { interesse?: 'eenmalig' | 'maandelijks'; /** voor een uniek veld-id als het blok vaker op een pagina staat */ plek?: string }) {
@@ -23,9 +24,7 @@ export function WachtlijstMini({ interesse = 'eenmalig', plek = 'vgl' }: { inter
     <form className="vgl-form" noValidate onSubmit={async (e) => {
       e.preventDefault(); setStatus('bezig'); setFout(null);
       try {
-        const r = await fetch('/api/wachtlijst', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, interesse }) });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.error || 'Er ging iets mis.');
+        const j = await stuur('/api/wachtlijst', { email, interesse });
         setStatus(j.bevestigen ? 'bevestigen' : 'klaar');
       } catch (err) { setFout((err as Error).message); setStatus('idle'); }
     }}>
