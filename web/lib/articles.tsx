@@ -26,6 +26,143 @@ const Scan = () => <Link href="/">gratis scan</Link>;
 
 export const ARTICLES: Article[] = [
   {
+    slug: 'wordpress-gehackt',
+    thema: 'wordpress',
+    leesOok: ['website-gehackt-controleren', 'wordpress-website-beveiligen', 'meest-voorkomende-website-lekken'],
+    titel: 'WordPress gehackt? Zo krijg je je site stap voor stap schoon',
+    seotitel: 'WordPress gehackt? Zo krijg je je site schoon',
+    kort: 'WordPress gehackt: opschonen',
+    omschrijving: 'WordPress gehackt? Lees in welke volgorde je opschoont, wat je zelf kunt doen en wat je hostingpartij doet. Met een bericht dat je zo kunt versturen.',
+    bijgewerkt: '27 december 2026',
+    iso: '2026-12-27',
+    gepubliceerd: '2026-12-27',
+    inhoud: () => (
+      <>
+        <Opening>Je logt in om het wedstrijdschema op de site van je sportclub te zetten. Bij de gebruikers zie je een beheerder die &quot;officialwp&quot; heet. Klinkt officieel, maar niemand in het bestuur kent die naam.</Opening>
+        <KortAntwoord stappen={[
+          <><strong>Bel je hostingpartij</strong> (het bedrijf waar je website draait), laat een kopie maken en wijzig je wachtwoorden.</>,
+          <><strong>Zet een schone back-up terug</strong>, of laat alle WordPress-bestanden vervangen door verse.</>,
+          <><strong>Dicht het lek</strong> (de zwakke plek waardoor de hacker binnenkwam), werk alles bij en wijzig je wachtwoorden nog een keer.</>,
+        ]}>
+          <p>Is je WordPress-site gehackt, dan is alleen het vreemde bestand of account weghalen niet genoeg. Vaak zit er nog een tweede ingang. Dit is de volgorde die werkt:</p>
+        </KortAntwoord>
+        <p>Die naam is trouwens niet verzonnen. Beveiligingsbedrijf Sucuri vond in 2025 malware (kwaadaardige software) die in WordPress stiekem een beheerder met de naam &quot;officialwp&quot; aanmaakte (<a href="https://securityaffairs.com/180311/malware/stealth-backdoor-found-in-wordpress-mu-plugins-folder.html" rel="noopener">Security Affairs, juli 2025</a>).</p>
+        <p>Weet je nog niet zeker of je gehackt bent? Begin dan bij <Link href="/artikelen/website-gehackt-controleren">de signalen van een gehackte website</Link>. Dit artikel gaat over het schoonmaken.</p>
+
+        <nav className="toc" aria-label="Inhoud van dit artikel">
+          <p>In dit artikel</p>
+          <ol>
+            <li><a href="#zelf-doen">Kun je een gehackte WordPress-site zelf herstellen?</a></li>
+            <li><a href="#eerst">Wat doe je voordat je gaat opschonen?</a></li>
+            <li><a href="#back-up">Back-up terugzetten of opschonen?</a></li>
+            <li><a href="#opschonen">WordPress opschonen: wat moet je nalopen?</a></li>
+            <li><a href="#malware-scan">Welke malwarescan voor WordPress heb je nodig?</a></li>
+            <li><a href="#terug">Waarom komt een WordPress-hack soms terug?</a></li>
+            <li><a href="#klaar">Wanneer is je site weer schoon?</a></li>
+          </ol>
+        </nav>
+
+        <h2 id="zelf-doen">Kun je een gehackte WordPress-site zelf herstellen?</h2>
+        <p>Deels. Bellen, wachtwoorden wijzigen en controleren kun je prima zelf. Voor het opschonen moet iemand in de bestanden en de database, en daar gaat snel iets stuk. De database is het archief van je site: daar staan je teksten, gebruikers en bestellingen in.</p>
+        <Kaartjes items={[
+          { icoon: 'persoon', titel: <>Dit doe je zelf</>, tekst: <p>Noteren wat je ziet, je hostingpartij bellen, wachtwoorden wijzigen, gebruikers nalopen in je dashboard (het scherm waarin je je site beheert) en achteraf controleren.</p> },
+          { icoon: 'server', titel: <>Dit laat je liever doen</>, tekst: <p>Bestanden vervangen, de database doorzoeken en uitzoeken hoe de hacker binnenkwam.</p> },
+        ]} />
+        <p>Heb je een webshop, of bewaar je gegevens van klanten of leden? Schakel dan altijd hulp in. Je moet dan ook weten of er gegevens zijn meegenomen.</p>
+
+        <h2 id="eerst">Wat doe je voordat je gaat opschonen?</h2>
+        <p>Eerst zorgen dat het niet erger wordt. Vergelijk het met een lekkage: je draait de kraan dicht voordat je gaat dweilen.</p>
+        <Stappen items={[
+          { titel: <>Schrijf op wat je ziet</>, tekst: <p>Wat klopt er niet, sinds wanneer, en wat is er kort daarvoor veranderd? Denk aan een nieuwe plugin (een uitbreiding van je site). Zo is later makkelijker te vinden waar het misging.</p> },
+          { titel: <>Neem contact op met je hostingpartij</>, tekst: <p>Zij zien of ook andere sites geraakt zijn en welke back-ups er zijn. Onderaan dit blok staat een bericht dat je kunt sturen.</p> },
+          { titel: <>Laat een kopie maken van de besmette site</>, tekst: <p>Dat klinkt gek, maar WordPress raadt het zelf ook aan. Gaat er bij het opschonen iets mis, dan ben je niet alles kwijt. Bewaar de kopie apart en zet hem nooit zomaar terug.</p> },
+          { titel: <>Laat de site tijdelijk afsluiten</>, tekst: <p>Dan lopen bezoekers geen risico. Vraag je hostingpartij om dat op de server te doen, de computer waar je site op staat. Een plugin met &quot;we zijn zo terug&quot; verbergt alleen de voorkant; een hacker kan er dan soms nog steeds in.</p> },
+          { titel: <>Wijzig alle wachtwoorden en log iedereen uit</>, tekst: <><p>Kijk eerst je computer na met een virusscanner, want soms is een wachtwoord daar gestolen. Wijzig daarna de wachtwoorden van WordPress (alle beheerders), je hosting, je mail en FTP (daarmee zet je bestanden op de server).</p><p>Laat het wachtwoord van de database door je hostingpartij wijzigen. Dat moet op twee plekken tegelijk, anders ligt je site plat. Vraag ze ook de &quot;secret keys&quot; te vernieuwen. Met die nieuwe geheime codes wordt iedereen die is ingelogd eruit gezet, ook de hacker. Een verborgen ingang blijft wel werken tot die is weggehaald.</p></> },
+        ]} />
+        <p>De meeste van deze stappen staan ook in de <a href="https://wordpress.org/documentation/article/faq-my-site-was-hacked/" rel="noopener">officiële handleiding van WordPress voor gehackte sites</a> (bijgewerkt in juli 2026).</p>
+        <Bericht onderwerp={<>Mijn WordPress-site is gehackt, kunnen jullie helpen?</>}>
+          <p>Hoi,</p>
+          <p>Mijn WordPress-site [jouwdomein.nl] is gehackt. Ik zag op [datum] het volgende: [wat je ziet].</p>
+          <p>Kunnen jullie:</p>
+          <p>- een kopie maken van de site zoals die nu is, en die apart bewaren?</p>
+          <p>- de site tijdelijk afsluiten voor bezoekers?</p>
+          <p>- het wachtwoord van de database en de secret keys vernieuwen?</p>
+          <p>- laten weten van welke datums jullie een back-up hebben, van bestanden én database?</p>
+          <p>- de logbestanden (het logboek van de server) bewaren en kijken hoe de hacker binnenkwam?</p>
+          <p>- nagaan of er andere sites op mijn account zijn geraakt?</p>
+          <p>Zetten jullie nog niets terug zonder overleg? Laat me ook weten wat jullie zelf kunnen opschonen en wat dat kost.</p>
+        </Bericht>
+
+        <h2 id="back-up">Back-up terugzetten of opschonen?</h2>
+        <p>Heb je een back-up van vóór de hack? Dan is terugzetten meestal de snelste weg. Het lastige is de datum: een hacker kan al weken binnen zijn voordat jij iets merkt.</p>
+        <table>
+          <thead>
+            <tr><th>Jouw situatie</th><th>Beste keuze</th><th>Let op</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Je weet wanneer het misging en hebt een oudere back-up</td><td>Back-up terugzetten</td><td>Laat eerst alle bestanden van de huidige site weghalen (je hebt de kopie). Anders blijven bestanden van de hacker staan.</td></tr>
+            <tr><td>Je weet niet sinds wanneer</td><td>Opschonen, of de back-up eerst laten onderzoeken</td><td>In de back-up kan de hack al zitten.</td></tr>
+            <tr><td>Je hebt een webshop met nieuwe bestellingen</td><td>Laten doen door een specialist</td><td>Met een oude back-up ben je de bestellingen van daarna kwijt.</td></tr>
+            <tr><td>Je hebt geen back-up</td><td>Opschonen</td><td>Vraag het na: je hostingpartij heeft er soms toch een.</td></tr>
+          </tbody>
+        </table>
+        <p>Ook na een back-up ben je niet klaar. Het lek waardoor de hacker binnenkwam, zit daar nog in. Laat dus meteen alles bijwerken, vóórdat de site weer opengaat.</p>
+
+        <h2 id="opschonen">WordPress opschonen: wat moet je nalopen?</h2>
+        <p>Schoonmaken betekent vooral: vervangen door verse bestanden, niet zoeken naar het ene foute regeltje. Deze lijst kun je samen met je webbouwer aflopen.</p>
+        <table>
+          <thead>
+            <tr><th>Onderdeel</th><th>Waarom</th><th>Wat er moet gebeuren</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>WordPress zelf</strong> (mappen wp-admin en wp-includes)</td><td>Tussen honderden bestanden valt één extra bestand niet op</td><td>Beide mappen vervangen door verse van WordPress.org, in dezelfde versie. Ook de losse WordPress-bestanden ernaast, behalve wp-config.php: dat bevat je eigen instellingen</td></tr>
+            <tr><td><strong>Plugins en thema&apos;s</strong></td><td>Plugins (uitbreidingen) en thema&apos;s (het uiterlijk van je site) zijn vaak de ingang, en een goede verstopplek</td><td>Weg wat je niet gebruikt, de rest vervangen door een verse download van de maker</td></tr>
+            <tr><td><strong>De map mu-plugins</strong></td><td>Plugins in deze map staan altijd aan. In je dashboard staan ze apart, onder &quot;Must-use&quot;</td><td>Alles nalopen. Sommige hostingpartijen zetten hier zelf iets neer, dus vraag dat eerst</td></tr>
+            <tr><td><strong>De map uploads</strong></td><td>Hier horen foto&apos;s en pdf&apos;s, geen programmaatjes</td><td>Zoeken naar bestanden die eindigen op .php en die laten beoordelen</td></tr>
+            <tr><td><strong>.htaccess en wp-config.php</strong></td><td>Twee bestanden met instellingen. Een hacker kan hierin regelen dat bezoekers naar een andere site gaan</td><td>Regel voor regel laten bekijken</td></tr>
+            <tr><td><strong>De database</strong></td><td>Hier kunnen spamlinks en verborgen code in staan</td><td>Laten doorzoeken op vreemde links en stukjes programmacode</td></tr>
+            <tr><td><strong>Gebruikers</strong></td><td>Met een eigen account kan de hacker zo weer inloggen</td><td>Onbekende beheerders weg, ook bij je hosting, FTP en mail. Open ook elke gebruiker en verwijder &quot;applicatiewachtwoorden&quot; die je niet kent: dat zijn extra sleutels voor apps</td></tr>
+          </tbody>
+        </table>
+        <div className="notice"><p><strong>Goed om te weten:</strong> de knop om WordPress opnieuw te installeren in je dashboard is hier niet genoeg. Die schrijft vooral over bestaande bestanden heen. Extra bestanden van de hacker kunnen dan blijven staan, waarschuwt WordPress.</p></div>
+        <p>Verwijder plugins ook niet zomaar via je dashboard. Sommige wissen dan meteen hun instellingen, zoals je formulieren. Een specialist kan die instellingen soms nog uit de kopie halen, maar voorkomen is prettiger.</p>
+
+        <h2 id="malware-scan">Welke malwarescan voor WordPress heb je nodig?</h2>
+        <p>Het liefst twee: één van buiten en één van binnen. Ze zien elk iets anders, en geen van beide vindt alles.</p>
+        <Kaartjes items={[
+          { icoon: 'zoeken', titel: <>Scan van buiten</>, tekst: <p>Kijkt naar je site zoals een bezoeker dat doet, en vindt zichtbare malware. Bijvoorbeeld <a href="https://sitecheck.sucuri.net" rel="noopener">Sucuri SiteCheck</a>, gratis en in het Engels.</p> },
+          { icoon: 'stekker', titel: <>Scan van binnen</>, tekst: <p>Een plugin die je bestanden doorzoekt, zoals <a href="https://wordpress.org/plugins/wordfence/" rel="noopener">Wordfence</a>. Handig, maar op een gehackte site kan een hacker ook die plugin misleiden.</p> },
+        ]} />
+        <p>&quot;Niets gevonden&quot; betekent dus niet automatisch dat je site schoon is. Zie het als een extra controle na het opschonen, niet als vervanging ervan.</p>
+        <p>De scan van Hackwijzer is geen malwarescanner. Die laat iets anders zien: of er verouderde software zichtbaar is en of je beveiligingsinstellingen kloppen. Handig als volgende stap, maar het zegt niet of de hack weg is.</p>
+        <ScanHalverwege>Weer online? Kijk of er van buitenaf nog zwakke plekken te zien zijn.</ScanHalverwege>
+
+        <h2 id="terug">Waarom komt een WordPress-hack soms terug?</h2>
+        <p>Omdat er een achterdeur is blijven zitten: een verborgen ingang waarmee de hacker terug kan komen. Sucuri maakte in 2023 bijna 40.000 gehackte websites schoon en vond bij 49 procent minstens één achterdeur (<a href="https://sucuri.net/reports/2023-hacked-website-report/" rel="noopener">Sucuri, rapport over 2023</a>).</p>
+        <p>Stel, een bakker haalt een vreemde plugin weg en de site werkt weer. Een week later is de plugin terug. Dan is dit meestal de oorzaak:</p>
+        <ul>
+          <li><strong>Het lek staat nog open.</strong> Laat de oude plugin bijwerken of verwijderen.</li>
+          <li><strong>Er is nog een geheim account.</strong> Loop alle beheerders na, ook die bij je hosting.</li>
+          <li><strong>Een andere site op hetzelfde account is ook besmet.</strong> Denk aan een oude testversie of de site van een vorige actie. Schoon die ook op, of haal hem weg.</li>
+          <li><strong>Je wachtwoord ligt nog op straat.</strong> Wijzig het opnieuw, vanaf een schone computer.</li>
+        </ul>
+
+        <h2 id="klaar">Wanneer is je site weer schoon?</h2>
+        <p>Honderd procent zekerheid krijg je niet, maar met deze stappen kom je een heel eind:</p>
+        <Stappen items={[
+          { titel: <>Werk alles bij</>, tekst: <p>WordPress, plugins, thema&apos;s en PHP (de programmeertaal waar WordPress op draait).</p> },
+          { titel: <>Wijzig nog een keer je wachtwoorden</>, tekst: <p>Ja, weer. Zolang de site besmet was, kon de hacker je nieuwe wachtwoord misschien meelezen. Zet meteen tweestapsverificatie aan: inloggen met een extra code op je telefoon.</p> },
+          { titel: <>Kijk door de ogen van een klant</>, tekst: <p>Klik in Google op je eigen site, ook op je telefoon zonder wifi. Kom je gewoon op je eigen pagina uit?</p> },
+          { titel: <>Vraag Google om een nieuwe beoordeling</>, tekst: <p>Alleen als Google een waarschuwing gaf, en pas als alles is opgelost. Het duurt enkele dagen tot weken. <Link href="/artikelen/website-gehackt-controleren#wat-nu">Zo vraag je die beoordeling aan</Link>.</p> },
+          { titel: <>Controleer een maand lang elke week</>, tekst: <p>Kijk naar je gebruikers, je plugins en je zoekresultaten. Komt er iets vreemds terug, dan is er een ingang gemist.</p> },
+        ]} />
+        <p>Zijn er misschien gegevens van klanten of leden ingezien? Dan moet je dat soms binnen 72 uur melden. Die tijd loopt vanaf het moment dat je het ontdekt, dus wacht niet tot de site schoon is. Lees <Link href="/artikelen/website-gehackt-controleren#melden">wanneer je een hack moet melden</Link>.</p>
+        <p>Laat je het opschonen doen? Vraag dan vooraf drie dingen: wat is de vaste prijs, zoek je ook uit hoe de hacker binnenkwam, en wat gebeurt er als de hack terugkomt? Wat beveiliging verder kost, staat in <Link href="/artikelen/kosten-website-beveiligen-mkb">wat kost website-beveiliging</Link>.</p>
+        <p>Is alles weer rustig, neem dan een uurtje voor <Link href="/artikelen/wordpress-website-beveiligen">je WordPress-site beveiligen in tien stappen</Link>. Dan is de kans op een tweede keer een stuk kleiner.</p>
+      </>
+    ),
+  },
+  {
     slug: 'onderzoek-veiligheid-websites-kleine-ondernemers',
     thema: 'testen',
     leesOok: ['hoe-veilig-is-mijn-website', 'meest-voorkomende-website-lekken', 'kosten-website-beveiligen-mkb'],
@@ -469,7 +606,7 @@ export const ARTICLES: Article[] = [
           { titel: <>Haal zelf nog niets weg</>, tekst: <p>Vreemde bestanden zijn ook sporen. Gooi je ze meteen weg, dan is lastiger te zien hoe de hacker binnenkwam. Laat je webbouwer of hostingpartij ze eerst bekijken en daarna verwijderen.</p> },
           { titel: <>Wijzig je wachtwoorden</>, tekst: <p>Van je CMS, hosting, FTP (daarmee gaan bestanden naar je server), database (waar de inhoud van je site in staat) en mail. Doe dat vanaf een computer die zeker schoon is. Zet ook tweestapsverificatie aan: inloggen met een extra code op je telefoon.</p> },
           { titel: <>Schakel hulp in</>, tekst: <p>Je webbouwer of hostingpartij heeft vaak back-ups en weet hoe je een site opschoont. Het bericht hieronder kun je zo sturen.</p> },
-          { titel: <>Laat de site opschonen en het gat dichten</>, tekst: <p>Alleen een back-up terugzetten is vaak niet genoeg, want daar zit het oude lek ook in. Laat uitzoeken hoe de hacker binnenkwam, zet een back-up van vóór de hack terug en werk meteen alles bij. Verwijder wat je niet gebruikt en loop de gebruikerslijst nog eens na.</p> },
+          { titel: <>Laat de site opschonen en het gat dichten</>, tekst: <p>Alleen een back-up terugzetten is vaak niet genoeg, want daar zit het oude lek ook in. Laat uitzoeken hoe de hacker binnenkwam, zet een back-up van vóór de hack terug en werk meteen alles bij. Heb je WordPress? Volg dan <Link href="/artikelen/wordpress-gehackt">WordPress stap voor stap opschonen na een hack</Link>.</p> },
           { titel: <>Vraag Google om een nieuwe controle</>, tekst: <p>Kreeg je een waarschuwing? Vraag dan om een herbeoordeling, maar pas als alle problemen op alle pagina&apos;s zijn opgelost. Dat doe je in Search Console bij &quot;Beveiligingsproblemen&quot;. Volgens Google duurt zo&apos;n controle enkele dagen tot enkele weken (<a href="https://support.google.com/webmasters/answer/9044101?hl=nl" rel="noopener">Google Search Console Help</a>).</p> },
         ]} />
         <Bericht onderwerp={<>Mijn website is waarschijnlijk gehackt</>}>
@@ -975,7 +1112,7 @@ export const ARTICLES: Article[] = [
         <p><strong>7. Bewaar hem op een andere plek.</strong> Een back-up op dezelfde server is als een reservesleutel die binnen aan de kapstok hangt: je hebt er niets aan als je buitengesloten bent. Na een hack kan ook die back-up besmet of verdwenen zijn.</p>
         <p>Kies een back-up die je hostingpartij los van je site bewaart, of een plugin die naar externe opslag kopieert.</p>
         <p>Een goede back-up bevat je bestanden én je database, waar je pagina&apos;s en bestellingen in staan. Test af en toe of terugzetten werkt.</p>
-        <p>Gaat het toch mis? Lees dan <Link href="/artikelen/website-gehackt-controleren">hoe je controleert of je website gehackt is en wat je meteen doet</Link>.</p>
+        <p>Gaat het toch mis? Lees dan <Link href="/artikelen/website-gehackt-controleren">hoe je controleert of je website gehackt is en wat je meteen doet</Link>. Weet je het zeker, lees dan <Link href="/artikelen/wordpress-gehackt">hoe je een gehackte WordPress-site herstelt</Link>.</p>
 
         <h2 id="instellingen">Welke instellingen regelt je webbouwer?</h2>
         <p>Voor deze drie punten heb je toegang tot de server nodig. Laat ze daarom liever doen. Dit deel is wat technischer; je hoeft het niet te snappen om erom te vragen.</p>
