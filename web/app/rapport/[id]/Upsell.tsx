@@ -4,7 +4,7 @@ import { Vergelijking, PRIJS } from '@/components/Vergelijking';
 import { AANBOD, euro } from '@/lib/aanbod';
 import { stuur } from '@/lib/stuur';
 
-type Keuze = 'eenmalig' | 'herstel' | 'maandelijks';
+type Keuze = 'eenmalig' | 'maandelijks';
 
 const SLECHT = ['D', 'E', 'F'];
 
@@ -74,12 +74,12 @@ export function Upsell({ voorproef, verkoop, cijfer, hostnaam, scanId, aantalPro
     }
   }
 
-  // Staat de verkoop aan, dan gaan check en bewaking naar de bestelpagina. Herstel blijft een aanmelding.
+  // Staat de verkoop aan, dan gaan check en bewaking naar de bestelpagina.
   function naarBestellen(k: Keuze) {
     fetch('/api/wachtlijst', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ klik: true, interesse: k, cijfer }) }).catch(() => {});
     location.href = `/bestellen?url=${encodeURIComponent(hostnaam)}&product=${k === 'maandelijks' ? 'jaar' : 'eenmalig'}`;
   }
-  const knop = (k: Keuze) => (verkoop && k !== 'herstel' ? naarBestellen(k) : kies(k));
+  const knop = (k: Keuze) => (verkoop ? naarBestellen(k) : kies(k));
 
   const intro = goed
     ? `Je basis staat goed: een ${cijfer}. Maar een website verandert: er komen updates, plugins en nieuwe lekken bij, en een certificaat of instelling kan zonder waarschuwing stoppen.`
@@ -91,7 +91,6 @@ export function Upsell({ voorproef, verkoop, cijfer, hostnaam, scanId, aantalPro
 
   const labels: Record<Keuze, string> = {
     eenmalig: `Volledige check (${PRIJS.volledig})`,
-    herstel: `Laat het voor je oplossen (${PRIJS.herstel})`,
     maandelijks: 'Bewaking',
   };
 
@@ -116,13 +115,7 @@ export function Upsell({ voorproef, verkoop, cijfer, hostnaam, scanId, aantalPro
       <div className="upsell-actions">
         <button type="button" className={`btn btn-green${keuze === 'maandelijks' ? ' active' : ''}`} onClick={() => knop('maandelijks')}>Laat mijn site bewaken</button>
         <button type="button" className={`btn btn-light${keuze === 'eenmalig' ? ' active' : ''}`} onClick={() => knop('eenmalig')}>Alleen de volledige check</button>
-        {slecht && (
-          <button type="button" className={`btn btn-light${keuze === 'herstel' ? ' active' : ''}`} onClick={() => knop('herstel')}>Laat het voor me oplossen</button>
-        )}
       </div>
-      {slecht && (
-        <p className="form-note"><strong>Laat het voor je oplossen:</strong> geen zin of tijd om het zelf te doen? Wij zorgen dat de gevonden problemen worden hersteld, voor een vaste prijs ({PRIJS.herstel}). Je weet vooraf precies wat het kost.</p>
-      )}
 
       {keuze && (
         <div className="signup">
