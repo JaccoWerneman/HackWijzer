@@ -36,7 +36,7 @@ const waarschuwingen: [string, string][] = [
   ['Een nieuw lek', 'in een plugin, thema of script dat we op je site zagen.'],
   ['Je site is offline', 'of doet het weer. We kijken elke tien minuten.'],
   ['Iets vreemds op je voorpagina', 'zoals een onbekend script, gokreclame of een doorverwijzing. Ook als Google je site als gevaarlijk aanmerkt.'],
-  ['Een naam die op de jouwe lijkt', 'waarmee oplichters een nepsite kunnen maken.'],
+  ['Een nieuwe domeinnaam die op de jouwe lijkt', 'waarmee oplichters een nepsite kunnen maken.'],
   ['Je certificaat verloopt', 'voordat bezoekers een waarschuwing zien.'],
   ['Je domeinnaam loopt af', 'of staat als opgezegd te boek.'],
 ];
@@ -87,7 +87,7 @@ export default function Home() {
           <div className="v3-twee bw">
             <div>
               <h2>Wij letten op je website, het hele jaar</h2>
-              <p><span className="breed">Een scan laat zien hoe je site er vandaag voor staat. </span>Morgen kan er een lek bekend worden in een plugin die je gebruikt. Met bewaking letten wij daarop, en mailen we je wat je moet doen.</p>
+              <p><span className="breed">Een scan laat zien hoe je site er vandaag voor staat. </span>Er kan elk moment een lek bekend worden in een plugin die je gebruikt. Met bewaking letten wij daarop, en mailen we je wat je moet doen.</p>
               <ul className="bw-punten">
                 <li><strong>We beginnen met een volledige check.</strong><span className="breed"> Die zoekt ook naar lekke plugins, bestanden die openstaan en vergeten testsites.</span></li>
                 <li><strong>Daarna elke twee weken opnieuw</strong> bij een jaarabonnement<span className="breed">, met een mail over wat er is veranderd</span>.</li>

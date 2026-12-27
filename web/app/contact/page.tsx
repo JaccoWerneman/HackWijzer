@@ -20,7 +20,7 @@ export default function Page() {
       <ContactForm />
       <p className="form-note">Liever zelf mailen? Dat kan via <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. We gebruiken je gegevens alleen om je te antwoorden. Lees meer in de <Link href="/privacy">privacyverklaring</Link>.</p>
       <h2>Op de hoogte blijven van de betaalde diensten?</h2>
-      <p>Naast de gratis scan komen er drie betaalde diensten: de volledige check ({PRIJS.volledig} eenmalig), hulp bij het oplossen ({PRIJS.herstel}) en maandelijkse bewaking ({PRIJS.wachter}). Ze zijn er nog niet. Je kunt je alvast aanmelden onder je rapport na een <Link href="/">gratis scan</Link>, of kies hierboven &quot;De betaalde diensten&quot;. Dan laten we het je als eerste weten.</p>
+      <p>Naast de gratis scan komen er drie betaalde diensten: de volledige check ({PRIJS.volledig} eenmalig), hulp bij het oplossen ({PRIJS.herstel}) en bewaking ({PRIJS.bewaking}). Ze zijn er nog niet. Je kunt je alvast aanmelden onder je rapport na een <Link href="/">gratis scan</Link>, of kies hierboven &quot;De betaalde diensten&quot;. Dan laten we het je als eerste weten.</p>
       <h2>Vragen over een gescande website?</h2>
       <p>Staat jouw website in een resultaat of heb je bezwaar tegen een scan van je domein? Kies dan hierboven &quot;Mijn website niet meer scannen&quot; en vul een e-mailadres op dat domein in, dan kijken we er direct naar. Op verzoek zetten we je domein op een lijst die we nooit meer scannen.</p>
       <h2>Gegevens</h2>

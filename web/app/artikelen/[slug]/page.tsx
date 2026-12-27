@@ -52,7 +52,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const t = themaVan(a.thema);
   const min = leestijd(a.slug);
   const zelfde = ARTICLES.filter((x) => x.slug !== a.slug && x.thema === a.thema);
-  const leesOok = [...zelfde, ...ARTICLES.filter((x) => x.slug !== a.slug && x.thema !== a.thema)].slice(0, 3);
+  const gekozen = (a.leesOok ?? []).flatMap((s) => getArticle(s) ?? []);
+  const nieuwste = ARTICLES.filter((x) => x.slug !== a.slug).sort((x, y) => (y.gepubliceerd ?? '').localeCompare(x.gepubliceerd ?? ''));
+  const leesOok = [...new Set([...gekozen, ...zelfde, ...nieuwste])].slice(0, 3);
   return (
     <article className="wrap article">
       <nav className="crumbs" aria-label="Kruimelpad"><Link href="/">Home</Link> › <Link href="/artikelen">Artikelen</Link></nav>

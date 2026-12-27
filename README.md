@@ -26,6 +26,9 @@ cd web && npm ci && DATABASE_URL=... WORKER_URL=http://localhost:8099 npm run de
 cd worker && node src/cli.js voorbeeld.nl
 # Tests
 cd worker && npm test
+cd web && npm test
+# Ook de tests met database (alleen een lokale wegwerpdatabase):
+TEST_DATABASE_URL=... npm test
 ```
 
 ## Volledige check, accounts en bewaking
@@ -35,10 +38,11 @@ Staat klaar achter de schakelaar `VERKOOP_AAN`. Zolang die uit staat, zien bezoe
 - **Prijzen en aanbod:** `web/lib/aanbod.ts`, nergens anders.
 - **Bestelling:** `/bestellen` maakt klant, website en bestelling (status `open`). `activeerBestelling()` in `web/lib/klant/winkel.ts` geeft toegang. Die wordt nu met de hand aangeroepen op `/admin?tab=klanten`; straks door de betaalprovider. Wat er nog moet, staat bovenin `web/lib/betaling.ts`.
 - **Inloggen:** eenmalige link per mail, 30 minuten geldig. Alleen hashes van links en sessies staan in de database.
-- **Bewijs van eigendom:** TXT-record op `_hackwijzer.<domein>`, bestand `/.well-known/hackwijzer.txt` of meta-tag in de head (`worker/src/bewijs.js`). De worker controleert dit vlak voor elke check opnieuw. Uitzondering: een eigen website van Hackwijzer kun je alleen rechtstreeks in de database bevestigen met `bewijs_status = 'goed'` en `bewijs_methode = 'beheer'`. Doe dit nooit voor een klant.
+- **Bewijs van eigendom:** TXT-record op `_hackwijzer.<domein>`, bestand `/.well-known/hackwijzer.txt` of meta-tag in de head (`worker/src/bewijs.js`). De worker controleert dit vlak voor elke check opnieuw. Is het bewijs weg, dan krijgt de klant een mail en een week de tijd (`UITSTEL_DAGEN` in `worker/src/klantwerk.js`, gelijk aan `BEWIJS_UITSTEL_DAGEN` in `web/lib/klant/winkel.ts`). Uitzondering: een eigen website van Hackwijzer kun je alleen rechtstreeks in de database bevestigen met `bewijs_status = 'goed'` en `bewijs_methode = 'beheer'`. Doe dit nooit voor een klant.
 - **Check:** `worker/src/diep.js`. Alleen lezen, geen inlogpogingen, nooit de inhoud van gevonden bestanden bewaren. Bronnen voor bekende lekken: `worker/src/lekken.js`. Is een bron niet bereikbaar, dan staat dat in het rapport en telt een punt niet als opgelost.
 - **Stappenplan en AI-opdracht:** `web/lib/stappenplan.ts`. Tekst van de gescande site gaat eerst door `veilig()`, zodat een site geen instructies in de AI-opdracht kan zetten.
-- **Bewaking:** de worker zet zelf checks klaar voor lopende abonnementen. `web/vercel.json` maakt hem elke ochtend wakker.
+- **Bewaking:** de worker zet zelf checks klaar voor lopende abonnementen. `web/vercel.json` maakt hem elke ochtend wakker. Mislukt een check, dan probeert de worker het na een uur en na een dag nog eens; daarna krijgt de klant een mail (`verwerkChecks()` in `worker/src/klantwerk.js`). Kolommen: `db/015_reparaties.sql`.
+- **Verlengen:** een jaar bestellen kan in de laatste 30 dagen. De nieuwe periode sluit aan op de oude. Elke bestelling onthoudt zijn eigen periode, zodat ongedaan maken alleen die periode weghaalt.
 
 - **Waarschuwingen tussendoor:** `worker/src/bewaking.js`, alleen bij een lopend abonnement. Online elke 10 minuten (melding na 3 mislukte pogingen), certificaat, domeinnaam (`worker/src/rdap.js`) en nieuwe lekken twee keer per dag. Elke gebeurtenis is één rij in `meldingen`; daardoor gaat er nooit twee keer dezelfde mail uit. Een lek is pas nieuw als het niet in `meta.lek_ids` van de laatste volledige check staat. Tests met database: `TEST_DATABASE_URL=... npm test`.
 - **Hackalarm:** `worker/src/hackalarm.js`. Twee keer per dag de voorpagina, bezocht alsof je uit Google komt, vergeleken met `bewaking.basis` (de stand bij het begin). Pas na twee keer kijken een melding. Klikt de klant op "Dit klopt", dan komt de sleutel in `bewaking.goedgekeurd`. Met `WEBRISK_KEY` bij de worker kijken we ook of Google de site als gevaarlijk ziet (Web Risk, 100.000 opvragingen per maand gratis). Dat mag nooit geld kosten: `controleerGoogle` doet er hooguit één per 65 seconden (ca. 41.000 per maand), en in Google-project `hackwijzer` staat de limiet op 1 per minuut en alle andere Web Risk-methodes op 0. Zet die limieten niet hoger. Gebruik nooit de Safe Browsing API: die is niet voor commercieel gebruik.
@@ -49,17 +53,17 @@ Staat klaar achter de schakelaar `VERKOOP_AAN`. Zolang die uit staat, zien bezoe
 - **Wakker blijven:** de gratis Render-dienst slaapt na 15 minuten. Zolang er een abonnement loopt, houdt de worker zichzelf wakker via `RENDER_EXTERNAL_URL` (zet Render zelf). Dat past net in de 750 gratis uren per maand, als er geen andere gratis dienst in dezelfde workspace draait. Neem een betaalde dienst zodra er klanten zijn.
 - **Rapport met eigen logo:** per klant aan te zetten op `/admin?tab=klanten`. De klant stelt naam en logo in op `/account/huisstijl` en vindt per website de knop "Rapport voor je klant".
 
-Aanzetten: draai `db/006_klanten.sql`, `db/007_bewaking.sql`, `db/008_uitbreiding.sql` en `db/009_verbruik.sql`, zet `RESEND_API_KEY` en `MAIL_VAN` in Vercel en Render, sluit de betaling aan en zet `VERKOOP_AAN=1`. Rapporten van volledige checks staan alleen in het account, nooit op `/rapport/<id>`.
+Aanzetten: draai `db/006_klanten.sql`, `db/007_bewaking.sql`, `db/008_uitbreiding.sql`, `db/009_verbruik.sql` en `db/015_reparaties.sql`, zet `RESEND_API_KEY` en `MAIL_VAN` in Vercel en Render, sluit de betaling aan en zet `VERKOOP_AAN=1`. Rapporten van volledige checks staan alleen in het account, nooit op `/rapport/<id>`.
 
 ## Gratis maandelijkse herscan
 
-Onder een rapport kan een bezoeker zich aanmelden (`web/lib/herscan.ts`, tabel uit `db/013_herscan.sql`). Pas na een klik in de bevestigingsmail gaat het lopen. De worker (`worker/src/herscan.js`) doet elke maand de gewone gratis scan (type `herscan`) en mailt alleen als het cijfer verandert. Een lager cijfer kijkt hij een dag later eerst na. Zijn er vandaag al 70 mails verstuurd, dan wacht de rest tot morgen, zodat er ruimte blijft voor inloglinks. Afmelden verwijdert de rij en ook de aanmelding op de wachtlijst voor dezelfde site. Weigert een mailserver het adres, dan stopt de herscan vanzelf.
+Onder een rapport kan een bezoeker zich aanmelden (`web/lib/herscan.ts`, tabel uit `db/013_herscan.sql`). Pas na een klik in de bevestigingsmail gaat het lopen. De worker (`worker/src/herscan.js`) doet elke maand de gewone gratis scan (type `herscan`) en mailt alleen als het cijfer verandert. Een lager cijfer kijkt hij een dag later eerst na. Zijn er vandaag al 70 mails verstuurd, dan wacht de rest tot morgen, zodat er ruimte blijft voor inloglinks (`MAIL_LAAG` en `MAIL_INLOG` in `web/lib/mail.ts`). Afmelden verwijdert de rij en ook de aanmelding op de wachtlijst voor dezelfde site. Weigert een mailserver het adres, dan stopt de herscan vanzelf.
 
 Aanzetten: draai `db/013_herscan.sql`. Zonder die tabel of zonder `RESEND_API_KEY` is het blok onder het rapport er niet.
 
 ## Grenzen van de gratis scan
 
-Alleen poort 80/443, hooguit ~10 verzoeken, geen interne IP-adressen (ook niet na doorverwijzingen), max 10 scans per IP per uur, 1 nieuwe scan per domein per uur, blocklist voor domeinen die bezwaar maken, rapporten 90 dagen bewaard en `noindex`.
+Alleen poort 80/443, hooguit ~10 verzoeken, geen interne IP-adressen (ook niet na doorverwijzingen), max 10 scans per IP per uur, 1 nieuwe scan per domein per uur, blocklist voor domeinen die bezwaar maken (met alle subdomeinen, `blokkade` in `worker/src` en `web/lib`), rapporten 90 dagen bewaard en `noindex`.
 
 Alles wat de html van een vreemde site leest, draait in een aparte draad met een harde tijdgrens (`worker/src/draad.js`). Loopt een pagina vast, dan stopt alleen die draad. Lees tags altijd met `tags()` uit `worker/src/html.js` en nooit met een patroon als `/<meta[^>]*name=/` over een hele pagina: een expres gemaakte pagina laat zo'n patroon minutenlang rekenen. `worker/test/html.test.js` bewaakt dat.
 

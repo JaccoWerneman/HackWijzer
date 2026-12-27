@@ -17,6 +17,8 @@ export type Article = {
   seotitel?: string;
   /** Verplicht thema: bepaalt label, kleuren en illustratie (zie lib/themas.tsx). */
   thema: ThemaNaam;
+  /** Slugs voor "Lees ook", het best passende eerst. Leeg: artikelen met hetzelfde thema, dan de nieuwste. */
+  leesOok?: string[];
   inhoud: () => ReactNode;
 };
 
@@ -26,6 +28,7 @@ export const ARTICLES: Article[] = [
   {
     slug: 'onderzoek-veiligheid-websites-kleine-ondernemers',
     thema: 'testen',
+    leesOok: ['hoe-veilig-is-mijn-website', 'meest-voorkomende-website-lekken', 'kosten-website-beveiligen-mkb'],
     titel: '4 op de 10 websites van kappers, clubs en webshops hebben duidelijke zwakke plekken',
     seotitel: 'Onderzoek: hoe veilig zijn kleine websites?',
     kort: 'Onderzoek: 300 kleine websites',
@@ -39,7 +42,7 @@ export const ARTICLES: Article[] = [
         <KortAntwoord stappen={[
           <><strong>39 procent</strong> krijgt een D, E of F: duidelijke zwakke plekken of erger.</>,
           <><strong>24 procent</strong> krijgt een A of B: goed op orde, of alleen kleine verbeterpunten.</>,
-          <><strong>Kappers</strong> scoren het laagst (54 procent D, E of F), webshops het hoogst (29 procent).</>,
+          <><strong>Kappers</strong> scoren het slechtst: 54 procent krijgt een D, E of F. Webshops scoren het best: daar is dat 29 procent.</>,
         ]}>
           <p>Hoe veilig zijn websites van kleine ondernemers en clubs? Van de 300 die we bekeken, hebben bijna 4 op de 10 duidelijke zwakke plekken. Meestal gaat het om instellingen en updates die iemand vergeten is, en die zijn goed op te lossen.</p>
         </KortAntwoord>
@@ -134,6 +137,7 @@ export const ARTICLES: Article[] = [
   {
     slug: 'melding-website-niet-veilig',
     thema: 'slotje',
+    leesOok: ['ssl-certificaat-en-https-uitleg', 'hoe-veilig-is-mijn-website', 'website-gehackt-controleren'],
     titel: 'Website niet veilig? Zo lees je de melding en los je het op',
     seotitel: 'Melding website niet veilig? Zo los je het op',
     kort: 'Melding "website niet veilig"',
@@ -247,6 +251,7 @@ export const ARTICLES: Article[] = [
   {
     slug: 'hoe-veilig-is-mijn-website',
     thema: 'testen',
+    leesOok: ['meest-voorkomende-website-lekken', 'kosten-website-beveiligen-mkb', 'onderzoek-veiligheid-websites-kleine-ondernemers'],
     titel: 'Hoe veilig is mijn website? Zo test je het in twee delen',
     seotitel: 'Hoe veilig is mijn website? Zo test je het',
     kort: 'Hoe veilig is mijn website?',
@@ -373,6 +378,7 @@ export const ARTICLES: Article[] = [
   {
     slug: 'website-gehackt-controleren',
     thema: 'gehackt',
+    leesOok: ['meest-voorkomende-website-lekken', 'wordpress-website-beveiligen', 'hoe-veilig-is-mijn-website'],
     titel: 'Website gehackt? Zo controleer je het en dit doe je meteen',
     seotitel: 'Website gehackt? Check het zelf en dit doe je nu',
     kort: 'Is mijn website gehackt?',
@@ -506,6 +512,7 @@ export const ARTICLES: Article[] = [
   {
     slug: 'ssl-certificaat-en-https-uitleg',
     thema: 'slotje',
+    leesOok: ['melding-website-niet-veilig', 'security-headers-uitleg', 'dnssec-en-caa-uitleg'],
     titel: 'SSL, HTTPS en het slotje in gewone taal',
     seotitel: 'SSL-certificaat testen en "Niet veilig" oplossen',
     kort: 'SSL, HTTPS en het slotje',
@@ -639,6 +646,7 @@ export const ARTICLES: Article[] = [
   {
     slug: 'meest-voorkomende-website-lekken',
     thema: 'lekken',
+    leesOok: ['wordpress-website-beveiligen', 'security-headers-uitleg', 'website-gehackt-controleren'],
     titel: 'De 5 meest voorkomende zwakke plekken in websites',
     seotitel: 'De 5 meest voorkomende website-lekken',
     kort: 'De 5 meest voorkomende zwakke plekken',
@@ -688,7 +696,7 @@ export const ARTICLES: Article[] = [
           <li><strong>Automatisch bijwerken:</strong> zet dit aan voor je CMS (het systeem waarmee je de site beheert), plugins en thema&apos;s.</li>
           <li><strong>Opruimen:</strong> verwijder wat je niet gebruikt. Uitzetten is niet genoeg, want de bestanden staan dan nog op de server.</li>
           <li><strong>Vervangen:</strong> kies een andere plugin als er al lang geen update meer komt.</li>
-          <li><strong>PHP:</strong> vraag je hostingpartij om versie 8.3 of nieuwer. PHP 8.1 en ouder krijgen geen beveiligingsupdates meer, en vanaf 1 januari 2027 geldt dat ook voor 8.2.</li>
+          <li><strong>PHP:</strong> vraag je hostingpartij om versie 8.3 of nieuwer. PHP 8.2 krijgt beveiligingsupdates tot en met 31 december 2026. Oudere versies krijgen ze al langer niet meer.</li>
         </ul>
 
         <h2 id="wordpress-controleren">Hoe controleer je je WordPress-site op kwetsbaarheden?</h2>
@@ -751,12 +759,13 @@ export const ARTICLES: Article[] = [
   {
     slug: 'kosten-website-beveiligen-mkb',
     thema: 'kosten',
+    leesOok: ['hoe-veilig-is-mijn-website', 'meest-voorkomende-website-lekken', 'onderzoek-veiligheid-websites-kleine-ondernemers'],
     titel: 'Wat kost website-beveiliging? Van gratis scan tot pentest',
     seotitel: 'Wat kost een pentest of website-beveiliging?',
     kort: 'Wat kost website-beveiliging?',
     omschrijving: 'Wat kost een pentest, en heb je die als kleine ondernemer nodig? Eerlijk overzicht van gratis scan tot ethische hacker, met prijzen en een checklist.',
-    bijgewerkt: '22 december 2026',
-    iso: '2026-12-22',
+    bijgewerkt: '27 december 2026',
+    iso: '2026-12-27',
     inhoud: () => (
       <>
         <Opening>Je krijgt een offerte voor een &quot;beveiligingstest&quot; van een paar duizend euro. Is dat normaal? En heb je zoiets als kapper, bakker of sportclub eigenlijk wel nodig?</Opening>
@@ -851,7 +860,7 @@ export const ARTICLES: Article[] = [
             <tr><td>Back-ups op een andere plek dan je website</td><td>Na een hack of fout zet je een schone versie terug</td><td>Hostingpartij of webbouwer</td></tr>
             <tr><td>Beveiligingsinstellingen (security headers: instructies van je site aan de browser van bezoekers) aan</td><td>Ze maken veelvoorkomende aanvallen via de browser lastiger</td><td>Webbouwer</td></tr>
             <tr><td>SPF en DMARC voor je maildomein (instellingen waarmee ontvangers controleren of een mail echt van jou komt)</td><td>Ze maken het moeilijker om nepmail uit jouw naam te sturen (<Link href="/artikelen/spf-dkim-dmarc-uitleg">uitleg</Link>)</td><td>Hostingpartij of mailprovider</td></tr>
-            <tr><td>Elke maand een controle</td><td>Een certificaat verloopt of een plugin raakt verouderd zonder dat je het merkt</td><td>Jij, met een <Scan /> (<Link href="/scanner">zo werkt onze scanner</Link>)</td></tr>
+            <tr><td>Elke maand een controle</td><td>Een certificaat verloopt of een instelling verdwijnt zonder dat je het merkt. Verouderde plugins zie je in het beheer van je site</td><td>Jij, met een <Scan /> (<Link href="/scanner">zo werkt onze scanner</Link>)</td></tr>
           </tbody>
         </table>
         <p>Meer over het slotje en https lees je in <Link href="/artikelen/ssl-certificaat-en-https-uitleg">waarom er &quot;niet veilig&quot; bij je website staat</Link>.</p>
@@ -886,13 +895,14 @@ export const ARTICLES: Article[] = [
         <h2 id="hackwijzer">Wat biedt Hackwijzer?</h2>
         <p>De <Scan /> is gratis en zonder account. Je krijgt binnen een minuut een cijfer van A tot F, met uitleg per punt.</p>
         <p>Binnenkort komt daar een volledige check bij van € 39,95 eenmalig. Die kijkt ook achter de voordeur, zoals naar bekende lekken in je plugins en bestanden die per ongeluk openstaan.</p>
-        <p>Na je gratis scan kun je je er alvast voor aanmelden. Dat kan ook voor maandelijkse bewaking (€ 9 per maand) of hulp bij het oplossen (vanaf € 149). Vragen? <Link href="/contact">Laat het ons weten</Link>.</p>
+        <p>Na je gratis scan kun je je er alvast voor aanmelden. Dat kan ook voor bewaking (€ 89 per jaar, of € 9 per maand na een volledige check) of hulp bij het oplossen (vanaf € 149). Vragen? <Link href="/contact">Laat het ons weten</Link>.</p>
       </>
     ),
   },
   {
     slug: 'wordpress-website-beveiligen',
     thema: 'wordpress',
+    leesOok: ['meest-voorkomende-website-lekken', 'website-gehackt-controleren', 'kosten-website-beveiligen-mkb'],
     titel: 'WordPress-website beveiligen: 10 stappen in gewone taal',
     seotitel: 'WordPress-website beveiligen in 10 stappen',
     kort: 'WordPress beveiligen',
@@ -935,7 +945,7 @@ export const ARTICLES: Article[] = [
           { icoon: 'stekker', titel: <>2. Plugins en thema&apos;s</>, tekst: <p>Klik bij elke plugin op &quot;Automatische updates inschakelen&quot;. Doe hetzelfde bij &quot;Weergave&quot; en dan &quot;Thema&apos;s&quot;.</p> },
           { icoon: 'server', titel: <>3. PHP</>, tekst: <p>De programmeertaal waarin WordPress draait. Die kies je bij je hostingpartij, vaak met een keuzelijst in het klantpaneel. Neem PHP 8.3 of nieuwer.</p> },
         ]} />
-        <p>Waarom zo nieuw? PHP 8.1 en ouder krijgen geen beveiligingsupdates meer, en vanaf 1 januari 2027 geldt dat ook voor 8.2. Ook oude WordPress-versies krijgen geen beveiligingsupdates, zegt de <a href="https://developer.wordpress.org/advanced-administration/security/hardening/" rel="noopener">officiële beveiligingshandleiding van WordPress</a>.</p>
+        <p>Waarom zo nieuw? PHP 8.2 krijgt beveiligingsupdates tot en met 31 december 2026. Oudere versies krijgen ze al langer niet meer. Ook oude WordPress-versies krijgen geen beveiligingsupdates, zegt de <a href="https://developer.wordpress.org/advanced-administration/security/hardening/" rel="noopener">officiële beveiligingshandleiding van WordPress</a>.</p>
         <p>Bang dat een update je site breekt? Dat is zeldzaam, en met een goede back-up (stap 7) kun je meestal snel terug. Niet bijwerken is een veel groter risico.</p>
 
         <h2 id="plugins">Welke plugins moet je weghalen?</h2>
@@ -1003,6 +1013,7 @@ export const ARTICLES: Article[] = [
   {
     slug: 'spf-dkim-dmarc-uitleg',
     thema: 'mail',
+    leesOok: ['dnssec-en-caa-uitleg', 'hoe-veilig-is-mijn-website', 'ssl-certificaat-en-https-uitleg'],
     titel: 'SPF, DKIM en DMARC: zo voorkom je nepmail uit jouw naam',
     seotitel: 'SPF, DKIM en DMARC uitgelegd',
     kort: 'SPF, DKIM en DMARC',
@@ -1108,12 +1119,13 @@ export const ARTICLES: Article[] = [
   {
     slug: 'security-headers-uitleg',
     thema: 'instellingen',
+    leesOok: ['ssl-certificaat-en-https-uitleg', 'meest-voorkomende-website-lekken', 'wordpress-website-beveiligen'],
     titel: 'Security headers instellen: uitleg en voorbeelden',
     seotitel: 'Security headers instellen en testen',
     kort: 'Security headers instellen',
     omschrijving: 'Wat zijn security headers, welke heb je nodig en hoe zet je ze aan in Apache, Nginx, WordPress of Cloudflare? Met voorbeelden die je zo kunt kopiëren.',
-    bijgewerkt: '22 december 2026',
-    iso: '2026-12-22',
+    bijgewerkt: '27 december 2026',
+    iso: '2026-12-27',
     gepubliceerd: '2026-12-21',
     inhoud: () => (
       <>
@@ -1149,7 +1161,7 @@ export const ARTICLES: Article[] = [
         <p>Op veel kleine websites staan ze niet aan, omdat ze niet standaard meekomen. In januari 2025 had volgens het <a href="https://www.cbs.nl/nl-nl/longread/aanvullende-statistische-diensten/2025/toepassing-van-internetstandaarden-voor-websites-van-bedrijven-2024/3-resultaten-websitescans" rel="noopener">CBS</a> maar 13,7 procent van de kleine bedrijven (2 tot 10 werkzame personen) de header X-Frame-Options goed staan.</p>
 
         <h2 id="welke">Welke security headers heb je nodig?</h2>
-        <p>Dit zijn de belangrijkste, met de waarde die het <a href="https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html" rel="noopener">OWASP</a> aanraadt, een open community voor webbeveiliging. De meeste kun je zo overnemen:</p>
+        <p>Dit zijn de belangrijkste. De waarden komen van <a href="https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html" rel="noopener">OWASP</a>, een open community voor webbeveiliging. Alleen bij HSTS beginnen we met één jaar; OWASP raadt daar twee jaar aan. De meeste kun je zo overnemen:</p>
         <table>
           <thead><tr><th>Header</th><th>Wat het doet</th><th>Waarde om mee te beginnen</th></tr></thead>
           <tbody>
@@ -1225,6 +1237,7 @@ add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
   {
     slug: 'dnssec-en-caa-uitleg',
     thema: 'domein',
+    leesOok: ['spf-dkim-dmarc-uitleg', 'ssl-certificaat-en-https-uitleg', 'security-headers-uitleg'],
     titel: 'DNSSEC en CAA: je domeinnaam beveiligen in gewone taal',
     seotitel: 'DNSSEC en CAA in gewone taal',
     kort: 'DNSSEC en CAA',
