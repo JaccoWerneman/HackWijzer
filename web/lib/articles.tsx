@@ -26,6 +26,94 @@ const Scan = () => <Link href="/">gratis scan</Link>;
 
 export const ARTICLES: Article[] = [
   {
+    slug: 'mail-komt-in-spam-terecht',
+    thema: 'mail',
+    leesOok: ['spf-dkim-dmarc-uitleg', 'website-gehackt-controleren', 'wordpress-website-beveiligen'],
+    titel: 'Mail komt in spam terecht? Zo vind je de oorzaak',
+    seotitel: 'Mail komt in spam terecht: dit doe je',
+    kort: 'Mail komt in spam',
+    omschrijving: 'Komen je offertes en facturen in de spam? Controleer SPF, DKIM en DMARC, test een mail en vind de oorzaak. Met een bericht voor je mailprovider.',
+    bijgewerkt: '29 december 2026',
+    iso: '2026-12-29',
+    gepubliceerd: '2026-12-29',
+    inhoud: () => (
+      <>
+        <Opening>Je stuurt op maandag een offerte. Vrijdag bel je toch maar even. &quot;Niets ontvangen&quot;, zegt de klant. Even later: &quot;O, hij zat in de spam.&quot;</Opening>
+        <KortAntwoord stappen={[
+          <><strong>Controleer</strong> of je domein SPF, DKIM en DMARC goed heeft staan.</>,
+          <><strong>Test</strong> een echte mail vanaf elke plek waar je mee verstuurt.</>,
+          <><strong>Vraag</strong> je mailprovider om te herstellen wat de test laat zien.</>,
+        ]}>
+          <p>Als je mail in de spam terechtkomt, kan de ontvanger vaak niet goed controleren of hij echt van jou komt. Soms ligt het ook aan de mailserver, de inhoud of klachten van ontvangers.</p>
+        </KortAntwoord>
+        <p>Dit artikel is voor wie mail <em>verstuurt</em> vanaf een eigen domeinnaam, zoals info@jouwbedrijf.nl. Mis je zelf een mail van iemand anders? Ga dan naar <a href="#ontvanger">wat de ontvanger kan doen</a>.</p>
+
+        <h2 id="waarom">Waarom komt mijn mail in de spam?</h2>
+        <p>Een mailprogramma is als een portier. Die kijkt wie er aanklopt, of dat klopt, en wat anderen eerder over die persoon zeiden. Dit zijn de gewone oorzaken:</p>
+        <Kaartjes items={[
+          { icoon: 'schild', titel: 'Geen bewijs van afzender', tekst: <p>SPF, DKIM of DMARC ontbreekt of staat fout. Dit zijn drie instellingen die laten zien dat een mail van jou komt.</p> },
+          { icoon: 'server', titel: 'De mailserver', tekst: <p>Deel je een server met anderen, dan telt hun gedrag mee. Volgens <a href="https://support.google.com/mail/answer/81126?hl=en" rel="noopener">Google</a> raakt dat de goede naam van iedereen op die server. Vraag je provider of de server op een zwarte lijst staat.</p> },
+          { icoon: 'waarschuwing', titel: 'Klachten', tekst: <p>Ontvangers klikken op &quot;spam&quot;. Doen er te veel dat, dan wordt je volgende mail strenger bekeken. Mail daarom alleen mensen die erop wachten.</p> },
+          { icoon: 'code', titel: 'Een andere verzender', tekst: <p>Je website, boekhoudpakket of nieuwsbrief mailt namens jou, maar staat niet in je instellingen. Zet op een rij wat namens jou mailt en geef dat aan je provider.</p> },
+        ]} />
+
+        <h2 id="eisen">Wat eisen Gmail, Outlook en Yahoo?</h2>
+        <p>Ook een kleine afzender moet aan regels voldoen. <a href="https://support.google.com/mail/answer/81126?hl=en" rel="noopener">Google</a> vraagt van iedereen die naar Gmail mailt onder meer:</p>
+        <ul>
+          <li>SPF of DKIM.</li>
+          <li>Een versleutelde verbinding (TLS) bij het versturen.</li>
+          <li>Een mailserver waarvan het internetadres bij een naam hoort. Dat regelt je provider.</li>
+          <li>Weinig spamklachten: altijd onder 0,3 procent.</li>
+        </ul>
+        <p>Wie niet voldoet, loopt volgens Google kans dat mail als spam wordt gemarkeerd of wordt geweigerd. Voor grote verzenders is Google sinds november 2025 <a href="https://support.google.com/a/answer/14229414" rel="noopener">nog strenger</a>.</p>
+        <p><a href="https://senders.yahooinc.com/best-practices/" rel="noopener">Yahoo</a> vraagt ook minimaal SPF of DKIM. Verstuur je op één dag 5.000 of meer mails naar Gmail- of Outlook-adressen? Dan willen Google en <a href="https://support.microsoft.com/en-us/outlook/fix-ndr-error-550-5-7-515-in-outlook-com" rel="noopener">Outlook.com</a> alle drie de instellingen. Voor kleinere afzenders is dat net zo goed verstandig.</p>
+
+        <h2 id="testen">Hoe test je waarom een mail in de spam komt?</h2>
+        <p>Test niet alleen je gewone mail. Stuur ook een testfactuur uit je boekhoudpakket en vul je eigen contactformulier in.</p>
+        <Stappen items={[
+          { titel: 'Kijk naar je domein', tekst: <p>Doe de <Scan /> van Hackwijzer. Die kijkt of je domein SPF en DMARC heeft.</p> },
+          { titel: 'Test een echte mail', tekst: <p>Op <a href="https://www.mail-tester.com/" rel="noopener">mail-tester.com</a> krijg je een tijdelijk adres. Mail daarheen en je ziet een cijfer met uitleg. Gratis kan dat <a href="https://mail-tester.com/faq" rel="noopener">3 keer per 24 uur</a>. Je ziet daar ook of DKIM klopt: een digitale handtekening onder je mail. De gratis scan kijkt daar niet naar. Een hoog cijfer is geen garantie.</p> },
+          { titel: 'Bekijk de instellingen uitgebreid', tekst: <p>De <a href="https://internet.nl/test-mail/" rel="noopener">mailtest van Internet.nl</a> controleert onder meer SPF, DMARC en versleuteling. Hij geeft geen spamscore en kan je DKIM-sleutel niet zelf nalopen.</p> },
+          { titel: 'Controleer de zwarte lijst', tekst: <p>Een zwarte lijst is een lijst van verdachte afzenders, waar mailprogramma&apos;s op kunnen letten. Spamhaus houdt zulke lijsten bij. Met hun <a href="https://www.spamhaus.org/resource-hub/ip-and-domain-reputation-checker/spamhaus-reputation-checker-troubleshoot-your-listing/" rel="noopener">reputatiecontrole</a> zie je of je domein of mailserver erop staat en waarom. Sta je erop? Stuur de reden door naar je provider.</p> },
+        ]} />
+        <p>Iets rood of fout? Stuur een schermafdruk mee met het bericht hieronder. Alles goed en toch spam? Kijk dan naar <a href="#inhoud">de inhoud van je mail</a>.</p>
+        <p>Verstuur je veel mail naar Gmail-adressen? Dan kun je ook <a href="https://support.google.com/mail/answer/9981691" rel="noopener">Google Postmaster Tools</a> gebruiken. Daar zie je onder meer je spamklachten. Bij weinig mail blijven de grafieken vaak leeg.</p>
+        <ScanHalverwege>Zie in een minuut of SPF en DMARC bij jouw domein goed staan.</ScanHalverwege>
+
+        <h2 id="website">Waarom komt mail van mijn contactformulier in spam?</h2>
+        <p>Neem de bakker met een bestelformulier op een WordPress-site. WordPress verstuurt standaard via <a href="https://developer.wordpress.org/advanced-administration/server/mail/" rel="noopener">de mailfunctie van de webserver</a>. Dat is vaak een andere computer dan die van je gewone mail. Zonder juiste instellingen kan zo&apos;n bericht in de spam belanden.</p>
+        <p><strong>Wat je doet:</strong> laat je webbouwer het formulier via je echte mailprovider versturen. De techniek daarvoor heet SMTP. Zet als afzender een adres van je eigen domein, niet dat van de invuller. Anders lijkt het alsof je site zich voor iemand anders uitgeeft. Het adres van de invuller zet je bij &apos;Antwoord aan&apos;.</p>
+
+        <h2 id="herstellen">Wat stuur je naar je webbouwer of mailprovider?</h2>
+        <p>Je hoeft dit niet zelf in te stellen. Kopieer dit bericht en vul in wat tussen haken staat:</p>
+        <Bericht onderwerp="Mijn mail komt in de spam">
+          <p>Hoi,</p>
+          <p>Mail van [jouwdomein.nl] komt bij klanten in de spam, onder meer bij [Gmail / Outlook / anders]. Ik verstuur via [mailprogramma, boekhoudpakket, website, nieuwsbrief].</p>
+          <p>Willen jullie controleren of SPF, DKIM en DMARC voor al deze verzenders kloppen, of de mailserver op een zwarte lijst staat en of het omgekeerde DNS-record goed is (de koppeling van het serveradres terug naar een naam)?</p>
+        </Bericht>
+        <p>Wil je eerst begrijpen wat die drie instellingen doen? Lees <Link href="/artikelen/spf-dkim-dmarc-uitleg">SPF, DKIM en DMARC in gewone taal</Link>.</p>
+
+        <h2 id="inhoud">Kan het ook aan de mail zelf liggen?</h2>
+        <p>Ja. Stel dat de sportclub elke maand 300 leden mailt. Dan helpt dit:</p>
+        <ul>
+          <li>Mail alleen mensen die de mail verwachten.</li>
+          <li>Zet in een nieuwsbrief een duidelijke afmeldlink. Grote verzenders zijn dat bij Gmail en Yahoo verplicht.</li>
+          <li>Gebruik geen misleidend onderwerp, zoals &quot;Re:&quot; op een eerste bericht.</li>
+          <li>Stuur nieuwsbrieven via een nieuwsbriefdienst, niet als lange BCC uit je mailbox.</li>
+        </ul>
+        <div className="notice"><p><strong>Goed om te weten:</strong> krijgen klanten ineens mail uit jouw naam die jij niet stuurde? Verander het wachtwoord van je mailbox, zet inloggen in twee stappen aan en bel je provider. Soms is er niets gehackt en zet iemand alleen jouw adres als afzender. Vraag je provider dan om DMARC goed in te stellen. Kijk ook of je <Link href="/artikelen/website-gehackt-controleren">website gehackt</Link> is.</p></div>
+
+        <h2 id="ontvanger">Wat kan de ontvanger doen?</h2>
+        <p>Vraag je klant om de mail uit de spammap te halen. Dat helpt bij die ene ontvanger, maar herstelt je instellingen niet.</p>
+        <Kaartjes items={[
+          { icoon: 'mail', titel: 'In Gmail', tekst: <p>Open de map Spam, vink de mail aan en kies <a href="https://support.google.com/mail/answer/1366858?hl=nl" rel="noopener">Geen spam</a>. Zet de afzender bij je contacten.</p> },
+          { icoon: 'mail', titel: 'In Outlook', tekst: <p>Open de map met ongewenste mail en kies <a href="https://support.microsoft.com/nl-nl/office/e-mail-gaat-per-ongeluk-naar-de-map-ongewenste-e-mail-f409b58c-2617-47e2-8a97-cab612d98eff" rel="noopener">Geen ongewenste e-mail</a>. Voeg de afzender toe aan veilige afzenders.</p> },
+        ]} />
+        <p>Dit is handig als noodoplossing, terwijl jij de oorzaak aanpakt.</p>
+      </>
+    ),
+  },
+  {
     slug: 'wordpress-gehackt',
     thema: 'wordpress',
     leesOok: ['website-gehackt-controleren', 'wordpress-website-beveiligen', 'meest-voorkomende-website-lekken'],
@@ -438,7 +526,7 @@ export const ARTICLES: Article[] = [
           { icoon: 'doorsturen', titel: <>Doorsturen naar https</>, tekst: <p>Komt iedereen op de beveiligde versie van je adres terecht?</p> },
           { icoon: 'schild', titel: <>Beveiligingsinstellingen</>, tekst: <p>Kleine regels van je server, security headers genoemd, die de browser vertellen hoe streng hij moet zijn.</p> },
           { icoon: 'update', titel: <>Verouderde software</>, tekst: <p>Zijn er oude versies zichtbaar van bijvoorbeeld WordPress of PHP, de programmeertaal waarin veel sites draaien?</p> },
-          { icoon: 'mail', titel: <>E-mail en domein</>, tekst: <p>Staan SPF en DMARC goed? Die maken nepmail uit jouw naam lastiger.</p> },
+          { icoon: 'mail', titel: <>E-mail en domein</>, tekst: <p>Staan SPF en DMARC goed? Die maken nepmail uit jouw naam lastiger. Ze helpen ook als je <Link href="/artikelen/mail-komt-in-spam-terecht">eigen mail in de spam komt</Link>.</p> },
           { icoon: 'code', titel: <>Cookies</>, tekst: <p>Zijn de kleine bestandjes die je browser onthoudt goed beveiligd?</p> },
         ]} />
         <p>De volledige lijst staat op <Link href="/scanner">hoe we scannen</Link>.</p>
@@ -1248,7 +1336,7 @@ export const ARTICLES: Article[] = [
         <p>Zo wordt het een stuk lastiger om dat domein te gebruiken om je klanten te misleiden.</p>
 
         <h2 id="controleren">Hoe controleer je of het goed staat?</h2>
-        <p>Doe een <Scan /> van Hackwijzer. Die kijkt of je domein SPF en DMARC heeft, en of DMARC nepmail ook echt tegenhoudt. De volledige check, die binnenkort start, kijkt ook naar DKIM. Een uitgebreide gratis mailtest vind je op <a href="https://internet.nl/" rel="noopener">Internet.nl</a>.</p>
+        <p>Doe een <Scan /> van Hackwijzer. Die kijkt of je domein SPF en DMARC heeft, en of DMARC nepmail ook echt tegenhoudt. De volledige check, die binnenkort start, kijkt ook naar DKIM. Een uitgebreide gratis mailtest vind je op <a href="https://internet.nl/" rel="noopener">Internet.nl</a>. Belandt je eigen mail toch in de ongewenste map? Lees <Link href="/artikelen/mail-komt-in-spam-terecht">mail komt in spam terecht</Link>.</p>
         <p>Je domeinnaam zelf bescherm je met <Link href="/artikelen/dnssec-en-caa-uitleg">DNSSEC en CAA</Link>. Gaat er al nepmail uit jouw naam rond, of vertrouw je je site niet? Lees dan <Link href="/artikelen/website-gehackt-controleren">website gehackt: zo controleer je het</Link>.</p>
       </>
     ),
