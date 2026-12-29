@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ScanForm } from '@/components/ScanForm';
 import { GratisBanner, Upsell, type Voorproef } from './Upsell';
 import { Vergelijking } from '@/components/Vergelijking';
+import { platformVan, type PlatformInfo } from '@/lib/advies';
 import { winst } from '@/lib/cijfer';
 import { SITE } from '@/lib/site';
 import { Feedback } from './Feedback';
@@ -18,7 +19,7 @@ export type Scan = {
   id: string; hostnaam: string; status: 'wacht' | 'bezig' | 'klaar' | 'mislukt' | 'geannuleerd'; huidige_stap: string | null;
   cijfer: string | null; punten: number | null; fout: string | null; klaar_op: string | null; voor_jou: number;
   vorige?: { cijfer: string; punten: number; klaar_op: string | null; opgelost: number; nieuw: number } | null;
-  resultaat: { findings: Finding[]; meta: { gescand_op: string; eind_url?: string; certificaat?: { geldig_tot: string | null; uitgever: string | null }; voorproef?: Voorproef } } | null;
+  resultaat: { findings: Finding[]; meta: { gescand_op: string; platform?: PlatformInfo; ip?: string[] | null; eind_url?: string; certificaat?: { geldig_tot: string | null; uitgever: string | null }; voorproef?: Voorproef } } | null;
 };
 
 const BETEKENIS: Record<string, string> = {
@@ -216,7 +217,7 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false,
       ) : (
         <Upsell voorproef={scan.resultaat.meta.voorproef} verkoop={verkoop} cijfer={scan.cijfer} hostnaam={scan.hostnaam} scanId={scan.id} aantalProblemen={oplosbaar.filter((f) => f.ernst !== 'info').length} />
       )}
-      {!voorbeeld && <BadgeBlok hostnaam={scan.hostnaam} cijfer={scan.cijfer} op={scan.klaar_op ?? scan.resultaat.meta.gescand_op} />}
+      {!voorbeeld && <BadgeBlok hostnaam={scan.hostnaam} cijfer={scan.cijfer} op={scan.klaar_op ?? scan.resultaat.meta.gescand_op} cms={platformVan(scan.resultaat.meta)?.cms} />}
 
       <h2 style={{ marginTop: '1.6em' }}>Alle resultaten van de gratis scan</h2>
 

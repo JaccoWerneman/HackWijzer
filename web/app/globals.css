@@ -522,6 +522,17 @@ main:has(> .h2-slot:last-of-type) + .site-foot { margin-top: 0; border-top: 1px 
 .badge-blok h2 { margin-top: 0; }
 .badge-blok img { margin: 18px 0; }
 .badge-blok textarea { display: block; width: 100%; margin: 6px 0 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 10px; background: #fff; color: var(--text); resize: vertical; }
+.badge-blok h3 { margin: 1.5em 0 .6em; }
+.badge-blok label { display: block; margin-top: 14px; }
+.badge-blok ol { margin: 16px 0 0; padding-left: 1.3em; }
+.badge-blok li { margin: 6px 0; }
+.badge-keuze { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge-keuze button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 16px; border: 1.5px solid #CBC4B4; border-radius: 8px; background: #fff; color: var(--text); cursor: pointer; }
+.badge-keuze button:hover { border-color: var(--green-dark); }
+.badge-keuze button[aria-pressed="true"] { background: var(--green-dark); border-color: var(--green-dark); color: #fff; }
+.badge-blok .btn-ghost { background: #fff; border-color: #CBC4B4; }
+.badge-link { font: inherit; padding: 0; border: 0; background: none; color: var(--green-dark); text-decoration: underline; cursor: pointer; }
+.badge-klein { margin-top: 28px; }
 
 /* ===== Voorpagina v3: rustig, als een keuringsrapport ===== */
 .v3 h1, .v3 h2, .v3 h3 { font-family: var(--font-head); letter-spacing: -0.005em; font-weight: 600; }

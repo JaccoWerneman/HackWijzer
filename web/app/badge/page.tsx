@@ -27,8 +27,8 @@ export default function Page() {
       <h2>Zo krijg je de badge</h2>
       <ol>
         <li><strong>Scan je website.</strong> Binnen een minuut zie je je cijfer.</li>
-        <li><strong>Heb je een A of B?</strong> Dan staat in je rapport een stukje code. Kopieer het.</li>
-        <li><strong>Plak de code op je site,</strong> bijvoorbeeld onderaan de pagina. In WordPress gebruik je het blok &quot;Aangepaste HTML&quot;. Bij andere websitebouwers heet het vaak &quot;HTML&quot; of &quot;Code insluiten&quot;. Lukt het niet? Stuur de code naar je webbouwer.</li>
+        <li><strong>Heb je een A of B?</strong> Dan staat de badge in je rapport. Klik op &quot;Kopieer code&quot;.</li>
+        <li><strong>Plak de code op je site,</strong> bijvoorbeeld onderaan de pagina. In je rapport staat per stap hoe dat gaat in WordPress, Shopify en Wix. Beheert iemand anders je site? Met de knop &quot;Stuur naar mijn webbouwer&quot; staat er een mail met de code voor je klaar.</li>
       </ol>
       <div className="scan-box"><h2>Begin met de gratis scan</h2><ScanForm /></div>
 
