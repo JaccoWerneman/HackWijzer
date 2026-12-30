@@ -105,6 +105,7 @@ a.card .more { color: var(--green-dark); font-weight: 600; margin-top: 10px; dis
 /* Rapport */
 .report-head { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; padding: 36px 0 12px; }
 .big-grade { width: 120px; height: 120px; border-radius: 24px; display: grid; place-items: center; color: #fff; font-family: var(--font-head); font-weight: 700; font-size: 4.2rem; flex: none; }
+.big-grade.g-geen { background: var(--muted); }
 .report-head h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); margin: 0 0 6px; word-break: break-word; }
 .report-head p { margin: 0; color: var(--muted); }
 .top3 { counter-reset: t; padding: 0; list-style: none; }

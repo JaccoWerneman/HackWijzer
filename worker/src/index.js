@@ -83,6 +83,14 @@ async function runOne(scan) {
   const heartbeat = setInterval(() => bijwerken(null), 30_000);
   try {
     const result = await (diep ? volledigeCheck : gratisCheck)(scan, bijwerken, stop.signal);
+    if (result.meta.beperkt) {
+      // De site laat ons niet binnen. Geen cijfer, wel een beperkt rapport. De status blijft 'mislukt', zodat zo'n scan
+      // nergens als uitslag telt: niet voor de badge, de herscan of een voor-en-na.
+      console.log(`beperkt ${scan.hostnaam}`);
+      await sql`update hackwijzer.scans set status = 'mislukt', fout = ${result.meta.beperkt}, resultaat = ${sql.json(result)},
+        huidige_stap = null, klaar_op = now() where ${vanOns}`;
+      return;
+    }
     const [af] = await sql`update hackwijzer.scans
       set status = 'klaar', cijfer = ${result.cijfer}, punten = ${result.punten},
           resultaat = ${sql.json(result)}, huidige_stap = null, klaar_op = now()

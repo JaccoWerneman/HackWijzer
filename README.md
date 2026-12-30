@@ -67,7 +67,7 @@ Alleen poort 80/443, hooguit ~10 verzoeken, geen interne IP-adressen (ook niet n
 
 Alles wat de html van een vreemde site leest, draait in een aparte draad met een harde tijdgrens (`worker/src/draad.js`). Loopt een pagina vast, dan stopt alleen die draad. Lees tags altijd met `tags()` uit `worker/src/html.js` en nooit met een patroon als `/<meta[^>]*name=/` over een hele pagina: een expres gemaakte pagina laat zo'n patroon minutenlang rekenen. `worker/test/html.test.js` bewaakt dat.
 
-Een foutpagina, een wachtwoordscherm of een controle van een firewall krijgt geen cijfer maar uitleg (`geenEchtePagina()` in `worker/src/scan.js`). Bij een subdomein kijken we voor mail en DNS ook naar het hoofddomein.
+Een foutpagina, een wachtwoordscherm of een controle van een firewall krijgt geen cijfer maar uitleg (`geenEchtePagina()` in `worker/src/scan.js`). Laat de site ons niet binnen (`weigering()`), dan komt er een beperkt rapport: certificaat, versleuteling, mail en DNS (`meta.beperkt`, `web/app/rapport/[id]/Beperkt.tsx`). Zo'n scan houdt status `mislukt`, zodat hij nergens als uitslag telt. De volledige check geeft in dat geval wel gewoon een foutmelding. Bij een subdomein kijken we voor mail en DNS ook naar het hoofddomein.
 
 ## Wachtlijst
 
