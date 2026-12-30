@@ -105,12 +105,15 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false,
   }
 
   if (scan.status !== 'klaar' || !scan.resultaat || !scan.cijfer) {
+    // Teksten uit worker/src/scan.js: de site werkt, maar laat onze scanner niet binnen.
+    const geweigerd = /houdt onze scanner tegen|bepaalde landen|cookiescherm/.test(scan.fout || '');
     return (
       <div className="wrap narrow page">
         <h1>De scan van {scan.hostnaam} is niet gelukt</h1>
         <p>{scan.fout || 'Er ging iets mis tijdens de scan.'}</p>
-        <p>Controleer of het adres klopt en of de website online is, en probeer het opnieuw.</p>
-        <ScanForm label="Opnieuw proberen" />
+        {geweigerd ? <p>Opnieuw proberen helpt meestal niet. Je kunt wel een andere website controleren.</p>
+          : <p>Controleer of het adres klopt en of de website online is, en probeer het opnieuw.</p>}
+        <ScanForm label={geweigerd ? 'Controleer deze website' : 'Opnieuw proberen'} />
       </div>
     );
   }

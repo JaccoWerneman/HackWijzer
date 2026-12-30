@@ -5,7 +5,7 @@ import { bestandslijst, leesVersie, vindScripts, vindWpOnderdelen } from '../src
 import { sporen } from '../src/hackalarm.js';
 import { heeftWachtwoordveld, tags, zonderScripts } from '../src/html.js';
 import { voorproef } from '../src/onderdelen.js';
-import { detectSoftware, geenEchtePagina, herkenPlatform, mixedContent } from '../src/scan.js';
+import { cookieschermElders, detectSoftware, geenEchtePagina, herkenPlatform, mixedContent } from '../src/scan.js';
 
 const lijst = (html) => [...tags(html)].map((t) => [t.naam, { ...t.a }]);
 
@@ -79,7 +79,19 @@ test('geen cijfer voor een foutpagina of een firewall', () => {
   assert.match(geenEchtePagina(403, {}, ''), /houdt onze scanner tegen/);
   assert.match(geenEchtePagina(503, { 'cf-mitigated': 'challenge' }, ''), /houdt onze scanner tegen/);
   assert.match(geenEchtePagina(202, {}, '<meta http-equiv="refresh" content="0;/.well-known/sgcaptcha/?r=x">'), /houdt onze scanner tegen/);
+  assert.match(geenEchtePagina(202, {}, '<title></title>'), /houdt onze scanner tegen/); // zo antwoordt booking.com
+  assert.match(geenEchtePagina(403, {}, '<p>Your location (DE) has been disallowed.</p>'), /bepaalde landen/);
+  assert.match(geenEchtePagina(405, { 'x-amzn-waf-action': 'captcha' }, ''), /AWS WAF, code 405/);
+  assert.match(geenEchtePagina(403, { server: 'cloudflare' }, ''), /Cloudflare, code 403/);
+  assert.match(geenEchtePagina(403, { server: 'nginx' }, ''), /tegen \(code 403\)/);
   assert.match(geenEchtePagina(401, {}, ''), /wachtwoord/);
   assert.match(geenEchtePagina(502, {}, ''), /foutmelding \(502\)/);
   assert.match(geenEchtePagina(404, {}, ''), /404/);
+});
+
+test('geen cijfer voor een cookiescherm op een ander domein', () => {
+  assert.equal(cookieschermElders('nu.nl', 'https://myprivacy.dpgmedia.nl/consent?siteKey=x'), true);
+  assert.equal(cookieschermElders('nu.nl', 'https://www.nu.nl/consent'), false);
+  assert.equal(cookieschermElders('feyenoord.nl', 'https://www.feyenoord.com/nl'), false);
+  assert.equal(cookieschermElders('a.nl', 'https://www.b.nl/consenting-adults'), false);
 });
