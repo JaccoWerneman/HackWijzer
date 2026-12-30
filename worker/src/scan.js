@@ -232,20 +232,50 @@ export function mixedContent(html, csp = '') {
   return [...hits];
 }
 
+/** Welke firewall hield ons tegen? Alleen als het antwoord dat duidelijk laat zien, anders null. */
+export function welkeFirewall(headers, html = '') {
+  const server = String(headers.server || '');
+  if (headers['x-amzn-waf-action'] || /awsWafCookieDomainList|\.awswaf\.com\//.test(html)) return 'AWS WAF';
+  if (headers['x-datadome']) return 'DataDome';
+  if (headers['x-iinfo'] || /_Incapsula_Resource/.test(html)) return 'Imperva';
+  if (headers['x-sucuri-id'] || /sucuri_cloudproxy_js/.test(html)) return 'Sucuri';
+  if (headers['x-vercel-mitigated']) return 'Vercel';
+  if (/\/\.well-known\/(sg)?captcha\//i.test(html)) return 'SiteGround';
+  if (/akamaighost/i.test(server)) return 'Akamai';
+  if (headers['cf-mitigated'] || /^cloudflare$/i.test(server)) return 'Cloudflare';
+  return null;
+}
+
 /**
  * Is dit de echte site, of een foutpagina of een controle van een firewall? Over zo'n pagina geven we geen cijfer:
  * de instellingen, cookies en software zijn dan niet die van de site. Geeft de uitleg voor de bezoeker, of null.
  */
 export function geenEchtePagina(status, headers, html) {
-  const firewall = headers['cf-mitigated'] || headers['x-vercel-mitigated']
-    || (html.length < 60_000 && /_Incapsula_Resource|sucuri_cloudproxy_js|\/\.well-known\/(sg)?captcha\//i.test(html));
-  if (firewall || [403, 406, 429].includes(status)) {
-    return 'De beveiliging van deze website houdt onze scanner tegen. We zien daardoor niet de echte site en geven dus geen cijfer. Is het jouw site? Vraag dan je hostingpartij of webbouwer om HackWijzer-scanner door te laten.';
+  const klein = html.length < 60_000 ? html : '';
+  const firewall = headers['cf-mitigated'] || headers['x-vercel-mitigated'] || headers['x-amzn-waf-action']
+    || /_Incapsula_Resource|sucuri_cloudproxy_js|\/\.well-known\/(sg)?captcha\/|awsWafCookieDomainList/i.test(klein);
+  // Zo'n pagina zegt letterlijk: Your location (US) has been disallowed. Gezien bij pricoh.nl op 30-12-2026.
+  if (/your location\s*\([A-Z]{2}\) has been disallowed/i.test(klein)) {
+    return 'De website is online, maar laat alleen bezoekers uit bepaalde landen toe. Onze scanner staat in Duitsland en wordt geweigerd. Dat zegt niets over hoe veilig de site is. We zien niet de echte pagina en geven dus geen cijfer. Is het jouw site? Vraag dan je hostingpartij of webbouwer om HackWijzer-scanner door te laten.';
+  }
+  // 202 is geen gewoon antwoord voor een voorpagina: AWS WAF en SiteGround sturen zo hun controle.
+  if (firewall || [202, 403, 406, 429].includes(status)) {
+    const naam = welkeFirewall(headers, klein);
+    return `De website is online, maar de beveiliging ervan houdt onze scanner tegen (${naam ? `${naam}, ` : ''}code ${status}). Dat zegt niets over hoe veilig de site is. We zien niet de echte pagina en geven dus geen cijfer. Is het jouw site? Vraag dan je hostingpartij of webbouwer om HackWijzer-scanner door te laten.`;
   }
   if (status === 401) return 'Deze website zit achter een wachtwoord. We kunnen hem dus niet bekijken en geven geen cijfer.';
   if (status >= 500) return `De website geeft nu een foutmelding (${status}). Probeer het later opnieuw, als de site weer werkt.`;
   if (status < 200 || status >= 300) return `Op dit adres staat geen gewone pagina: de website geeft foutmelding ${status}. We geven dus geen cijfer. Klopt het adres?`;
   return null;
+}
+
+/**
+ * Stuurt de site eerst naar een cookiescherm op een ander domein (zoals nu.nl naar myprivacy.dpgmedia.nl)? Dan zien
+ * we de instellingen van dat scherm en niet die van de site zelf.
+ */
+export function cookieschermElders(host, eindUrl) {
+  const u = new URL(eindUrl);
+  return hoofddomein(u.hostname) !== hoofddomein(host) && /^\/(consent|privacy-?gate|cookie-?wall)(\/|$)/i.test(u.pathname);
 }
 
 // De andere variant van het adres (met of zonder www). Alleen voor een kaal domein
@@ -396,12 +426,16 @@ export async function verzamelBasis(host, { onStep = () => {} } = {}) {
       meta.eind_url = page.url;
       meta.status = page.status;
     } catch (e) {
-      if (!page) throw new Error('De website reageerde niet.');
+      // De verbinding lukte wel, maar de pagina kwam niet. Zo weigeren sommige firewalls een scanner: zonder antwoord.
+      if (!page) throw new UserError('De website is bereikbaar, maar stuurt onze scanner geen pagina. Meestal komt dat door een firewall die scanners tegenhoudt. Doet de site het in je eigen browser ook niet, probeer het dan later opnieuw.');
     }
   }
   if (!page) throw new Error('De website reageerde niet.');
   const reden = geenEchtePagina(page.status, page.headers, page.body || '');
   if (reden) throw new UserError(reden);
+  if (cookieschermElders(host, page.url)) {
+    throw new UserError(`Deze website toont eerst een cookiescherm op een ander adres (${new URL(page.url).hostname}). Daar komt onze scanner niet voorbij, want we klikken nergens op akkoord. We zien de site zelf dus niet en geven geen cijfer.`);
+  }
   const h = page.headers;
   const onHttps = page.url.startsWith('https:');
 
