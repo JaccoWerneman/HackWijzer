@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
 
   // Per domein hooguit 1 nieuwe scan per uur: daarna tonen we de laatste uitslag.
   const [recent] = await sql`select id from hackwijzer.scans
-    where hostnaam = ${host} and type = 'gratis' and status in ('wacht','bezig','klaar')
+    where hostnaam = ${host} and type = 'gratis' and (status in ('wacht','bezig','klaar') or (status = 'mislukt' and resultaat is not null))
       and aangemaakt_op > now() - interval '1 hour'
     order by aangemaakt_op desc limit 1`;
   if (recent) {

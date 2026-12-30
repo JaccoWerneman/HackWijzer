@@ -60,6 +60,9 @@ export default function Page() {
         </tbody>
       </table>
 
+      <h2 id="beperkt">Als een website onze scanner weigert</h2>
+      <p>Sommige websites houden scanners tegen of laten alleen bezoekers uit bepaalde landen toe. Dat omzeilen we niet. Je krijgt dan een beperkt rapport zonder cijfer, met alleen wat we zonder de pagina kunnen zien: het certificaat, de versleuteling en de instellingen voor e-mail en domein.</p>
+
       <h2>Grenzen die we onszelf opleggen</h2>
       <ul>
         <li>We scannen nooit interne netwerkadressen.</li>

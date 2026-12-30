@@ -17,8 +17,9 @@ export async function getScan(id: string) {
   if (!s) return null;
   const scan = JSON.parse(JSON.stringify(s));
   scan.vorige = null;
+  // Ook een mislukte scan kan bevindingen hebben: het beperkte rapport van een site die onze scanner weigert.
+  if (scan.resultaat) scan.resultaat.findings = metAdvies(scan.resultaat.findings, scan.resultaat.meta);
   if (scan.status === 'klaar' && scan.resultaat) {
-    scan.resultaat.findings = metAdvies(scan.resultaat.findings, scan.resultaat.meta);
     // Vorige afgeronde scan van hetzelfde domein, voor een voor-en-na. Alleen cijfer en aantallen, geen link.
     // Bij een maandelijkse herscan slaan we de scan van een dag eerder over: dat was dezelfde ronde (worker/src/herscan.js).
     const [v] = await sql`select cijfer, punten, resultaat, klaar_op from hackwijzer.scans
