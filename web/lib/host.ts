@@ -18,3 +18,9 @@ export function normalizeHost(input: unknown): { host?: string; error?: string }
   if (/\.(local|internal|lan|home|corp|localhost|onion)$/.test(host)) return { error: 'Dit adres is niet openbaar bereikbaar.' };
   return { host };
 }
+
+/** shop.voorbeeld.nl hoort bij voorbeeld.nl, en shop.voorbeeld.co.uk bij voorbeeld.co.uk. Zelfde regel in worker/src/safety.js. */
+export function hoofddomein(host: string) {
+  const d = host.split('.');
+  return d.slice(d.length > 2 && /^(co|com|org|net|gov|ac)$/.test(d.at(-2)!) && d.at(-1)!.length === 2 ? -3 : -2).join('.');
+}

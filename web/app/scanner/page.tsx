@@ -60,11 +60,15 @@ export default function Page() {
         </tbody>
       </table>
 
+      <h2 id="beperkt">Als een website onze scanner weigert</h2>
+      <p>Sommige websites houden scanners tegen of laten alleen bezoekers uit bepaalde landen toe. Dat omzeilen we niet. Je krijgt dan een beperkt rapport zonder cijfer, met alleen wat we zonder de pagina kunnen zien: het certificaat, de versleuteling en de instellingen voor e-mail en domein.</p>
+
       <h2>Grenzen die we onszelf opleggen</h2>
       <ul>
         <li>We scannen nooit interne netwerkadressen.</li>
-        <li>Per domein hooguit één nieuwe scan per uur; daarna tonen we de laatste uitslag.</li>
-        <li>Per bezoeker hooguit tien scans per uur.</li>
+        <li>Per webadres hooguit één nieuwe scan per uur; daarna tonen we de laatste uitslag.</li>
+        <li>Per bezoeker hooguit tien scans per uur en vijftig per dag.</li>
+        <li>Per domein, met alle subdomeinen samen, hooguit twintig scans per uur.</li>
         <li>Rapporten zijn privé, staan niet in zoekmachines en verdwijnen na 90 dagen.</li>
       </ul>
 

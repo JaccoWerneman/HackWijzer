@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verwerkMelding } from '@/lib/betaling';
+import { UUID } from '@/lib/klant/winkel';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
@@ -8,9 +9,10 @@ export const maxDuration = 30;
 // dus een nepmelding kan niets. Bij een fout geven we 500 terug: dan probeert Mollie het tot 26 uur later opnieuw.
 export async function POST(req: NextRequest) {
   const id = (await req.formData().catch(() => null))?.get('id');
-  if (typeof id !== 'string' || !/^tr_\w{1,60}$/.test(id)) return NextResponse.json({ ok: true });
+  const bestelling = req.nextUrl.searchParams.get('bestelling') ?? '';
+  if (typeof id !== 'string' || !/^tr_\w{1,60}$/.test(id) || !UUID.test(bestelling)) return NextResponse.json({ ok: true });
   try {
-    await verwerkMelding(id);
+    await verwerkMelding(id, bestelling);
   } catch (e) {
     console.error('betaalmelding:', (e as Error).message);
     return NextResponse.json({ error: 'Later opnieuw' }, { status: 500 });

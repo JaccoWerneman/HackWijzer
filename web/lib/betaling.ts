@@ -24,7 +24,8 @@ export async function betalingAangesloten() {
   return tabellen;
 }
 
-const WEBHOOK = `${SITE.url}/api/betaling`;
+// Het id van de bestelling staat in het adres. Dat is niet te raden, dus een robot kan ons Mollie niet laten bestoken met nepmeldingen.
+const webhook = (bestellingId: string) => `${SITE.url}/api/betaling?bestelling=${bestellingId}`;
 const datumNl = (d: Date) => d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Amsterdam' });
 /** JJJJ-MM-DD in Nederlandse tijd. */
 const dag = (d: Date) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' });
@@ -52,7 +53,7 @@ export async function startBetaling(bestellingId: string): Promise<string | null
   }
   const p = await mollie<MollieBetaling>('POST', '/payments', {
     amount: bedrag(b.bedrag_cent), description: `Hackwijzer ${b.nummer}: ${AANBOD[b.product as Product].naam.toLowerCase()} ${b.hostnaam}`.slice(0, 255),
-    redirectUrl: `${SITE.url}/bestellen/${b.id}`, webhookUrl: WEBHOOK, locale: 'nl_NL', metadata: { bestelling: b.id },
+    redirectUrl: `${SITE.url}/bestellen/${b.id}`, webhookUrl: webhook(b.id), locale: 'nl_NL', metadata: { bestelling: b.id },
     ...(klant ? { customerId: klant, sequenceType: 'first' } : {}),
   });
   await sql`update hackwijzer.bestellingen set mollie_betaling = ${p.id}, mollie_modus = ${modus} where id = ${b.id}`;
@@ -70,8 +71,10 @@ export async function kijkBetaling(bestellingId: string): Promise<MollieBetaling
 }
 
 /** Melding van Mollie. Een nummer dat we niet kennen, negeren we. Een fout gooien we door: dan probeert Mollie het later opnieuw. */
-export async function verwerkMelding(betalingId: string) {
+export async function verwerkMelding(betalingId: string, bestellingId: string) {
   if (!(await betalingAangesloten())) throw new Error('betaling staat uit');
+  const [er] = await db()`select 1 from hackwijzer.bestellingen where id = ${bestellingId}`;
+  if (!er) return;
   const p = await mollieOfNull<MollieBetaling>(`/payments/${betalingId}`);
   if (p) await verwerkBetaling(p);
 }
@@ -140,7 +143,7 @@ export async function werkIncassosBij() {
       const al = await mollie<{ _embedded: { subscriptions: MollieAbonnement[] } }>('GET', pad);
       const s = al._embedded.subscriptions.find((x) => x.status !== 'canceled' && x.status !== 'completed') ?? await mollie<MollieAbonnement>('POST', pad, {
         amount: bedrag(b.bedrag_cent), interval: '1 month', startDate: dag(new Date(Math.max(Date.now(), b.betaald_tot.getTime()))),
-        description: `Hackwijzer ${b.nummer}: bewaking ${b.hostnaam}`, webhookUrl: WEBHOOK, metadata: { bestelling: b.id },
+        description: `Hackwijzer ${b.nummer}: bewaking ${b.hostnaam}`, webhookUrl: webhook(b.id), metadata: { bestelling: b.id },
       }, `incasso-${b.id}`);
       await sql`insert into hackwijzer.incassos (id, bestelling_id, mollie_klant, modus) values (${s.id}, ${b.id}, ${b.mollie_klant}, ${modus}) on conflict do nothing`;
     });

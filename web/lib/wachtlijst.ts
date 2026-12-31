@@ -3,12 +3,14 @@ import { db } from '@/lib/db';
 import { newToken } from '@/lib/beheer/crypto';
 import { MAIL_LAAG, mailAan, mailRuimte, stuurMail } from '@/lib/mail';
 import { maakMail } from '@/lib/mailopmaak';
+import { DAG, neemPoging } from '@/lib/rem';
 import { SITE } from '@/lib/site';
 
 // Wachtlijst voor de volledige check, bewaking en herstel. Pas na een klik in de bevestigingsmail staat iemand er echt op.
 
 const PER_UUR = 5; // aanmeldingen per IP-adres
 const PER_DAG = 30; // bevestigingsmails van iedereen samen, want er gaan maar 100 gratis mails per dag uit
+const PER_DAG_ZONDER_MAIL = 200;
 const PER_DAG_PER_IP = 8;
 const MAX_BEVESTIGMAILS = 3; // per e-mailadres, zodat niemand een ander kan bestoken
 
@@ -30,12 +32,12 @@ type Aanmelding = { email: string; host: string | null; scanId: string | null; i
 export async function meldAanWachtlijst({ email, host, scanId, interesse, ipHash }: Aanmelding): Promise<{ fout: string; status: number } | { bevestigen: boolean }> {
   const sql = db();
   const bevestigen = await metBevestiging();
-  const [{ uur, dag, samen }] = await sql`select
-      count(*) filter (where ip_hash = ${ipHash} and tijdstip > now() - interval '1 hour')::int as uur,
-      count(*) filter (where ip_hash = ${ipHash})::int as dag, count(*)::int as samen
-    from hackwijzer.audit_log where actie = 'wachtlijst' and tijdstip > now() - interval '1 day'`;
-  if (uur >= PER_UUR || dag >= PER_DAG_PER_IP) return { fout: 'Je hebt je al een paar keer aangemeld. Probeer het later nog eens.', status: 429 };
-  if (bevestigen && (samen >= PER_DAG || !(await mailRuimte(MAIL_LAAG)))) return { fout: `Er zijn vandaag te veel aanmeldingen. Probeer het morgen opnieuw, of mail ons op ${SITE.email}.`, status: 429 };
+  const druk = { fout: `Er zijn vandaag te veel aanmeldingen. Probeer het morgen opnieuw, of mail ons op ${SITE.email}.`, status: 429 };
+  if (bevestigen && !(await mailRuimte(MAIL_LAAG))) return druk;
+  const { vol } = await neemPoging([{ sleutel: `wachtlijst:${ipHash}`, max: PER_UUR, minuten: 60 }, { sleutel: `wachtlijst:${ipHash}`, max: PER_DAG_PER_IP, minuten: DAG },
+    { sleutel: 'wachtlijst', max: bevestigen ? PER_DAG : PER_DAG_ZONDER_MAIL, minuten: DAG }]);
+  if (vol === 'wachtlijst') return druk;
+  if (vol) return { fout: 'Je hebt je al een paar keer aangemeld. Probeer het later nog eens.', status: 429 };
   await sql`insert into hackwijzer.audit_log (actor, actie, doel, ip_hash) values ('bezoeker', 'wachtlijst', ${host}, ${ipHash})`;
 
   if (!bevestigen) {
@@ -55,7 +57,7 @@ export async function meldAanWachtlijst({ email, host, scanId, interesse, ipHash
   if (!w) return { bevestigen: true };
   try {
     await stuurMail({
-      aan: email,
+      aan: email, grens: MAIL_LAAG,
       ...maakMail({
         onderwerp: 'Bevestig je aanmelding bij Hackwijzer',
         voorproef: 'Nog één klik, dan hoor je het als eerste.', kop: 'Nog één klik',
@@ -72,6 +74,7 @@ export async function meldAanWachtlijst({ email, host, scanId, interesse, ipHash
   return { bevestigen: true };
 }
 
+// 'herstel' wordt sinds 27 december 2026 niet meer aangeboden. Laat hem staan voor wie zich eerder aanmeldde.
 export const DIENST: Record<string, string> = { eenmalig: 'de volledige check', herstel: 'het herstellen van je website', maandelijks: 'de bewaking' };
 
 export async function getAanmelding(token: string) {

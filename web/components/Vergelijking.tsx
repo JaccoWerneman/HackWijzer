@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { AANBOD, euro, HERCONTROLE_DAGEN, JAAR_KORTING } from '@/lib/aanbod';
 import { WachtlijstMini } from './WachtlijstMini';
 
-export const PRIJS = { volledig: euro(AANBOD.eenmalig.cent), herstel: 'vanaf € 149', bewaking: `${euro(AANBOD.jaar.cent)} per jaar, of ${euro(AANBOD.maand.cent)} per maand na een volledige check` };
+export const PRIJS = { volledig: euro(AANBOD.eenmalig.cent), bewaking: `${euro(AANBOD.jaar.cent)} per jaar, of ${euro(AANBOD.maand.cent)} per maand na een volledige check` };
 
 type Cel = boolean | string;
 // [regel, gratis scan, volledige check, bewaking]. Een tekst komt in plaats van het vinkje.

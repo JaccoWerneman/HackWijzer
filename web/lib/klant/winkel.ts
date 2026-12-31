@@ -43,8 +43,9 @@ export async function klantVoor(email: string): Promise<string> {
   return k.id;
 }
 
-export async function maakBestelling(klantId: string, host: string, product: Product) {
-  const websiteId = await websiteVoor(klantId, host);
+/** Zonder metWebsite zet activeerBestelling() de website pas na betaling in het account. */
+export async function maakBestelling(klantId: string, host: string, product: Product, metWebsite = true) {
+  const websiteId = metWebsite ? await websiteVoor(klantId, host) : null;
   const [b] = await db()`insert into hackwijzer.bestellingen (klant_id, website_id, hostnaam, product, bedrag_cent)
     values (${klantId}, ${websiteId}, ${host}, ${product}, ${AANBOD[product].cent}) returning id, nummer`;
   return { id: b.id as string, nummer: Number(b.nummer) };
@@ -119,7 +120,7 @@ async function betaaldZonderAccount(sql: Sql, id: string, betaalRef: string | nu
 export async function activeerBestelling(id: string, betaalRef: string | null) {
   const metProef = await uitbreidingAan();
   const klant = await db().begin(async (sql) => {
-    // De klant kan de website tussen bestellen en betalen uit het account hebben gehaald. Dan zetten we hem terug.
+    // Besteld zonder in te loggen, of de website intussen uit het account gehaald. Dan zetten we hem er nu in.
     const [los] = await sql`select klant_id, hostnaam from hackwijzer.bestellingen where id = ${id} and status = 'open' and klant_id is not null and website_id is null for update`;
     if (los) await sql`update hackwijzer.bestellingen set website_id = ${await websiteVoor(los.klant_id, los.hostnaam, sql)} where id = ${id}`;
     const [b] = await sql`update hackwijzer.bestellingen set status = 'betaald', betaald_op = now(), betaal_ref = ${betaalRef}

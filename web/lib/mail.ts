@@ -24,9 +24,29 @@ export async function mailRuimte(grens: number) {
   } catch { return true; }
 }
 
-/** Verstuurt via Resend. Geeft false als mail nog niet is ingesteld. Met eenmalig gaat dezelfde mail hooguit één keer per dag weg. */
-export async function stuurMail(m: Mail & { aan: string; antwoordAan?: string; eenmalig?: string }) {
+/**
+ * Reserveert een mail in de telling van vandaag, ook voor het tabblad Verbruik. Kijken en tellen in één opdracht, anders gaan
+ * mails die tegelijk vertrekken samen over de grens. Geeft de dag, false als de grens bereikt is, of null als tellen niet lukt.
+ */
+async function reserveerMail(grens: number | null): Promise<string | false | null> {
+  try {
+    const [r] = await db()`insert into hackwijzer.verbruik as v (dienst, aantal) values ('mail', 1)
+      on conflict (dag, dienst) do update set aantal = v.aantal + 1 where ${grens}::int is null or v.aantal < ${grens}::int returning dag::text as dag`;
+    return r?.dag ?? false;
+  } catch (e) {
+    console.error('verbruik:', (e as Error).message);
+    return null;
+  }
+}
+
+/**
+ * Verstuurt via Resend. Geeft false als mail nog niet is ingesteld. Met eenmalig gaat dezelfde mail hooguit één keer per dag weg.
+ * Met grens (MAIL_LAAG of MAIL_INLOG) gaat hij alleen weg als er vandaag nog zoveel ruimte is, en anders volgt een fout.
+ */
+export async function stuurMail(m: Mail & { aan: string; antwoordAan?: string; eenmalig?: string; grens?: number }) {
   if (!mailAan()) return false;
+  const dag = await reserveerMail(m.grens ?? null);
+  if (dag === false) throw new Error('geen ruimte meer voor deze mail vandaag');
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -36,11 +56,9 @@ export async function stuurMail(m: Mail & { aan: string; antwoordAan?: string; e
     });
     if (!r.ok) throw new Error(`mail niet verstuurd (${r.status})`);
   } catch (e) {
+    if (dag) await db()`update hackwijzer.verbruik set aantal = greatest(aantal - 1, 0) where dienst = 'mail' and dag = ${dag}::date`.catch(() => {});
     await noteerMailfout('versturen', m.aan, (e as Error).message);
     throw e;
   }
-  // Tellen voor het tabblad Verbruik. Mislukt dat, dan is de mail nog steeds verstuurd.
-  await db()`insert into hackwijzer.verbruik as v (dienst, aantal) values ('mail', 1) on conflict (dag, dienst) do update set aantal = v.aantal + 1`
-    .catch((e) => console.error('verbruik:', e.message));
   return true;
 }

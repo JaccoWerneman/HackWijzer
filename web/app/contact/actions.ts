@@ -2,9 +2,9 @@
 import { audit, clientInfo } from '@/lib/beheer/session';
 import { sha256 } from '@/lib/beheer/crypto';
 import { isOnderwerp, MAX, ONDERWERPEN } from '@/lib/contact';
-import { db } from '@/lib/db';
 import { MAIL_LAAG, mailAan, mailRuimte, stuurMail } from '@/lib/mail';
 import { maakMail } from '@/lib/mailopmaak';
+import { DAG, neemPoging } from '@/lib/rem';
 import { SITE } from '@/lib/site';
 
 export type ContactVelden = { naam: string; email: string; onderwerp: string; website: string; bericht: string };
@@ -36,17 +36,17 @@ export async function contactAction(_: ContactState, fd: FormData): Promise<Cont
   if (!mailAan()) return nietGelukt;
   try {
     const { ipHash } = await clientInfo();
-    const [{ uur, zelf, dag }] = await db()`select
-        count(*) filter (where ip_hash = ${ipHash} and tijdstip > now() - interval '1 hour')::int as uur,
-        count(*) filter (where ip_hash = ${ipHash})::int as zelf, count(*)::int as dag
-      from hackwijzer.audit_log where actie = 'contact' and tijdstip > now() - interval '1 day'`;
-    if (uur >= PER_UUR || zelf >= PER_DAG_PER_IP || dag >= PER_DAG || !(await mailRuimte(MAIL_LAAG))) return { fout: `Er zijn net te veel berichten verstuurd. Probeer het later opnieuw, of mail ons op ${SITE.email}.`, velden };
+    const teVeel = { fout: `Er zijn net te veel berichten verstuurd. Probeer het later opnieuw, of mail ons op ${SITE.email}.`, velden };
+    if (!(await mailRuimte(MAIL_LAAG))) return teVeel;
+    const { vol } = await neemPoging([{ sleutel: `contact:${ipHash}`, max: PER_UUR, minuten: 60 }, { sleutel: `contact:${ipHash}`, max: PER_DAG_PER_IP, minuten: DAG }, { sleutel: 'contact', max: PER_DAG, minuten: DAG }]);
+    if (vol) return teVeel;
     // In het logboek komt alleen het onderwerp, nooit de naam, het adres of het bericht.
     await audit('bezoeker', 'contact', onderwerp);
 
     await stuurMail({
       aan: SITE.email,
       antwoordAan: email,
+      grens: MAIL_LAAG,
       eenmalig: `contact-${sha256(JSON.stringify(velden))}`,
       ...maakMail({
         onderwerp: `Contact: ${ONDERWERPEN[onderwerp]}${naam ? ` (${naam})` : ''}`,

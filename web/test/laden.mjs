@@ -8,6 +8,8 @@ const nep = (code) => ({ url: `data:text/javascript,${encodeURIComponent(code)}`
 const NEP = {
   'server-only': '',
   'next/headers': 'export const cookies = async () => ({ get() {}, set() {}, delete() {} }); export const headers = async () => new Headers();',
+  'next/cache': 'export const revalidatePath = () => {};',
+  'next/server': 'export const after = (f) => typeof f === "function" ? f() : f; export const NextRequest = Request; export const NextResponse = Response;',
   'next/navigation': 'export const redirect = (u) => { throw new Error("REDIRECT " + u); }; export const notFound = () => { throw new Error("404"); };',
 };
 

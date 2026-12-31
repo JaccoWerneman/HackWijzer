@@ -4,13 +4,15 @@ import { useEffect, useState } from 'react';
 import { ScanForm } from '@/components/ScanForm';
 import { GratisBanner, Upsell, type Voorproef } from './Upsell';
 import { Vergelijking } from '@/components/Vergelijking';
+import { platformVan, type PlatformInfo } from '@/lib/advies';
 import { winst } from '@/lib/cijfer';
 import { SITE } from '@/lib/site';
+import { Beperkt } from './Beperkt';
 import { Feedback } from './Feedback';
 import { HerscanBlok } from './HerscanBlok';
 import { BadgeBlok } from '@/components/BadgeBlok';
 
-type Finding = {
+export type Finding = {
   sleutel: string; detail: string | null; groep: string; groep_titel: string; ok: boolean;
   ernst: 'ok' | 'info' | 'laag' | 'middel' | 'hoog' | 'kritiek'; titel: string; uitleg: string | null; oplossing: string | null; aftrek: number; plafond?: string | null; regelt?: string;
 };
@@ -18,7 +20,7 @@ export type Scan = {
   id: string; hostnaam: string; status: 'wacht' | 'bezig' | 'klaar' | 'mislukt' | 'geannuleerd'; huidige_stap: string | null;
   cijfer: string | null; punten: number | null; fout: string | null; klaar_op: string | null; voor_jou: number;
   vorige?: { cijfer: string; punten: number; klaar_op: string | null; opgelost: number; nieuw: number } | null;
-  resultaat: { findings: Finding[]; meta: { gescand_op: string; eind_url?: string; certificaat?: { geldig_tot: string | null; uitgever: string | null }; voorproef?: Voorproef } } | null;
+  resultaat: { findings: Finding[]; meta: { gescand_op: string; /** waarom we de site zelf niet konden bekijken */ beperkt?: string; platform?: PlatformInfo; ip?: string[] | null; eind_url?: string; certificaat?: { geldig_tot: string | null; uitgever: string | null }; voorproef?: Voorproef } } | null;
 };
 
 const BETEKENIS: Record<string, string> = {
@@ -49,6 +51,52 @@ const ICO: Record<string, string> = { ok: '✓', info: 'i', laag: '!', middel: '
 const HAPERT = 'We kunnen de uitslag nu niet ophalen. We proberen het zo opnieuw.';
 
 const BEZIG = (s: Scan | null) => !s || s.status === 'wacht' || s.status === 'bezig';
+
+/** Alle bevindingen per onderdeel. */
+export function Bevindingen({ findings, winstVan }: { findings: Finding[]; winstVan?: (f: Finding) => React.ReactNode }) {
+  const groups: { titel: string; items: Finding[] }[] = [];
+  for (const f of findings) {
+    let g = groups.find((x) => x.titel === f.groep_titel);
+    if (!g) groups.push((g = { titel: f.groep_titel, items: [] }));
+    g.items.push(f);
+  }
+  for (const g of groups) g.items.sort((a, b) => Number(a.ok) - Number(b.ok) || b.aftrek - a.aftrek);
+  return (
+    <>
+      {groups.map((g) => (
+        <section key={g.titel} className="group">
+          <h2>{g.titel}</h2>
+          {g.items.map((f) => f.ok ? (
+            <div key={f.sleutel} className="finding is-ok">
+              <div className="summary-row">
+                <span className="ico ico-ok" aria-hidden="true">{ICO.ok}</span>
+                <span className="ttl">{f.titel}{f.detail ? <span className="form-note" style={{ display: 'block', margin: 0 }}>{f.detail}</span> : null}</span>
+                <span className="tag">In orde</span>
+              </div>
+            </div>
+          ) : (
+            <details key={f.sleutel} className="finding" open={f.ernst === 'kritiek' || f.ernst === 'hoog'}>
+              <summary>
+                <span className={`ico ico-${f.ernst}`} aria-hidden="true">{ICO[f.ernst]}</span>
+                <span className="ttl">{f.titel}</span>
+                {winstVan?.(f)}
+                <span className="tag">{f.regelt ? `Regelt ${f.regelt}` : ERNST_LABEL[f.ernst]}</span>
+              </summary>
+              <div className="body">
+                <h3>Waarom is dit belangrijk?</h3>
+                <p>{f.uitleg}</p>
+                <h3>Wat kun je doen?</h3>
+                <p>{f.oplossing}</p>
+                {(() => { const l = leesMeer(f.sleutel); return l ? <p><Link href={l[1]}>Lees meer: {l[2]}</Link></p> : null; })()}
+                {f.detail && <div className="detail">{f.detail}</div>}
+              </div>
+            </details>
+          ))}
+        </section>
+      ))}
+    </>
+  );
+}
 
 export function Report({ id, initial = null, voorbeeld = false, verkoop = false, herscan = false }: { id: string; initial?: Scan | null; voorbeeld?: boolean; verkoop?: boolean; herscan?: boolean }) {
   const [scan, setScan] = useState<Scan | null>(initial);
@@ -104,6 +152,7 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false,
   }
 
   if (scan.status !== 'klaar' || !scan.resultaat || !scan.cijfer) {
+    if (scan.status === 'mislukt' && scan.resultaat?.meta.beperkt) return <Beperkt scan={scan} />;
     return (
       <div className="wrap narrow page">
         <h1>De scan van {scan.hostnaam} is niet gelukt</h1>
@@ -119,13 +168,6 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false,
   // Wat het platform zelf regelt, hoort niet in de lijst om aan te pakken en niet in het bericht.
   const oplosbaar = problems.filter((f) => !f.regelt);
   const top = oplosbaar.filter((f) => f.ernst !== 'info').slice(0, 3);
-  const groups: { titel: string; items: Finding[] }[] = [];
-  for (const f of findings) {
-    let g = groups.find((x) => x.titel === f.groep_titel);
-    if (!g) groups.push((g = { titel: f.groep_titel, items: [] }));
-    g.items.push(f);
-  }
-  for (const g of groups) g.items.sort((a, b) => Number(a.ok) - Number(b.ok) || b.aftrek - a.aftrek);
   const date = new Date(scan.resultaat.meta.gescand_op).toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Amsterdam' });
   const link = voorbeeld ? `${SITE.url}/voorbeeld` : `${SITE.url}/rapport/${scan.id}`;
   const bericht = `Hoi,\n\nIk heb mijn website ${scan.hostnaam} laten controleren door Hackwijzer en kreeg een ${scan.cijfer} (${scan.punten} van de 100 punten). Kun je naar deze punten kijken?\n\n${
@@ -216,42 +258,11 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false,
       ) : (
         <Upsell voorproef={scan.resultaat.meta.voorproef} verkoop={verkoop} cijfer={scan.cijfer} hostnaam={scan.hostnaam} scanId={scan.id} aantalProblemen={oplosbaar.filter((f) => f.ernst !== 'info').length} />
       )}
-      {!voorbeeld && <BadgeBlok hostnaam={scan.hostnaam} cijfer={scan.cijfer} op={scan.klaar_op ?? scan.resultaat.meta.gescand_op} />}
+      {!voorbeeld && <BadgeBlok hostnaam={scan.hostnaam} cijfer={scan.cijfer} op={scan.klaar_op ?? scan.resultaat.meta.gescand_op} cms={platformVan(scan.resultaat.meta)?.cms} />}
 
       <h2 style={{ marginTop: '1.6em' }}>Alle resultaten van de gratis scan</h2>
 
-      {groups.map((g) => (
-        <section key={g.titel} className="group">
-          <h2>{g.titel}</h2>
-          {g.items.map((f) => f.ok ? (
-            <div key={f.sleutel} className="finding is-ok">
-              <div className="summary-row">
-                <span className="ico ico-ok" aria-hidden="true">{ICO.ok}</span>
-                <span className="ttl">{f.titel}{f.detail ? <span className="form-note" style={{ display: 'block', margin: 0 }}>{f.detail}</span> : null}</span>
-                <span className="tag">In orde</span>
-              </div>
-            </div>
-          ) : (
-            <details key={f.sleutel} className="finding" open={f.ernst === 'kritiek' || f.ernst === 'hoog'}>
-              <summary>
-                <span className={`ico ico-${f.ernst}`} aria-hidden="true">{ICO[f.ernst]}</span>
-                <span className="ttl">{f.titel}</span>
-                <Winst f={f} />
-                <span className="tag">{f.regelt ? `Regelt ${f.regelt}` : ERNST_LABEL[f.ernst]}</span>
-              </summary>
-              <div className="body">
-                <h3>Waarom is dit belangrijk?</h3>
-                <p>{f.uitleg}</p>
-                <h3>Wat kun je doen?</h3>
-                <p>{f.oplossing}</p>
-                {(() => { const l = leesMeer(f.sleutel); return l ? <p><Link href={l[1]}>Lees meer: {l[2]}</Link></p> : null; })()}
-                {f.detail && <div className="detail">{f.detail}</div>}
-              </div>
-            </details>
-          ))}
-        </section>
-      ))}
-
+      <Bevindingen findings={findings} winstVan={(f) => <Winst f={f} />} />
 
       {!voorbeeld && <Feedback scanId={scan.id} cijfer={scan.cijfer} />}
 

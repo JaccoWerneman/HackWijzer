@@ -232,20 +232,57 @@ export function mixedContent(html, csp = '') {
   return [...hits];
 }
 
+/** Welke firewall hield ons tegen? Alleen als het antwoord dat duidelijk laat zien, anders null. */
+export function welkeFirewall(headers, html = '') {
+  const server = String(headers.server || '');
+  if (headers['x-amzn-waf-action'] || /awsWafCookieDomainList|\.awswaf\.com\//.test(html)) return 'AWS WAF';
+  if (headers['x-datadome']) return 'DataDome';
+  if (headers['x-iinfo'] || /_Incapsula_Resource/.test(html)) return 'Imperva';
+  if (headers['x-sucuri-id'] || /sucuri_cloudproxy_js/.test(html)) return 'Sucuri';
+  if (headers['x-vercel-mitigated']) return 'Vercel';
+  if (/\/\.well-known\/(sg)?captcha\//i.test(html)) return 'SiteGround';
+  if (/akamaighost/i.test(server)) return 'Akamai';
+  if (headers['cf-mitigated'] || /^cloudflare$/i.test(server)) return 'Cloudflare';
+  return null;
+}
+
+/** Laat de site onze scanner niet binnen? Geeft de uitleg voor de bezoeker, of null. */
+export function weigering(status, headers, html) {
+  const klein = html.length < 60_000 ? html : '';
+  const firewall = headers['cf-mitigated'] || headers['x-vercel-mitigated'] || headers['x-amzn-waf-action']
+    || /_Incapsula_Resource|sucuri_cloudproxy_js|\/\.well-known\/(sg)?captcha\/|awsWafCookieDomainList/i.test(klein);
+  // Zo'n pagina zegt letterlijk: Your location (US) has been disallowed. Gezien bij pricoh.nl op 30-12-2026.
+  if (/your location\s*\([A-Z]{2}\) has been disallowed/i.test(klein)) {
+    return 'De website is online, maar laat alleen bezoekers uit bepaalde landen toe. Onze scanner staat in Duitsland en wordt geweigerd. Dat zegt niets over hoe veilig de site is. We zien niet de echte pagina en geven dus geen cijfer. Is het jouw site? Vraag dan je hostingpartij of webbouwer om HackWijzer-scanner door te laten.';
+  }
+  // 202 is geen gewoon antwoord voor een voorpagina: AWS WAF en SiteGround sturen zo hun controle.
+  if (firewall || [202, 403, 406, 429].includes(status)) {
+    const naam = welkeFirewall(headers, klein);
+    return `De website is online, maar de beveiliging ervan houdt onze scanner tegen (${naam ? `${naam}, ` : ''}code ${status}). Dat zegt niets over hoe veilig de site is. We zien niet de echte pagina en geven dus geen cijfer. Is het jouw site? Vraag dan je hostingpartij of webbouwer om HackWijzer-scanner door te laten.`;
+  }
+  if (status === 401) return 'Deze website zit achter een wachtwoord. We kunnen hem dus niet bekijken en geven geen cijfer.';
+  return null;
+}
+
 /**
  * Is dit de echte site, of een foutpagina of een controle van een firewall? Over zo'n pagina geven we geen cijfer:
  * de instellingen, cookies en software zijn dan niet die van de site. Geeft de uitleg voor de bezoeker, of null.
  */
 export function geenEchtePagina(status, headers, html) {
-  const firewall = headers['cf-mitigated'] || headers['x-vercel-mitigated']
-    || (html.length < 60_000 && /_Incapsula_Resource|sucuri_cloudproxy_js|\/\.well-known\/(sg)?captcha\//i.test(html));
-  if (firewall || [403, 406, 429].includes(status)) {
-    return 'De beveiliging van deze website houdt onze scanner tegen. We zien daardoor niet de echte site en geven dus geen cijfer. Is het jouw site? Vraag dan je hostingpartij of webbouwer om HackWijzer-scanner door te laten.';
-  }
-  if (status === 401) return 'Deze website zit achter een wachtwoord. We kunnen hem dus niet bekijken en geven geen cijfer.';
+  const reden = weigering(status, headers, html);
+  if (reden) return reden;
   if (status >= 500) return `De website geeft nu een foutmelding (${status}). Probeer het later opnieuw, als de site weer werkt.`;
   if (status < 200 || status >= 300) return `Op dit adres staat geen gewone pagina: de website geeft foutmelding ${status}. We geven dus geen cijfer. Klopt het adres?`;
   return null;
+}
+
+/**
+ * Stuurt de site eerst naar een cookiescherm op een ander domein (zoals nu.nl naar myprivacy.dpgmedia.nl)? Dan zien
+ * we de instellingen van dat scherm en niet die van de site zelf.
+ */
+export function cookieschermElders(host, eindUrl) {
+  const u = new URL(eindUrl);
+  return hoofddomein(u.hostname) !== hoofddomein(host) && /^\/(consent|privacy-?gate|cookie-?wall)(\/|$)/i.test(u.pathname);
 }
 
 // De andere variant van het adres (met of zonder www). Alleen voor een kaal domein
@@ -304,14 +341,56 @@ export function oordeelSpf(records) {
   return ['mail.spf.ok', spf[0]];
 }
 
-// De metingen van de gratis scan, nog zonder cijfer. De volledige check (diep.js) bouwt hierop verder.
-export async function verzamelBasis(host, { onStep = () => {} } = {}) {
+// Deze oordelen kloppen alleen als we de echte pagina zagen. Een firewall kan ze ook veroorzaken.
+const ALLEEN_MET_PAGINA = ['redirect.geen', 'https.geen', 'www.cert'];
+
+/**
+ * De metingen van de gratis scan, nog zonder cijfer. De volledige check (diep.js) bouwt hierop verder.
+ * beperkt: laat de site ons niet binnen, geef dan wat zonder de pagina te zien is, met de uitleg in meta.beperkt.
+ * Zonder beperkt is dat een UserError.
+ */
+export async function verzamelBasis(host, { onStep = () => {}, beperkt = false } = {}) {
   const results = []; // { sleutel, detail, data? }
   const add = (sleutel, detail = null) => results.push({ sleutel, detail });
   // niet_gemeten: hierover konden we deze keer niets zeggen. Bij het vergelijken telt dat niet als opgelost, en de
   // volgende keer niet als nieuw.
   const meta = { host, gescand_op: new Date().toISOString(), user_agent: USER_AGENT, niet_gemeten: [] };
   const onbekend = (...sleutels) => meta.niet_gemeten.push(...sleutels);
+
+  // E-mail en DNS zijn openbare gegevens: die zien we ook als de site ons weigert.
+  const meetDomein = async () => {
+    onStep('E-mail en domein controleren');
+    const domain = baseDomain(host);
+    const { spfTxt, dmarcTxt, dnssec, caa } = await domeinGegevens(domain);
+    if (spfTxt) {
+      const [sleutel, detail] = oordeelSpf(spfTxt);
+      add(sleutel, detail);
+    } else onbekend(...SPF);
+    const dmarc = dmarcTxt?.find((t) => /^v=dmarc1/i.test(t));
+    if (!dmarcTxt || !spfTxt) onbekend('mail.dmarc', 'mail.dmarc-zwak'); // DNS niet bereikbaar: niets oordelen
+    else if (!dmarc) add('mail.dmarc');
+    else {
+      const p = (dmarc.match(/;\s*p=(\w+)/i) || [])[1]?.toLowerCase();
+      add(p === 'none' || !p ? 'mail.dmarc-zwak' : 'mail.dmarc.ok', dmarc);
+    }
+    if (dnssec != null) add(dnssec ? 'dns.dnssec.ok' : 'dns.dnssec');
+    else onbekend('dns.dnssec');
+    if (caa) {
+      // Het record op het hoofddomein telt alleen zeker mee voor het hoofddomein en www.
+      const mist = [domain, `www.${domain}`].includes(host) ? caaMist(caa, meta.platform?.cms) : null;
+      if (mist) add('dns.caa.mist', `Nu toegestaan: ${mist.nu.join(', ') || 'niemand'}. Ontbreekt: ${mist.mist.join(', ')}.`);
+      else add(caa.length ? 'dns.caa.ok' : 'dns.caa');
+    } else onbekend('dns.caa', 'dns.caa.mist');
+  };
+  const zonderPagina = async (reden) => {
+    if (!beperkt) throw new UserError(reden);
+    const houden = results.filter((r) => !ALLEEN_MET_PAGINA.includes(r.sleutel));
+    onbekend(...results.filter((r) => ALLEEN_MET_PAGINA.includes(r.sleutel)).map((r) => r.sleutel));
+    results.splice(0, results.length, ...houden);
+    await meetDomein();
+    meta.beperkt = reden;
+    return { results, meta, page: null };
+  };
 
   const addrs = await resolvePublic(host);
   meta.ip = dev() ? null : addrs.map((a) => a.address);
@@ -396,12 +475,18 @@ export async function verzamelBasis(host, { onStep = () => {} } = {}) {
       meta.eind_url = page.url;
       meta.status = page.status;
     } catch (e) {
-      if (!page) throw new Error('De website reageerde niet.');
+      // De verbinding lukte wel, maar de pagina kwam niet. Zo weigeren sommige firewalls een scanner: zonder antwoord.
+      if (!page) return zonderPagina('De website is bereikbaar, maar stuurt onze scanner geen pagina. Meestal komt dat door een firewall die scanners tegenhoudt. Doet de site het in je eigen browser ook niet, probeer het dan later opnieuw.');
     }
   }
   if (!page) throw new Error('De website reageerde niet.');
+  const geweigerd = weigering(page.status, page.headers, page.body || '');
+  if (geweigerd) return zonderPagina(geweigerd);
   const reden = geenEchtePagina(page.status, page.headers, page.body || '');
   if (reden) throw new UserError(reden);
+  if (cookieschermElders(host, page.url)) {
+    return zonderPagina(`Deze website toont eerst een cookiescherm op een ander adres (${new URL(page.url).hostname}). Daar komt onze scanner niet voorbij, want we klikken nergens op akkoord. We zien de site zelf dus niet en geven geen cijfer.`);
+  }
   const h = page.headers;
   const onHttps = page.url.startsWith('https:');
 
@@ -440,28 +525,7 @@ export async function verzamelBasis(host, { onStep = () => {} } = {}) {
   }
 
   // 4. E-mail en DNS (openbare gegevens)
-  onStep('E-mail en domein controleren');
-  const domain = baseDomain(host);
-  const { spfTxt, dmarcTxt, dnssec, caa } = await domeinGegevens(domain);
-  if (spfTxt) {
-    const [sleutel, detail] = oordeelSpf(spfTxt);
-    add(sleutel, detail);
-  } else onbekend(...SPF);
-  const dmarc = dmarcTxt?.find((t) => /^v=dmarc1/i.test(t));
-  if (!dmarcTxt || !spfTxt) onbekend('mail.dmarc', 'mail.dmarc-zwak'); // DNS niet bereikbaar: niets oordelen
-  else if (!dmarc) add('mail.dmarc');
-  else {
-    const p = (dmarc.match(/;\s*p=(\w+)/i) || [])[1]?.toLowerCase();
-    add(p === 'none' || !p ? 'mail.dmarc-zwak' : 'mail.dmarc.ok', dmarc);
-  }
-  if (dnssec != null) add(dnssec ? 'dns.dnssec.ok' : 'dns.dnssec');
-  else onbekend('dns.dnssec');
-  if (caa) {
-    // Het record op het hoofddomein telt alleen zeker mee voor het hoofddomein en www.
-    const mist = [domain, `www.${domain}`].includes(host) ? caaMist(caa, meta.platform.cms) : null;
-    if (mist) add('dns.caa.mist', `Nu toegestaan: ${mist.nu.join(', ') || 'niemand'}. Ontbreekt: ${mist.mist.join(', ')}.`);
-    else add(caa.length ? 'dns.caa.ok' : 'dns.caa');
-  } else onbekend('dns.caa', 'dns.caa.mist');
+  await meetDomein();
 
   // 5. Met en zonder www: werkt de andere variant ook, en stuurt die door naar hetzelfde adres?
   const alt = wwwVariant(host);
@@ -515,6 +579,8 @@ export function maakRapport(results, meta) {
 }
 
 export async function runPassiveScan(host, opties = {}) {
-  const { results, meta } = await verzamelBasis(host, opties);
-  return maakRapport(results, meta);
+  const { results, meta } = await verzamelBasis(host, { ...opties, beperkt: true });
+  const rapport = maakRapport(results, meta);
+  // Een cijfer over een halve meting zou te hoog uitvallen.
+  return meta.beperkt ? { ...rapport, cijfer: null, punten: null } : rapport;
 }

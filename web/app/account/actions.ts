@@ -7,6 +7,7 @@ import { werkIncassosBijStil } from '@/lib/betaling';
 import { bewakingAan, uitbreidingAan } from '@/lib/klant/bewaking';
 import { eisKlant, logUit } from '@/lib/klant/sessie';
 import { geblokkeerd, maakWorkerWakker, startCheck, UUID, websiteVoor, zegOp } from '@/lib/klant/winkel';
+import { neemPoging } from '@/lib/rem';
 import { heeftPlan } from '@/lib/stappenplan';
 
 export type ActieState = { fout?: string } | null;
@@ -39,6 +40,13 @@ export async function bewijsAction(fd: FormData) {
   const k = await eisKlant();
   const w = id(fd);
   if (!w) return;
+  // Elke controle bezoekt de website. Zonder grens kan iemand onze scanner daarmee op andermans site af blijven sturen.
+  if ((await neemPoging([{ sleutel: `bewijs:${k.id}`, max: 20, minuten: 60 }])).vol) {
+    await db()`update hackwijzer.websites set bewijs_melding = 'Je hebt het afgelopen uur al vaak laten controleren. Probeer het over een uur opnieuw.'
+      where id = ${w} and klant_id = ${k.id} and bewijs_status in ('open', 'mislukt')`;
+    revalidatePath(`/account/website/${w}`);
+    return;
+  }
   await db()`update hackwijzer.websites set bewijs_status = 'controleren', bewijs_melding = null,
       -- Was het bewijs goed en is het nu weg, dan geeft de worker een week uitstel (worker/src/klantwerk.js).
       bewijs_weg_op = case when bewijs_status = 'goed' then coalesce(bewijs_weg_op, now()) end where id = ${w} and klant_id = ${k.id} and bewijs_status <> 'controleren'`;

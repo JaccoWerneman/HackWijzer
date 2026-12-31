@@ -18,10 +18,27 @@ export function badgeDatum(d: Date) {
 /**
  * De code die iemand op zijn site plakt. rel="nofollow" is bewust: Google rekent links in
  * widgets die op veel sites staan anders als linkspam. Zet er ook geen zoekwoorden in.
+ * target="_blank" is nodig voor Wix: daar staat de code in een iframe, en onze pagina mag niet in een iframe openen.
  */
 export function badgeCode(host: string) {
   const { breedte, hoogte } = BADGE_MAAT;
-  return `<a href="${SITE.url}/badge/${host}" rel="nofollow noopener"><img src="${SITE.url}/api/badge/${host}" alt="Websitecheck door Hackwijzer" width="${breedte}" height="${hoogte}" loading="lazy"></a>`;
+  return `<a href="${SITE.url}/badge/${host}" target="_blank" rel="nofollow noopener"><img src="${SITE.url}/api/badge/${host}" alt="Websitecheck door Hackwijzer" width="${breedte}" height="${hoogte}" loading="lazy"></a>`;
+}
+
+/** Kant-en-klaar bericht voor wie de site niet zelf beheert. */
+export function badgeBericht(host: string, cijfer: string) {
+  return `Hoi,
+
+Mijn website ${host} kreeg een ${cijfer} bij de gratis scan van Hackwijzer. Wil je de badge met dat cijfer op de site zetten, bijvoorbeeld in de voettekst?
+
+Dit is de code. Plak hem als HTML en laat hem precies zo staan:
+
+${badgeCode(host)}
+
+De badge werkt zichzelf bij na elke nieuwe scan. Meer uitleg: ${SITE.url}/badge
+
+Groet,
+`;
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);

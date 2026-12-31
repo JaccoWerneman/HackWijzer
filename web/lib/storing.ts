@@ -3,6 +3,7 @@ import { geblokkeerdSql } from '@/lib/blokkade';
 import { db } from '@/lib/db';
 import { stuurMail } from '@/lib/mail';
 import { maakMail } from '@/lib/mailopmaak';
+import { PER_DAG } from '@/lib/nieuwe-scan';
 import { SITE } from '@/lib/site';
 import { werkIncassosBij } from './betaling';
 import { bewakingAan, uitbreidingAan } from './klant/bewaking';
@@ -144,6 +145,15 @@ async function zoekStoringen(): Promise<Gevonden[]> {
     uit.push({
       sleutel: 'incasso', titel: 'Een incasso bij Mollie lukt niet',
       uitleg: `We konden een maandelijkse incasso niet starten of stoppen. Reden: ${(e as Error).message}. We proberen het elke tien minuten opnieuw. Kijk in Mollie of de sleutel nog werkt en of SEPA-incasso aanstaat.`,
+    });
+  }
+
+  // Ruim onder de grens, zodat er nog tijd is om te kijken wie het is voordat echte bezoekers worden geweigerd.
+  const [druk] = await sql`select count(*)::int as n from hackwijzer.scans where type = 'gratis' and aangemaakt_op > now() - interval '1 day'`;
+  if (druk.n >= PER_DAG / 2) {
+    uit.push({
+      sleutel: 'drukte', titel: 'Er worden ongewoon veel scans gedaan',
+      uitleg: `Meer dan ${PER_DAG / 2} gratis scans in 24 uur. Bij ${PER_DAG} weigert de site nieuwe scans. Kijk in Beheer bij Scans of het echte bezoekers zijn of een robot.`,
     });
   }
 
