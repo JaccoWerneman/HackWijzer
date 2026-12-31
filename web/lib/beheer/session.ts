@@ -91,15 +91,15 @@ export async function audit(actor: string, actie: string, doel: string | null = 
   await db()`insert into hackwijzer.audit_log (actor, actie, doel, ip_hash) values (${actor}, ${actie}, ${doel}, ${ipHash})`;
 }
 
-/* ---------- Afremmen van raden ---------- */
+/* ---------- Afremmen van raden (de rest staat in lib/rem.ts) ---------- */
 
-export async function tooManyAttempts(key: string, max: number, minutes = 15) {
+async function tooManyAttempts(key: string, max: number, minutes = 15) {
   const [r] = await db()`select count(*)::int as n from hackwijzer.beheer_pogingen
     where sleutel = ${key} and tijdstip > now() - make_interval(mins => ${minutes})`;
   return r.n >= max;
 }
 
-export async function recordFailure(keys: string[]) {
+async function recordFailure(keys: string[]) {
   const sql = db();
   for (const k of keys) await sql`insert into hackwijzer.beheer_pogingen (sleutel) values (${k})`;
   await sql`delete from hackwijzer.beheer_pogingen where tijdstip < now() - interval '1 day'`;

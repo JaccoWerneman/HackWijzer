@@ -12,8 +12,9 @@ import {
 } from '@/lib/beheer/crypto';
 import {
   anyAdmin, audit, clientInfo, completeSession, currentSession, endSession,
-  codeWasGoed, magCodeProberen, recordFailure, requireAdmin, startSession, tooManyAttempts, FULL_HOURS,
+  codeWasGoed, magCodeProberen, requireAdmin, startSession, FULL_HOURS,
 } from '@/lib/beheer/session';
+import { geefPogingTerug, neemPoging } from '@/lib/rem';
 
 export type FormState = { error?: string; ok?: string; codes?: string[]; email?: string; link?: string } | null;
 
@@ -40,13 +41,13 @@ export async function setupAction(_: FormState, fd: FormData): Promise<FormState
   if (await anyAdmin()) return { error: 'Er is al een beheerder. Log gewoon in.' };
 
   const { ipHash } = await clientInfo();
-  const ipKey = `setup:${ipHash}`;
-  if (await tooManyAttempts(ipKey, 5)) return { error: TE_VAAK };
+  const p = await neemPoging([{ sleutel: `setup:${ipHash}`, max: 5, minuten: 15 }]);
+  if (p.vol !== null) return { error: TE_VAAK };
 
   if (!safeEqual(str(fd, 'setupcode'), secret)) {
-    await recordFailure([ipKey]);
     return { error: 'Deze instelcode klopt niet.', email: str(fd, 'email') };
   }
+  await geefPogingTerug(p.ids);
   const email = str(fd, 'email').toLowerCase();
   if (!EMAIL_RE.test(email)) return { error: 'Vul een geldig e-mailadres in.', email };
   const pw = String(fd.get('wachtwoord') ?? '');
@@ -66,22 +67,25 @@ export async function setupAction(_: FormState, fd: FormData): Promise<FormState
 /* ---------- Inloggen: stap 1, wachtwoord ---------- */
 
 export async function loginAction(_: FormState, fd: FormData): Promise<FormState> {
-  const email = str(fd, 'email').toLowerCase();
-  const pw = String(fd.get('wachtwoord') ?? '');
+  // Afgekapt, want het adres komt in het logboek en een robot kan er een heel boek in plakken.
+  const email = str(fd, 'email').toLowerCase().slice(0, 254);
+  const pw = String(fd.get('wachtwoord') ?? '').slice(0, 201);
   const { ipHash } = await clientInfo();
   const ipKey = `ip:${ipHash}`;
   // Per adres én aansluiting, zodat een vreemde de beheerder niet kan buitensluiten. Van alle aansluitingen samen geldt een ruimere grens.
   const adres = `mail:${sha256(email)}`;
   const mailKey = `${adres}:${ipHash}`;
-  if ((await tooManyAttempts(ipKey, 10)) || (await tooManyAttempts(mailKey, 5)) || (await tooManyAttempts(adres, 40))) return { error: TE_VAAK, email };
+  // Tellen vóór het nakijken, zodat veel wachtwoorden tegelijk proberen niet helpt.
+  const p = await neemPoging([{ sleutel: ipKey, max: 10, minuten: 15 }, { sleutel: mailKey, max: 5, minuten: 15 }, { sleutel: adres, max: 40, minuten: 15 }]);
+  if (p.vol !== null) return { error: TE_VAAK, email };
 
   const [b] = await db()`select id, wachtwoord_hash from hackwijzer.beheerders where email = ${email}`;
   const ok = await verifyPassword(pw, b?.wachtwoord_hash ?? DUMMY_HASH);
   if (!b || !ok) {
-    await recordFailure([ipKey, mailKey, adres]);
     await audit(email || 'onbekend', 'beheer.inloggen_mislukt', null);
     return { error: 'E-mailadres of wachtwoord klopt niet.', email };
   }
+  await geefPogingTerug(p.ids);
   await startSession(b.id);
   redirect('/admin');
 }
@@ -242,13 +246,13 @@ export async function removeBlockAction(fd: FormData) {
 export async function changePasswordAction(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requireAdmin();
   const sql = db();
-  const key = `pw:${s.beheerder.id}`;
-  if (await tooManyAttempts(key, 5)) return { error: TE_VAAK };
+  const p = await neemPoging([{ sleutel: `pw:${s.beheerder.id}`, max: 5, minuten: 15 }]);
+  if (p.vol !== null) return { error: TE_VAAK };
   const [b] = await sql`select wachtwoord_hash from hackwijzer.beheerders where id = ${s.beheerder.id}`;
   if (!(await verifyPassword(String(fd.get('huidig') ?? ''), b.wachtwoord_hash))) {
-    await recordFailure([key]);
     return { error: 'Je huidige wachtwoord klopt niet.' };
   }
+  await geefPogingTerug(p.ids);
   const pw = String(fd.get('nieuw') ?? '');
   const bad = checkNewPassword(pw, String(fd.get('nieuw2') ?? ''));
   if (bad) return { error: bad };
@@ -320,8 +324,6 @@ export async function revokeInviteAction(fd: FormData) {
 
 export async function acceptInviteAction(_: FormState, fd: FormData): Promise<FormState> {
   const { ipHash } = await clientInfo();
-  const ipKey = `uitnodiging:${ipHash}`;
-  if (await tooManyAttempts(ipKey, 10)) return { error: TE_VAAK };
   const token = str(fd, 'token');
   const email = str(fd, 'email').toLowerCase();
   if (!EMAIL_RE.test(email)) return { error: 'Vul een geldig e-mailadres in.', email };
@@ -329,6 +331,7 @@ export async function acceptInviteAction(_: FormState, fd: FormData): Promise<Fo
   const bad = checkNewPassword(pw, String(fd.get('wachtwoord2') ?? ''));
   if (bad) return { error: bad, email };
 
+  if ((await neemPoging([{ sleutel: `uitnodiging:${ipHash}`, max: 10, minuten: 15 }])).vol) return { error: TE_VAAK, email };
   const sql = db();
   const hash = await hashPassword(pw);
   const result = await sql.begin(async (tx) => {
@@ -345,7 +348,6 @@ export async function acceptInviteAction(_: FormState, fd: FormData): Promise<Fo
 
   if ('fout' in result) {
     if (result.fout === 'verlopen') {
-      await recordFailure([ipKey]);
       return { error: 'Deze uitnodiging is verlopen of al gebruikt. Vraag om een nieuwe link.' };
     }
     return { error: 'Er is al een beheerder met dit e-mailadres.', email };

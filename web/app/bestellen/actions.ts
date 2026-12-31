@@ -1,13 +1,15 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { AANBOD, type Product } from '@/lib/aanbod';
-import { clientInfo, currentSession, recordFailure, tooManyAttempts } from '@/lib/beheer/session';
+import { sha256 } from '@/lib/beheer/crypto';
+import { clientInfo, currentSession } from '@/lib/beheer/session';
 import { startBetaling } from '@/lib/betaling';
 import { db } from '@/lib/db';
 import { normalizeHost } from '@/lib/host';
 import { huidigeKlant } from '@/lib/klant/sessie';
 import { BIJNA_OM, geblokkeerd, klantVoor, maakBestelling } from '@/lib/klant/winkel';
 import { magBestellen } from './mag';
+import { DAG, neemPoging } from '@/lib/rem';
 import { SITE } from '@/lib/site';
 
 export type BestelState = { fout?: string; email?: string; url?: string; product?: string } | null;
@@ -27,8 +29,6 @@ export async function bestelAction(_: BestelState, fd: FormData): Promise<Bestel
   if (await geblokkeerd(host)) return { ...terug, fout: 'Deze website staat op de lijst met sites die we niet scannen. Is hij van jou, mail ons dan.' };
 
   const { ipHash } = await clientInfo();
-  const sleutel = `bestel:${ipHash}`;
-  if (await tooManyAttempts(sleutel, 10, 60)) return { ...terug, fout: 'Je hebt al een paar bestellingen gestart. Probeer het over een uur opnieuw.' };
 
   const sql = db();
   if (product === 'maand') {
@@ -43,8 +43,10 @@ export async function bestelAction(_: BestelState, fd: FormData): Promise<Bestel
     if (loopt) return { ...terug, fout: 'Voor deze website loopt al een abonnement. Je ziet het in je account.' };
   }
 
-  await recordFailure([sleutel]);
-  const b = await maakBestelling(klant?.id ?? (await klantVoor(email)), host, product);
+  const { vol } = await neemPoging([{ sleutel: `bestel:${ipHash}`, max: 10, minuten: 60 }, ...(klant ? [] : [{ sleutel: `bestel-mail:${sha256(email)}`, max: 10, minuten: DAG }])]);
+  if (vol) return { ...terug, fout: 'Je hebt al een paar bestellingen gestart. Probeer het later opnieuw.' };
+  // Niet ingelogd: dan weten we nog niet of het adres echt van deze persoon is. De website komt dan pas na betaling in het account.
+  const b = await maakBestelling(klant?.id ?? (await klantVoor(email)), host, product, Boolean(klant));
   // Bestelt een ingelogde beheerder, dan is het een test en telt hij niet mee als omzet (db/010_storing.sql).
   if ((await currentSession())?.stap === 'klaar') await sql`update hackwijzer.bestellingen set test = true where id = ${b.id}`.catch((e) => console.error('test:', e.message));
   const status = `/bestellen/${b.id}`;
