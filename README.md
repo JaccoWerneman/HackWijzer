@@ -63,11 +63,15 @@ Aanzetten: draai `db/013_herscan.sql`. Zonder die tabel of zonder `RESEND_API_KE
 
 ## Grenzen van de gratis scan
 
-Alleen poort 80/443, hooguit ~10 verzoeken, geen interne IP-adressen (ook niet na doorverwijzingen), max 10 scans per IP per uur, 1 nieuwe scan per domein per uur, blocklist voor domeinen die bezwaar maken (met alle subdomeinen, `blokkade` in `worker/src` en `web/lib`), rapporten 90 dagen bewaard en `noindex`.
+Alleen poort 80/443, hooguit ~10 verzoeken, geen interne IP-adressen (ook niet na doorverwijzingen), max 10 scans per IP per uur en 50 per dag, 1 nieuwe scan per webadres per uur, 20 per uur voor een hoofddomein met alle subdomeinen, hooguit 60 wachtende scans en 1000 per dag van iedereen samen (`web/lib/nieuwe-scan.ts`; bij 500 krijgt Beheer een storingsmail), blocklist voor domeinen die bezwaar maken (met alle subdomeinen, `blokkade` in `worker/src` en `web/lib`), rapporten 90 dagen bewaard en `noindex`.
 
 Alles wat de html van een vreemde site leest, draait in een aparte draad met een harde tijdgrens (`worker/src/draad.js`). Loopt een pagina vast, dan stopt alleen die draad. Lees tags altijd met `tags()` uit `worker/src/html.js` en nooit met een patroon als `/<meta[^>]*name=/` over een hele pagina: een expres gemaakte pagina laat zo'n patroon minutenlang rekenen. `worker/test/html.test.js` bewaakt dat.
 
 Een foutpagina, een wachtwoordscherm of een controle van een firewall krijgt geen cijfer maar uitleg (`geenEchtePagina()` in `worker/src/scan.js`). Laat de site ons niet binnen (`weigering()`), dan komt er een beperkt rapport: certificaat, versleuteling, mail en DNS (`meta.beperkt`, `web/app/rapport/[id]/Beperkt.tsx`). Zo'n scan houdt status `mislukt`, zodat hij nergens als uitslag telt. De volledige check geeft in dat geval wel gewoon een foutmelding. Bij een subdomein kijken we voor mail en DNS ook naar het hoofddomein.
+
+## Rem op robots
+
+`web/lib/rem.ts`. Gebruik voor elke nieuwe actie die een vreemde kan uitvoeren `neemPoging()`: die kijkt en telt in één beurt. Eerst tellen en later opschrijven werkt niet, want honderd verzoeken tegelijk komen er dan allemaal door. Zet naast een grens per IP-adres altijd een grens voor iedereen samen (of per e-mailadres), want een aanvaller heeft veel IP-adressen. Mails met een grens (`grens: MAIL_LAAG` of `MAIL_INLOG` bij `stuurMail`) reserveren hun plek in de daglimiet voordat ze weggaan.
 
 ## Wachtlijst
 

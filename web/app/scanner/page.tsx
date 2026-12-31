@@ -66,8 +66,9 @@ export default function Page() {
       <h2>Grenzen die we onszelf opleggen</h2>
       <ul>
         <li>We scannen nooit interne netwerkadressen.</li>
-        <li>Per domein hooguit één nieuwe scan per uur; daarna tonen we de laatste uitslag.</li>
-        <li>Per bezoeker hooguit tien scans per uur.</li>
+        <li>Per webadres hooguit één nieuwe scan per uur; daarna tonen we de laatste uitslag.</li>
+        <li>Per bezoeker hooguit tien scans per uur en vijftig per dag.</li>
+        <li>Per domein, met alle subdomeinen samen, hooguit twintig scans per uur.</li>
         <li>Rapporten zijn privé, staan niet in zoekmachines en verdwijnen na 90 dagen.</li>
       </ul>
 

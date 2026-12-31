@@ -3,6 +3,7 @@ import { geblokkeerdSql } from '@/lib/blokkade';
 import { db } from '@/lib/db';
 import { stuurMail } from '@/lib/mail';
 import { maakMail } from '@/lib/mailopmaak';
+import { PER_DAG } from '@/lib/nieuwe-scan';
 import { SITE } from '@/lib/site';
 import { bewakingAan, uitbreidingAan } from './klant/bewaking';
 import { maakWorkerWakker } from './klant/winkel';
@@ -135,6 +136,15 @@ async function zoekStoringen(): Promise<Gevonden[]> {
         uitleg: `Het afgelopen uur reageerde geen enkele website op de scanner: ${opsomming(hosts(mislukt))}. Waarschijnlijk heeft de scanner zelf geen verbinding.`,
       });
     }
+  }
+
+  // Ruim onder de grens, zodat er nog tijd is om te kijken wie het is voordat echte bezoekers worden geweigerd.
+  const [druk] = await sql`select count(*)::int as n from hackwijzer.scans where type = 'gratis' and aangemaakt_op > now() - interval '1 day'`;
+  if (druk.n >= PER_DAG / 2) {
+    uit.push({
+      sleutel: 'drukte', titel: 'Er worden ongewoon veel scans gedaan',
+      uitleg: `Meer dan ${PER_DAG / 2} gratis scans in 24 uur. Bij ${PER_DAG} weigert de site nieuwe scans. Kijk in Beheer bij Scans of het echte bezoekers zijn of een robot.`,
+    });
   }
 
   const fouten = await sql`select soort, aan, (array_agg(reden order by tijdstip desc))[1] as reden from hackwijzer.mail_fouten

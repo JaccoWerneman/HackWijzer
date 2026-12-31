@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { ipHash } from '@/lib/iphash';
+import { DAG, neemPoging } from '@/lib/rem';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,9 +14,8 @@ export async function POST(req: Request) {
   const opmerking = typeof body.opmerking === 'string' ? body.opmerking.trim().slice(0, 500) : '';
   const sql = db();
   const iph = ipHash(req);
-  const [{ n }] = await sql`select count(*)::int as n from hackwijzer.audit_log
-    where actie like 'feedback.%' and ip_hash = ${iph} and tijdstip > now() - interval '1 hour'`;
-  if (n >= 10) return NextResponse.json({ ok: true });
+  // Boven de grens zeggen we gewoon dankjewel, maar bewaren we niets.
+  if ((await neemPoging([{ sleutel: `feedback:${iph}`, max: 10, minuten: 60 }, { sleutel: 'feedback', max: 200, minuten: DAG }])).vol) return NextResponse.json({ ok: true });
   const doel = JSON.stringify({ scan: scanId, cijfer, ...(opmerking ? { opmerking } : {}) });
   await sql`insert into hackwijzer.audit_log (actor, actie, doel, ip_hash) values ('bezoeker', ${'feedback.' + antwoord}, ${doel}, ${iph})`;
   return NextResponse.json({ ok: true });

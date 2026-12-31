@@ -8,7 +8,7 @@ export const EIGEN_COOKIE = 'hw_eigen';
 
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|screenshot|monitor|uptime|facebookexternalhit|curl|wget|python|axios|node-fetch|go-http|java\/|okhttp/i;
 const MAX_PER_BEZOEKER = 300; // rijen per dag, tegen volspammen
-const MAX_PER_DAG = 50_000;
+const MAX_PER_DAG = 10_000; // van iedereen samen; een robot die steeds een andere browser opgeeft, telt anders eindeloos door
 
 let zoutVandaag: { dag: string; zout: string } | null = null;
 
