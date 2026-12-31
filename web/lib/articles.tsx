@@ -26,6 +26,90 @@ const Scan = () => <Link href="/">gratis scan</Link>;
 
 export const ARTICLES: Article[] = [
   {
+    slug: 'ai-hackers-website',
+    thema: 'gehackt',
+    leesOok: ['wordpress-website-beveiligen', 'website-gehackt-controleren', 'hoe-veilig-is-mijn-website'],
+    titel: 'AI-hackers zoals Artex: loopt jouw website ook gevaar?',
+    seotitel: 'Artex en AI-hackers: loopt jouw website gevaar?',
+    kort: 'AI-hackers en jouw site',
+    omschrijving: 'Banken krijgen aanvallen met AI-tools zoals Artex. Wat betekent dat voor jouw website? Vijf dingen die je nu regelt, met een bericht voor je webbouwer.',
+    bijgewerkt: '31 december 2026',
+    iso: '2026-12-31',
+    gepubliceerd: '2026-12-31',
+    inhoud: () => (
+      <>
+        <Opening>Op het nieuws gaat het over hackers die met AI bij banken aankloppen. Jij hebt een webshop, een ledensite of een website met een contactformulier. Moet je nu iets doen?</Opening>
+        <KortAntwoord stappen={[
+          <><strong>Werk</strong> je website en alle uitbreidingen bij.</>,
+          <><strong>Beveilig</strong> het inloggen met twee stappen en een grens op het aantal pogingen.</>,
+          <><strong>Zet uit</strong> wat je niet gebruikt, zoals oude testpagina&apos;s en accounts.</>,
+        ]}>
+          <p>Ja, loop je website even na. AI-hackers kunnen ook buiten de banken aankloppen: het Nationaal Cyber Security Centrum (NCSC) <a href="https://www.ncsc.nl/nieuws/cyberdreiging-voor-nederlandse-financiele-sector" rel="noopener">verwacht</a> dat zulke grote, automatische aanvallen op korte termijn ook andere soorten bedrijven en organisaties kunnen treffen. Paniek is niet nodig.</p>
+        </KortAntwoord>
+
+        <h2 id="artex">Wat is Artex?</h2>
+        <p>Artex is software die AI gebruikt om zelf websites en computersystemen op zwakke plekken te onderzoeken. Het is gemaakt om met toestemming te testen, maar criminelen gebruiken het ook, meldt <a href="https://nos.nl/l/2646015" rel="noopener">de NOS</a> (31 december 2026).</p>
+        <p>Vergelijk het met iemand die niet één deur probeert, maar een hele ploeg de straat in stuurt. Volgens een beveiligingsexpert bij de NOS kan de software wel honderd digitale helpers tegelijk aan het werk zetten.</p>
+        <p>De maker haalde Artex in oktober 2026 offline, maar volgens de NOS gaan er nog talloze kopieën rond.</p>
+
+        <h2 id="banken">Wat gebeurt er bij de banken?</h2>
+        <p>Het NCSC schreef op 30 december 2026 dat de aanvallen vooral verkennend zijn: de aanvallers kijken waar het zwak is. In veel gevallen lukt het niet, mede doordat banken hun basisbeveiliging goed op orde hebben.</p>
+        <Kaartjes items={[
+          { icoon: 'persoon', titel: 'Nepaccounts aanmaken', tekst: <p>Software meldt zich aan als nieuwe klant en probeert verplichte controles over te slaan.</p> },
+          { icoon: 'slot', titel: 'Wachtwoorden proberen', tekst: <p>Bijvoorbeeld een paar veelgebruikte wachtwoorden op heel veel accounts. Dat heet password spraying. Ook gewoon heel vaak raden komt voor.</p> },
+        ]} />
+
+        <h2 id="gevaar">Loopt mijn website ook gevaar?</h2>
+        <p>Dat kan niemand op afstand zeggen. Het nieuws gaat over banken, niet over de bakker op de hoek. Kijk vooral of jouw site een van deze dingen heeft:</p>
+        <Kaartjes items={[
+          { icoon: 'code', titel: 'Een inlog', tekst: <p>Ook alleen voor jezelf, zoals bij WordPress. Iemand die je wachtwoord raadt, kan je site overnemen.</p> },
+          { icoon: 'persoon', titel: 'Accounts voor klanten of leden', tekst: <p>Nepaanmeldingen vervuilen je lijst, en een geraden wachtwoord geeft toegang tot gegevens van een echt mens.</p> },
+          { icoon: 'update', titel: 'Plugins of oude onderdelen', tekst: <p>Een plugin is een uitbreiding, bijvoorbeeld voor een formulier. Zit er een bekend lek in, dan is dat een open raam.</p> },
+          { icoon: 'mail', titel: 'Alleen informatie en een formulier', tekst: <p>Er valt minder te halen. Wel kan een gehackte site je bezoekers naar oplichting sturen. Houd hem dus ook bij.</p> },
+        ]} />
+
+        <h2 id="doen">Wat kun je nu doen?</h2>
+        <Stappen items={[
+          { titel: 'Werk alles bij', tekst: <><p>Het programma waarmee je site is gemaakt (zoals WordPress), de uitbreidingen (plugins) en de vormgeving (het thema). Zet automatische updates aan waar dat kan. Volgens een beveiligingsexpert bij de NOS komen updates tegenwoordig vaak later dan het misbruik. Wacht er dus niet mee.</p></> },
+          { titel: 'Zet tweestapsverificatie aan', tekst: <p>Inloggen met een extra code op je telefoon. Een geraden wachtwoord is dan niet genoeg. Gebruik daarnaast voor elk account een ander wachtwoord.</p> },
+          { titel: 'Laat het aantal pogingen begrenzen', tekst: <p>Na een paar mislukte keren moet de deur even dicht. Het NCSC raadt dit aan voor inloggen, aanmelden en wachtwoord wijzigen. Denk ook aan &apos;wachtwoord vergeten&apos;.</p> },
+          { titel: 'Houd nepaanmeldingen tegen', tekst: <p>Kunnen bezoekers zelf een account maken? Het NCSC raadt dan een CAPTCHA aan: een controle of er echt een mens achter zit. Heb je geen accounts nodig, zet aanmelden uit.</p> },
+          { titel: 'Ruim op', tekst: <p>Verwijder accounts van oud-medewerkers, plugins die je niet gebruikt en testpagina&apos;s. Wat er niet is, kan niemand misbruiken. Zorg ook voor een recente reservekopie (back-up).</p> },
+        ]} />
+
+        <ScanHalverwege>Benieuwd wat er aan de buitenkant van jouw site te zien is?</ScanHalverwege>
+
+        <h2 id="merken">Hoe merk ik dat iemand het probeert?</h2>
+        <p>Het NCSC raadt aan om in de logboeken te kijken. Dat zijn de lijsten waarin je website bijhoudt wie wat deed. Weet je niet waar die staan? Vraag het je webbouwer of hostingbedrijf. Let op deze signalen:</p>
+        <ul>
+          <li>ineens veel nieuwe accounts, vooral met vreemde of tijdelijke e-mailadressen;</li>
+          <li>veel mislukte inlogpogingen achter elkaar;</li>
+          <li>meldingen over een nieuw wachtwoord die niemand heeft aangevraagd.</li>
+        </ul>
+        <p>Zie je een onbekende beheerder, vreemde pagina&apos;s of doorsturingen? Volg dan de stappen in <Link href="/artikelen/website-gehackt-controleren">controleren of je website gehackt is</Link>.</p>
+
+        <h2 id="bericht">Wat vraag ik aan mijn webbouwer?</h2>
+        <p>Regel je dit niet zelf, stuur dan dit bericht:</p>
+        <Bericht onderwerp="Is onze website voorbereid op automatische aanvallen?">
+          <p>Hoi,</p>
+          <p>Het NCSC waarschuwt voor grootschalige, automatische aanvallen met AI. Kun je dit voor onze website nakijken en laten weten wat er al geregeld is?</p>
+          <p>- Is alles bijgewerkt, en wie houdt dat bij?</p>
+          <p>- Staat tweestapsverificatie aan voor alle beheerders?</p>
+          <p>- Zit er een grens op inloggen, aanmelden, wachtwoord vergeten en wachtwoord wijzigen?</p>
+          <p>- Is er een CAPTCHA bij aanmelden, of kan aanmelden uit?</p>
+          <p>- Staat er nog iets op de site dat alleen voor het testen was, of oude plugins of accounts?</p>
+          <p>- Wanneer is voor het laatst geprobeerd of we de back-up (reservekopie) echt kunnen terugzetten?</p>
+          <p>Dank je wel.</p>
+        </Bericht>
+
+        <h2 id="scan">Ziet een scan of AI-hackers bij mij binnen kunnen?</h2>
+        <p>Nee, dat kan een scan van buitenaf niet zien. De <Scan /> van Hackwijzer kijkt van buitenaf naar je homepage en openbare gegevens. Je inlog, je wachtwoorden en het aantal toegestane pogingen ziet hij niet. Stel daarvoor de vragen hierboven aan je webbouwer.</p>
+        <p>De scan laat wel zien wat er aan de buitenkant beter kan. Hoe je ook de binnenkant naloopt, lees je in <Link href="/artikelen/hoe-veilig-is-mijn-website">hoe veilig is mijn website</Link>. Heb je WordPress, begin dan bij <Link href="/artikelen/wordpress-website-beveiligen">je WordPress-website beveiligen</Link>.</p>
+        <div className="notice"><p><strong>Goed om te weten:</strong> dit nieuws is nog in beweging. De stand hierboven is die van 31 december 2026.</p></div>
+      </>
+    ),
+  },
+  {
     slug: 'mail-komt-in-spam-terecht',
     thema: 'mail',
     leesOok: ['spf-dkim-dmarc-uitleg', 'website-gehackt-controleren', 'wordpress-website-beveiligen'],
@@ -588,7 +672,7 @@ export const ARTICLES: Article[] = [
           </tbody>
         </table>
         <Uitslag cijfer="F" tekst={<p><strong>Een F klinkt erger dan het vaak is.</strong> Zonder werkend slotje krijgt een site bij ons altijd een F. Meestal is het één instelling, of een certificaat dat vernieuwd moet worden.</p>} />
-        <p>Een paar open punten onderaan de lijst is heel normaal.</p>
+        <p>Een paar open punten onderaan de lijst is heel normaal. Ook met een goed cijfer is het slim om je inlog na te lopen, zeker nu <Link href="/artikelen/ai-hackers-website">hackers AI inzetten</Link>.</p>
 
         <h2 id="hoe-vaak">Hoe vaak moet je je website testen?</h2>
         <Kaartjes items={[
@@ -721,7 +805,7 @@ export const ARTICLES: Article[] = [
           { icoon: 'slot', titel: <>Maak inloggen lastiger</>, tekst: <p>Unieke wachtwoorden en tweestapsverificatie voor elke beheerder.</p> },
           { icoon: 'server', titel: <>Bewaar back-ups ergens anders</>, tekst: <p>Niet op dezelfde server als je site. Gaat het mis, dan heb je iets om op terug te vallen.</p> },
         ]} />
-        <p>Controleer je site ook regelmatig, bijvoorbeeld elke maand. Wat een scan wel en niet ziet, lees je in <Link href="/artikelen/hoe-veilig-is-mijn-website">hoe veilig is mijn website?</Link> Hoe je de bekendste gaten dichtzet, staat in <Link href="/artikelen/meest-voorkomende-website-lekken">de meest voorkomende zwakke plekken in websites</Link>.</p>
+        <p>Controleer je site ook regelmatig, bijvoorbeeld elke maand. Wat een scan wel en niet ziet, lees je in <Link href="/artikelen/hoe-veilig-is-mijn-website">hoe veilig is mijn website?</Link> Hoe je de bekendste gaten dichtzet, staat in <Link href="/artikelen/meest-voorkomende-website-lekken">de meest voorkomende zwakke plekken in websites</Link>. Gehoord over aanvallen met AI? Lees of <Link href="/artikelen/ai-hackers-website">AI-hackers ook jouw website raken</Link>.</p>
 
         <h2 id="hulp">Wanneer heb je professionele hulp nodig?</h2>
         <p>Schakel een specialist in als:</p>
@@ -1212,7 +1296,7 @@ export const ARTICLES: Article[] = [
 
         <h2 id="beveiligingsplugin">Heb je een beveiligingsplugin nodig?</h2>
         <p>Het kan helpen, bijvoorbeeld voor tweestapsverificatie, het blokkeren van te veel inlogpogingen of een melding als bestanden veranderen. Maar een alarm op een huis met open ramen heeft weinig zin. Doe dus eerst de stappen hierboven.</p>
-        <p>Kies er hooguit één, uit de officiële bibliotheek, en houd ook die bijgewerkt. Twee beveiligingsplugins naast elkaar zitten elkaar vaak in de weg.</p>
+        <p>Kies er hooguit één, uit de officiële bibliotheek, en houd ook die bijgewerkt. Twee beveiligingsplugins naast elkaar zitten elkaar vaak in de weg. Waarom een grens op inlogpogingen nu extra aandacht vraagt, lees je in <Link href="/artikelen/ai-hackers-website">wat Artex en andere AI-hackers voor jouw site betekenen</Link>.</p>
 
         <h2 id="controleren">Hoe controleer je of het gelukt is?</h2>
         <p>Doe een <Scan /> van Hackwijzer. Die ziet van buitenaf of je WordPress- en PHP-versie verouderd zijn (als je site die laat zien), of het slotje goed staat en welke instellingen ontbreken.</p>
