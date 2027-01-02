@@ -47,10 +47,10 @@ p, li { max-width: 70ch; }
 @media (max-width: 640px) { .nav .hide-sm { display: none; } .nav { gap: 14px; } .nav .nav-knop { padding: 6px 11px; } }
 @media (max-width: 480px) { .nav .hide-xs { display: none; } }
 @media (max-width: 375px) { .nav a:not(.nav-knop) { display: none; } }
-/* Op de telefoon past er weinig. Zolang er niets te koop is, zijn de artikelen nuttiger dan inloggen (staat ook onderaan). */
+/* Op de telefoon past er weinig. Zolang er niets te koop is, is bewaking nuttiger dan inloggen. Artikelen en inloggen staan ook onderaan. */
 @media (max-width: 480px) {
   .nav.geen-verkoop:not(:has(.ingelogd)) .nav-knop { display: none; }
-  .nav.geen-verkoop:not(:has(.ingelogd)) a:is(:first-child, .hide-xs) { display: inline; }
+  .nav.geen-verkoop:not(:has(.ingelogd)) a:is(:first-child, .nav-bw) { display: inline; }
 }
 
 .site-foot { background: var(--navy); color: #CBD5E1; margin-top: 80px; padding: 48px 0 32px; font-size: .95rem; }
@@ -58,7 +58,8 @@ p, li { max-width: 70ch; }
 .site-foot a:hover { color: var(--green); }
 .foot-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; }
 .foot-grid ul { list-style: none; padding: 0; margin: 0; }
-.foot-grid li { margin: 6px 0; }
+.foot-grid li { margin: 0; }
+.foot-grid li a { display: inline-block; padding: 5px 0; }
 .foot-grid .foot-title { color: #fff; font-size: 1rem; margin: 0 0 10px; }
 .foot-small { border-top: 1px solid #1E293B; margin-top: 32px; padding-top: 18px; font-size: .85rem; color: #94A3B8; }
 @media (max-width: 720px) { .foot-grid { grid-template-columns: 1fr; } }
@@ -91,8 +92,8 @@ a.card .more { color: var(--green-dark); font-weight: 600; margin-top: 10px; dis
 
 .grades { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
 .grade-pill { width: 46px; height: 46px; border-radius: 10px; display: grid; place-items: center; font-family: var(--font-head); font-weight: 700; font-size: 1.3rem; color: #fff; }
-.g-A { background: #059669; } .g-B { background: #65A30D; } .g-C { background: #CA8A04; }
-.g-D { background: #EA580C; } .g-E { background: #DC2626; } .g-F { background: #991B1B; }
+.g-A { background: #047857; } .g-B { background: #4D7C0F; } .g-C { background: #A16207; }
+.g-D { background: #C2410C; } .g-E { background: #B91C1C; } .g-F { background: #7F1D1D; }
 
 .steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .steps li { counter-increment: s; background: var(--soft); border-radius: var(--radius); padding: 20px 20px 20px 64px; position: relative; }
@@ -118,8 +119,8 @@ a.card .more { color: var(--green-dark); font-weight: 600; margin-top: 10px; dis
 .finding summary { cursor: pointer; list-style: none; }
 .finding summary::-webkit-details-marker { display: none; }
 .finding .ico { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 700; color: #fff; margin-top: 2px; }
-.ico-ok { background: #059669; } .ico-info { background: #64748B; } .ico-laag { background: #CA8A04; }
-.ico-middel { background: #EA580C; } .ico-hoog { background: #DC2626; } .ico-kritiek { background: #7F1D1D; }
+.ico-ok { background: #047857; } .ico-info { background: #64748B; } .ico-laag { background: #A16207; }
+.ico-middel { background: #C2410C; } .ico-hoog { background: #B91C1C; } .ico-kritiek { background: #7F1D1D; }
 .finding .ttl { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
 .finding .tag { align-self: flex-start; font-size: .78rem; padding: 2px 8px; border-radius: 99px; background: var(--soft); color: var(--muted); white-space: nowrap; }
 .finding .body { padding: 0 16px 16px 52px; }
@@ -235,7 +236,17 @@ a.card .more { color: var(--green-dark); font-weight: 600; margin-top: 10px; dis
 
 /* Rapport: winst per punt, voor-en-na, bericht, print */
 .winst { flex: none; font-size: .78rem; font-weight: 700; color: #047857; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 999px; padding: 2px 8px; white-space: nowrap; align-self: center; }
-.top3 .winst { margin-left: 6px; }
+.top3 .winst { display: inline-block; }
+.top3 summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 12px; font-weight: 500; }
+.top3 summary::-webkit-details-marker { display: none; }
+.top3 summary::after { content: ''; flex: none; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin: 7px 6px 0 0; }
+.top3 details[open] summary::after { transform: rotate(-135deg); margin-top: 11px; }
+.top3 .body :is(h3, p) { margin: 0; color: #334155; }
+.top3 .body h3 { margin: 12px 0 2px; font-family: var(--font-body); font-size: .95rem; letter-spacing: 0; color: var(--text); }
+.top3 .body p + p { margin-top: 8px; }
+.top3 .detail { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; background: var(--soft); padding: 8px 10px; border-radius: 6px; margin-top: 10px; word-break: break-word; }
+.upsell-meer { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 20px 0; }
+.upsell-meer > summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
 .voor-na { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 16px; margin: 1rem 0; font-weight: 600; }
 .voor-na-tekst { font-weight: 400; flex: 1 1 260px; }
 .mini-grade { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: #fff; font-weight: 800; margin-right: 4px; }
@@ -627,7 +638,7 @@ main:has(> .v3) + .site-foot { margin-top: 0; }
 
 /* ===== Voorpagina: groen kleurvlak met warm geel (versie A, gekozen 22 dec) ===== */
 .var-a .v3-hero { background: #0F3D2E; color: #F6F1E4; border-bottom: 0; padding: 72px 0 84px; position: relative; overflow: hidden; }
-.var-a .v3-hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 10px; background: linear-gradient(90deg, #059669 0 16.6%, #65A30D 0 33.3%, #CA8A04 0 50%, #EA580C 0 66.6%, #DC2626 0 83.3%, #991B1B 0); }
+.var-a .v3-hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 10px; background: linear-gradient(90deg, #047857 0 16.6%, #4D7C0F 0 33.3%, #A16207 0 50%, #C2410C 0 66.6%, #B91C1C 0 83.3%, #7F1D1D 0); }
 .var-a .v3-hero h1 { color: #F6F1E4; }
 .var-a .v3-hero mark { color: #F2C14E; }
 .var-a .v3-lead { color: #DCE7DF; }
@@ -835,3 +846,13 @@ main:has(> .v3) + .site-foot { margin-top: 0; }
   .foot-grid > :first-child { grid-column: 1 / -1; }
   .foot-grid li { margin: 9px 0; line-height: 1.35; }
 }
+
+/* Pagina over bewaking: voorbeeld van een waarschuwingsmail */
+.bw-voorbeeld { margin: 20px 0; border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; }
+.bw-voorbeeld > div { padding: 8px 20px 12px; }
+.bw-onderwerp { margin: 0; padding: 12px 20px; background: var(--soft); border-bottom: 1px solid var(--line); font-weight: 600; overflow-wrap: anywhere; }
+.bw-onderwerp span { display: block; font-weight: 400; font-size: .85rem; color: var(--muted); }
+.bw-mailkop { font-family: var(--font-head); font-weight: 600; font-size: 1.3rem; }
+.bw-voorbeeld figcaption { padding: 10px 20px; border-top: 1px solid var(--line); font-size: .9rem; color: var(--muted); }
+.bw-pagina > h2 { margin: 44px 0 14px; }
+.bw-pagina :is(.bw-onderwerp, .bw-klein) { max-width: none; }

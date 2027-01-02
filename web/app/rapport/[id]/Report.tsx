@@ -50,7 +50,28 @@ const ICO: Record<string, string> = { ok: '✓', info: 'i', laag: '!', middel: '
 
 const HAPERT = 'We kunnen de uitslag nu niet ophalen. We proberen het zo opnieuw.';
 
+/** Het verschil met de vorige scan, zonder verwijt als er niets op te lossen was. */
+function watVeranderde(v: NonNullable<Scan['vorige']>, nu: Scan) {
+  const delen = [v.opgelost > 0 && `${v.opgelost} ${v.opgelost === 1 ? 'punt' : 'punten'} opgelost`, v.nieuw > 0 && `${v.nieuw} ${v.nieuw === 1 ? 'nieuw punt' : 'nieuwe punten'}`].filter(Boolean);
+  return delen.join(', ') || (v.cijfer === nu.cijfer && v.punten === nu.punten ? 'je cijfer is gelijk gebleven' : 'geen punten opgelost of erbij gekomen');
+}
+
 const BEZIG = (s: Scan | null) => !s || s.status === 'wacht' || s.status === 'bezig';
+
+/** Uitleg bij een bevinding: waarom het ertoe doet, wat je doet en waar je meer leest. */
+function Uitleg({ f }: { f: Finding }) {
+  const l = leesMeer(f.sleutel);
+  return (
+    <div className="body">
+      <h3>Waarom is dit belangrijk?</h3>
+      <p>{f.uitleg}</p>
+      <h3>Wat kun je doen?</h3>
+      <p>{f.oplossing}</p>
+      {l && <p><Link href={l[1]}>Lees meer: {l[2]}</Link></p>}
+      {f.detail && <div className="detail">{f.detail}</div>}
+    </div>
+  );
+}
 
 /** Alle bevindingen per onderdeel. */
 export function Bevindingen({ findings, winstVan }: { findings: Finding[]; winstVan?: (f: Finding) => React.ReactNode }) {
@@ -82,14 +103,7 @@ export function Bevindingen({ findings, winstVan }: { findings: Finding[]; winst
                 {winstVan?.(f)}
                 <span className="tag">{f.regelt ? `Regelt ${f.regelt}` : ERNST_LABEL[f.ernst]}</span>
               </summary>
-              <div className="body">
-                <h3>Waarom is dit belangrijk?</h3>
-                <p>{f.uitleg}</p>
-                <h3>Wat kun je doen?</h3>
-                <p>{f.oplossing}</p>
-                {(() => { const l = leesMeer(f.sleutel); return l ? <p><Link href={l[1]}>Lees meer: {l[2]}</Link></p> : null; })()}
-                {f.detail && <div className="detail">{f.detail}</div>}
-              </div>
+              <Uitleg f={f} />
             </details>
           ))}
         </section>
@@ -211,17 +225,23 @@ export function Report({ id, initial = null, voorbeeld = false, verkoop = false,
           <span><span className={`mini-grade g-${scan.cijfer}`}>{scan.cijfer}</span> {scan.punten}</span>
           <span className="voor-na-tekst">
             Vergeleken met je vorige scan{scan.vorige.klaar_op ? ` van ${new Date(scan.vorige.klaar_op).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', timeZone: 'Europe/Amsterdam' })}` : ''}:{' '}
-            {scan.vorige.opgelost > 0 ? `${scan.vorige.opgelost} ${scan.vorige.opgelost === 1 ? 'punt' : 'punten'} opgelost` : 'nog niets opgelost'}
-            {scan.vorige.nieuw > 0 ? `, ${scan.vorige.nieuw} nieuw` : ''}.
+            {watVeranderde(scan.vorige, scan)}.
           </span>
         </div>
       )}
 
       {top.length > 0 ? (
         <>
-          <h2 style={{ marginTop: '1.4em' }}>Pak deze punten als eerste aan</h2>
-          <ol className="top3">{top.map((f) => <li key={f.sleutel}>{f.titel} <Winst f={f} /></li>)}</ol>
-          <p className="form-note">Achter elk punt zie je hoeveel punten het oplossen ervan oplevert, en of je cijfer dan stijgt.</p>
+          <h2 style={{ marginTop: '1.4em' }}>{scan.cijfer === 'A' || scan.cijfer === 'B' ? 'Dit kan nog beter' : 'Pak deze punten als eerste aan'}</h2>
+          <ol className="top3">{top.map((f, i) => (
+            <li key={f.sleutel}>
+              <details open={i === 0}>
+                <summary><span className="ttl">{f.titel} <Winst f={f} /></span></summary>
+                <Uitleg f={f} />
+              </details>
+            </li>
+          ))}</ol>
+          <p className="form-note">Klik op een punt voor de uitleg. Erachter staat hoeveel punten het oplossen oplevert, en of je cijfer dan stijgt.</p>
         </>
       ) : (
         <div className="notice"><p><strong>Netjes!</strong> {oplosbaar.length < problems.length ? 'We vonden geen belangrijke punten die je zelf kunt oplossen.' : 'We vonden geen belangrijke zwakke plekken in wat van buitenaf zichtbaar is.'}</p></div>

@@ -10,4 +10,4 @@ export const SITE = {
 };
 
 /** Datum onder de juridische pagina's. Pas ook de datum van die pagina in app/sitemap.ts aan. */
-export const BIJGEWERKT = { privacy: '27 december 2026', voorwaarden: '27 december 2026' };
+export const BIJGEWERKT = { privacy: '2 januari 2027', voorwaarden: '27 december 2026' };

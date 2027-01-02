@@ -101,6 +101,7 @@ async function runOne(scan) {
     if (diep) await mailUitslag(scan, result).catch((e) => console.error('mail:', e.message));
   } catch (e) {
     const msg = e instanceof UserError ? e.message
+      : /duurde te lang/.test(e.message) ? 'De website reageerde zo traag dat we de scan hebben gestopt. Probeer het later opnieuw.'
       : /timeout|ECONNREFUSED|ENOTFOUND|EHOSTUNREACH|ECONNRESET|reageerde niet/i.test(e.message)
         ? 'De website reageerde niet. Staat hij online?' : 'Er ging iets mis tijdens de scan. Probeer het later opnieuw.';
     console.error(`mislukt ${scan.hostnaam}:`, e.message);

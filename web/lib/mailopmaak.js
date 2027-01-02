@@ -6,7 +6,7 @@
 const SITE = process.env.SITE_URL || 'https://hackwijzer.nl';
 const KOP = "Georgia, 'Times New Roman', serif";
 const TEKST = "-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-const CIJFER = { A: '#059669', B: '#65A30D', C: '#CA8A04', D: '#EA580C', E: '#DC2626', F: '#991B1B' };
+const CIJFER = { A: '#047857', B: '#4D7C0F', C: '#A16207', D: '#C2410C', E: '#B91C1C', F: '#7F1D1D' };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const alinea = (html, stijl = '') => `<p style="margin:0 0 16px;font:16px/1.6 ${TEKST};color:#1B1E22;${stijl}">${html}</p>`;

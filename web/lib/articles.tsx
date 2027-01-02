@@ -160,7 +160,7 @@ export const ARTICLES: Article[] = [
           { titel: 'Bekijk de instellingen uitgebreid', tekst: <p>De <a href="https://internet.nl/test-mail/" rel="noopener">mailtest van Internet.nl</a> controleert onder meer SPF, DMARC en versleuteling. Hij geeft geen spamscore en kan je DKIM-sleutel niet zelf nalopen.</p> },
           { titel: 'Controleer de zwarte lijst', tekst: <p>Een zwarte lijst is een lijst van verdachte afzenders, waar mailprogramma&apos;s op kunnen letten. Spamhaus houdt zulke lijsten bij. Met hun <a href="https://www.spamhaus.org/resource-hub/ip-and-domain-reputation-checker/spamhaus-reputation-checker-troubleshoot-your-listing/" rel="noopener">reputatiecontrole</a> zie je of je domein of mailserver erop staat en waarom. Sta je erop? Stuur de reden door naar je provider.</p> },
         ]} />
-        <p>Iets rood of fout? Stuur een schermafdruk mee met het bericht hieronder. Alles goed en toch spam? Kijk dan naar <a href="#inhoud">de inhoud van je mail</a>.</p>
+        <p>Iets rood of fout? Stuur een schermafdruk mee met het bericht hieronder. Alles goed en toch spam? Kijk dan naar <a href="#inhoud-mail">de inhoud van je mail</a>.</p>
         <p>Verstuur je veel mail naar Gmail-adressen? Dan kun je ook <a href="https://support.google.com/mail/answer/9981691" rel="noopener">Google Postmaster Tools</a> gebruiken. Daar zie je onder meer je spamklachten. Bij weinig mail blijven de grafieken vaak leeg.</p>
         <ScanHalverwege>Zie in een minuut of SPF en DMARC bij jouw domein goed staan.</ScanHalverwege>
 
@@ -177,7 +177,7 @@ export const ARTICLES: Article[] = [
         </Bericht>
         <p>Wil je eerst begrijpen wat die drie instellingen doen? Lees <Link href="/artikelen/spf-dkim-dmarc-uitleg">SPF, DKIM en DMARC in gewone taal</Link>.</p>
 
-        <h2 id="inhoud">Kan het ook aan de mail zelf liggen?</h2>
+        <h2 id="inhoud-mail">Kan het ook aan de mail zelf liggen?</h2>
         <p>Ja. Stel dat de sportclub elke maand 300 leden mailt. Dan helpt dit:</p>
         <ul>
           <li>Mail alleen mensen die de mail verwachten.</li>
@@ -960,8 +960,8 @@ export const ARTICLES: Article[] = [
     seotitel: 'De 5 meest voorkomende website-lekken',
     kort: 'De 5 meest voorkomende zwakke plekken',
     omschrijving: 'Verouderde plugins, ontbrekende security headers en meer: de vijf zwakke plekken die het vaakst misgaan, met per punt wat je doet. In gewone taal.',
-    bijgewerkt: '22 december 2026',
-    iso: '2026-12-22',
+    bijgewerkt: '2 januari 2027',
+    iso: '2027-01-02',
     inhoud: () => (
       <>
         <Opening>Je sluit elke avond de winkeldeur af. Maar wanneer keek je voor het laatst of je website op slot zit? Vaak staat er ergens al maanden een deur open, zonder dat je het weet.</Opening>
@@ -1005,7 +1005,7 @@ export const ARTICLES: Article[] = [
           <li><strong>Automatisch bijwerken:</strong> zet dit aan voor je CMS (het systeem waarmee je de site beheert), plugins en thema&apos;s.</li>
           <li><strong>Opruimen:</strong> verwijder wat je niet gebruikt. Uitzetten is niet genoeg, want de bestanden staan dan nog op de server.</li>
           <li><strong>Vervangen:</strong> kies een andere plugin als er al lang geen update meer komt.</li>
-          <li><strong>PHP:</strong> vraag je hostingpartij om versie 8.3 of nieuwer. PHP 8.2 krijgt beveiligingsupdates tot en met 31 december 2026. Oudere versies krijgen ze al langer niet meer.</li>
+          <li><strong>PHP:</strong> vraag je hostingpartij om versie 8.3 of nieuwer. PHP 8.2 krijgt sinds 1 januari 2027 geen beveiligingsupdates meer, en oudere versies al langer niet.</li>
         </ul>
 
         <h2 id="wordpress-controleren">Hoe controleer je je WordPress-site op kwetsbaarheden?</h2>
@@ -1216,8 +1216,8 @@ export const ARTICLES: Article[] = [
     seotitel: 'WordPress-website beveiligen in 10 stappen',
     kort: 'WordPress beveiligen',
     omschrijving: 'Zo beveilig je je WordPress-website: updates, plugins, wachtwoorden, back-ups en meer. Tien stappen in gewone taal, met een bericht voor je webbouwer.',
-    bijgewerkt: '22 december 2026',
-    iso: '2026-12-22',
+    bijgewerkt: '2 januari 2027',
+    iso: '2027-01-02',
     gepubliceerd: '2026-12-21',
     inhoud: () => (
       <>
@@ -1254,7 +1254,7 @@ export const ARTICLES: Article[] = [
           { icoon: 'stekker', titel: <>2. Plugins en thema&apos;s</>, tekst: <p>Klik bij elke plugin op &quot;Automatische updates inschakelen&quot;. Doe hetzelfde bij &quot;Weergave&quot; en dan &quot;Thema&apos;s&quot;.</p> },
           { icoon: 'server', titel: <>3. PHP</>, tekst: <p>De programmeertaal waarin WordPress draait. Die kies je bij je hostingpartij, vaak met een keuzelijst in het klantpaneel. Neem PHP 8.3 of nieuwer.</p> },
         ]} />
-        <p>Waarom zo nieuw? PHP 8.2 krijgt beveiligingsupdates tot en met 31 december 2026. Oudere versies krijgen ze al langer niet meer. Ook oude WordPress-versies krijgen geen beveiligingsupdates, zegt de <a href="https://developer.wordpress.org/advanced-administration/security/hardening/" rel="noopener">officiële beveiligingshandleiding van WordPress</a>.</p>
+        <p>Waarom zo nieuw? PHP 8.2 krijgt sinds 1 januari 2027 geen beveiligingsupdates meer, en oudere versies al langer niet. Ook oude WordPress-versies krijgen geen beveiligingsupdates, zegt de <a href="https://developer.wordpress.org/advanced-administration/security/hardening/" rel="noopener">officiële beveiligingshandleiding van WordPress</a>.</p>
         <p>Bang dat een update je site breekt? Dat is zeldzaam, en met een goede back-up (stap 7) kun je meestal snel terug. Niet bijwerken is een veel groter risico.</p>
 
         <h2 id="plugins">Welke plugins moet je weghalen?</h2>

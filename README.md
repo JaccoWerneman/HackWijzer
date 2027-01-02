@@ -63,7 +63,7 @@ Aanzetten: draai `db/013_herscan.sql`. Zonder die tabel of zonder `RESEND_API_KE
 
 ## Grenzen van de gratis scan
 
-Alleen poort 80/443, hooguit ~10 verzoeken, geen interne IP-adressen (ook niet na doorverwijzingen), max 10 scans per IP per uur en 50 per dag, 1 nieuwe scan per webadres per uur, 20 per uur voor een hoofddomein met alle subdomeinen, hooguit 60 wachtende scans en 1000 per dag van iedereen samen (`web/lib/nieuwe-scan.ts`; bij 500 krijgt Beheer een storingsmail), blocklist voor domeinen die bezwaar maken (met alle subdomeinen, `blokkade` in `worker/src` en `web/lib`), rapporten 90 dagen bewaard en `noindex`.
+Alleen poort 80/443, hooguit ~15 verzoeken, geen interne IP-adressen (ook niet na doorverwijzingen), max 10 scans per IP per uur en 50 per dag, 1 nieuwe scan per webadres per uur, 20 per uur voor een hoofddomein met alle subdomeinen, hooguit 60 wachtende scans en 1000 per dag van iedereen samen (`web/lib/nieuwe-scan.ts`; bij 500 krijgt Beheer een storingsmail), blocklist voor domeinen die bezwaar maken (met alle subdomeinen, `blokkade` in `worker/src` en `web/lib`), rapporten 90 dagen bewaard en `noindex`.
 
 Alles wat de html van een vreemde site leest, draait in een aparte draad met een harde tijdgrens (`worker/src/draad.js`). Loopt een pagina vast, dan stopt alleen die draad. Lees tags altijd met `tags()` uit `worker/src/html.js` en nooit met een patroon als `/<meta[^>]*name=/` over een hele pagina: een expres gemaakte pagina laat zo'n patroon minutenlang rekenen. `worker/test/html.test.js` bewaakt dat.
 

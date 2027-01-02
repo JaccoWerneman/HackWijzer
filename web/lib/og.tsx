@@ -19,7 +19,7 @@ export function ogImage(titel: string, onder = 'Gratis website-veiligheidscheck 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ fontSize: 30, color: '#CBD5E1' }}>{onder}</div>
           <div style={{ display: 'flex', gap: 10 }}>
-            {[['A', '#059669'], ['B', '#65A30D'], ['C', '#CA8A04'], ['D', '#EA580C'], ['E', '#DC2626'], ['F', '#7F1D1D']].map(([g, c]) => (
+            {[['A', '#047857'], ['B', '#4D7C0F'], ['C', '#A16207'], ['D', '#C2410C'], ['E', '#B91C1C'], ['F', '#7F1D1D']].map(([g, c]) => (
               <div key={g} style={{ width: 52, height: 52, borderRadius: 12, background: c, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 700 }}>{g}</div>
             ))}
           </div>

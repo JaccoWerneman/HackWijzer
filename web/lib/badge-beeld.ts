@@ -7,7 +7,7 @@ export const BADGE_CIJFERS = ['A', 'B'];
 export const BADGE_DAGEN = 90;
 export const BADGE_MAAT = { breedte: 240, hoogte: 72 };
 
-const KLEUR: Record<string, string> = { A: '#059669', B: '#65A30D' };
+const KLEUR: Record<string, string> = { A: '#047857', B: '#4D7C0F' };
 
 export type BadgeStand = { cijfer: string; op: Date };
 
