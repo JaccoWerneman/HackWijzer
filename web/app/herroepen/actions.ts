@@ -1,6 +1,7 @@
 'use server';
 import { sha256 } from '@/lib/beheer/crypto';
 import { clientInfo } from '@/lib/beheer/session';
+import { werkIncassosBijStil } from '@/lib/betaling';
 import { herroep } from '@/lib/klant/winkel';
 import { DAG, geefPogingTerug, neemPoging } from '@/lib/rem';
 import { SITE } from '@/lib/site';
@@ -18,5 +19,6 @@ export async function herroepAction(_: HerroepState, fd: FormData): Promise<Herr
   if (p.vol !== null) return { fout: `Te veel pogingen. Mail ons op ${SITE.email}, dan maken wij je aankoop ongedaan.` };
   if (!(await herroep({ nummer, email }))) return nietGevonden;
   await geefPogingTerug(p.ids);
+  await werkIncassosBijStil();
   return { ok: `Bestelling ${nummer} is ongedaan gemaakt op ${new Date().toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Amsterdam' })}. Je krijgt je geld binnen 14 dagen terug.` };
 }

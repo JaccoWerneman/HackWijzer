@@ -3,9 +3,10 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { db } from '@/lib/db';
 import { normalizeHost } from '@/lib/host';
+import { werkIncassosBijStil } from '@/lib/betaling';
 import { bewakingAan, uitbreidingAan } from '@/lib/klant/bewaking';
 import { eisKlant, logUit } from '@/lib/klant/sessie';
-import { geblokkeerd, maakWorkerWakker, startCheck, UUID, websiteVoor } from '@/lib/klant/winkel';
+import { geblokkeerd, maakWorkerWakker, startCheck, UUID, websiteVoor, zegOp } from '@/lib/klant/winkel';
 import { neemPoging } from '@/lib/rem';
 import { heeftPlan } from '@/lib/stappenplan';
 
@@ -31,6 +32,7 @@ export async function websiteWeghalenAction(_: ActieState, fd: FormData): Promis
     and coalesce(to_jsonb(abonnementen)->>'proef', 'false') = 'false'`;
   if (loopt) return { fout: 'Voor deze website loopt nog bewaking per maand. Zeg die eerst op bij Mijn websites. Daarna kun je de website verwijderen.' };
   await db()`delete from hackwijzer.websites where id = ${w} and klant_id = ${k.id}`;
+  await werkIncassosBijStil();
   redirect('/account');
 }
 
@@ -77,7 +79,8 @@ export async function opzeggenAction(fd: FormData) {
   const k = await eisKlant();
   const a = id(fd);
   if (!a) return;
-  await db()`update hackwijzer.abonnementen set status = 'opgezegd', opgezegd_op = now() where id = ${a} and klant_id = ${k.id} and status = 'actief'`;
+  await zegOp(k.id, a);
+  await werkIncassosBijStil();
   revalidatePath('/account');
 }
 
@@ -120,5 +123,6 @@ export async function accountVerwijderenAction(_: ActieState, fd: FormData): Pro
   if (String(fd.get('email') ?? '').trim().toLowerCase() !== k.email.toLowerCase()) return { fout: 'Typ je e-mailadres precies over om te bevestigen.' };
   await logUit(true);
   await db()`delete from hackwijzer.klanten where id = ${k.id}`;
+  await werkIncassosBijStil();
   redirect('/');
 }

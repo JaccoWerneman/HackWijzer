@@ -18,7 +18,8 @@ const securityHeaders = [
       "connect-src 'self'",
       "frame-ancestors 'none'",
       "base-uri 'self'",
-      "form-action 'self'",
+      // Na het bestelformulier gaat de bezoeker door naar de betaalpagina van Mollie.
+      "form-action 'self' https://*.mollie.com",
       "object-src 'none'",
       'upgrade-insecure-requests',
     ].join('; '),

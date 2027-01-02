@@ -409,6 +409,7 @@ const ACTIES: Record<string, string> = {
   'klant.herroepen': 'Klant maakte aankoop ongedaan',
   'beheer.bestelling_betaald': 'Bestelling op betaald gezet',
   'beheer.bestelling_terugbetaald': 'Bestelling op terugbetaald gezet',
+  'beheer.bestelling_mollie_terug': 'Bestelling terugbetaald via Mollie',
   'beheer.bestelling_test': 'Bestelling als test gemarkeerd', 'beheer.bestelling_echt': 'Bestelling telt weer mee als omzet',
   'beheer.eigen_logo_aan': 'Rapport met eigen logo aangezet', 'beheer.eigen_logo_uit': 'Rapport met eigen logo uitgezet',
   'beheer.inloglink_gemaakt': 'Inloglink voor klant gemaakt',

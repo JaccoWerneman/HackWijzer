@@ -4,18 +4,19 @@ import { AANBOD, type Product } from '@/lib/aanbod';
 import { sha256 } from '@/lib/beheer/crypto';
 import { clientInfo, currentSession } from '@/lib/beheer/session';
 import { startBetaling } from '@/lib/betaling';
+import { mollieModus } from '@/lib/mollie';
 import { db } from '@/lib/db';
 import { normalizeHost } from '@/lib/host';
 import { huidigeKlant } from '@/lib/klant/sessie';
-import { BIJNA_OM, geblokkeerd, klantVoor, maakBestelling } from '@/lib/klant/winkel';
+import { BIJNA_OM, geblokkeerd, klantVoor, maakBestelling, UUID } from '@/lib/klant/winkel';
 import { magBestellen } from './mag';
 import { DAG, neemPoging } from '@/lib/rem';
-import { SITE } from '@/lib/site';
 
 export type BestelState = { fout?: string; email?: string; url?: string; product?: string } | null;
 
 export async function bestelAction(_: BestelState, fd: FormData): Promise<BestelState> {
   if (!(await magBestellen())) return { fout: 'Bestellen kan nog niet.' };
+  const beheerder = (await currentSession())?.stap === 'klaar';
   const klant = await huidigeKlant();
   const email = klant?.email ?? String(fd.get('email') ?? '').trim().toLowerCase();
   const url = String(fd.get('url') ?? '').trim();
@@ -26,6 +27,7 @@ export async function bestelAction(_: BestelState, fd: FormData): Promise<Bestel
   const { host, error } = normalizeHost(url);
   if (!host) return { ...terug, fout: error };
   if (fd.get('akkoord') !== 'ja') return { ...terug, fout: 'Ga akkoord met de voorwaarden om verder te gaan.' };
+  if (mollieModus() === 'test' && !beheerder) return { ...terug, fout: 'Betalen kan nu even niet. Probeer het later opnieuw.' };
   if (await geblokkeerd(host)) return { ...terug, fout: 'Deze website staat op de lijst met sites die we niet scannen. Is hij van jou, mail ons dan.' };
 
   const { ipHash } = await clientInfo();
@@ -48,8 +50,23 @@ export async function bestelAction(_: BestelState, fd: FormData): Promise<Bestel
   // Niet ingelogd: dan weten we nog niet of het adres echt van deze persoon is. De website komt dan pas na betaling in het account.
   const b = await maakBestelling(klant?.id ?? (await klantVoor(email)), host, product, Boolean(klant));
   // Bestelt een ingelogde beheerder, dan is het een test en telt hij niet mee als omzet (db/010_storing.sql).
-  if ((await currentSession())?.stap === 'klaar') await sql`update hackwijzer.bestellingen set test = true where id = ${b.id}`.catch((e) => console.error('test:', e.message));
-  const status = `/bestellen/${b.id}`;
-  const betaling = await startBetaling({ id: b.id, nummer: b.nummer, bedragCent: AANBOD[product].cent, omschrijving: `Hackwijzer ${AANBOD[product].naam.toLowerCase()} ${host}`, terugUrl: SITE.url + status });
-  redirect(betaling?.url ?? status);
+  if (beheerder) await sql`update hackwijzer.bestellingen set test = true where id = ${b.id}`.catch((e) => console.error('test:', e.message));
+  const betaalUrl = await startBetaling(b.id).catch((e) => { console.error('betaling starten:', (e as Error).message); return null; });
+  // Lukt het starten niet, dan staat op de bestelpagina een knop om het opnieuw te proberen.
+  redirect(betaalUrl ?? `/bestellen/${b.id}`);
+}
+
+/** Betalen voor een bestelling die al klaarstaat, bijvoorbeeld na annuleren bij de bank. */
+export async function betaalAction(_: { fout?: string } | null, fd: FormData): Promise<{ fout?: string } | null> {
+  const id = String(fd.get('id'));
+  if (!UUID.test(id)) return null;
+  const { ipHash } = await clientInfo();
+  const { vol } = await neemPoging([{ sleutel: `betaal:${ipHash}`, max: 20, minuten: 60 }]);
+  if (vol) return { fout: 'Je hebt het al vaak geprobeerd. Probeer het over een uur opnieuw.' };
+  let url: string | null;
+  try { url = await startBetaling(id); } catch (e) {
+    console.error('betaling starten:', (e as Error).message);
+    return { fout: 'De betaalpagina openen lukte niet. Probeer het over een paar minuten opnieuw.' };
+  }
+  redirect(url ?? `/bestellen/${id}`);
 }
