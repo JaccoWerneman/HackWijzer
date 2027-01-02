@@ -26,6 +26,7 @@ export default function Page() {
       <h2>Gegevens</h2>
       <ul>
         <li><strong>Naam:</strong> Hackwijzer, een initiatief van {SITE.eigenaar}</li>
+        <li><strong>E-mail:</strong> <a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
         {SITE.kvk && <li><strong>KvK-nummer:</strong> {SITE.kvk}</li>}
       </ul>
     </div>

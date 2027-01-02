@@ -41,7 +41,8 @@ export async function meldAan({ email, scanId, nieuws, ipHash }: { email: string
   if (!(await mailRuimte(MAIL_LAAG))) return teVeel;
   const { vol } = await neemPoging([{ sleutel: `herscan:${ipHash}`, max: PER_UUR, minuten: 60 }, { sleutel: `herscan:${ipHash}`, max: PER_DAG_PER_IP, minuten: DAG }, { sleutel: 'herscan', max: PER_DAG, minuten: DAG }]);
   if (vol) return teVeel;
-  await sql`insert into hackwijzer.audit_log (actor, actie, doel, ip_hash) values ('bezoeker', 'herscan.aanmelding', ${scan.hostnaam}, ${ipHash})`;
+  // Zonder het adres: wie zich afmeldt, is dan ook echt gewist. Dit logboek bewaren we langer.
+  await sql`insert into hackwijzer.audit_log (actor, actie, doel, ip_hash) values ('bezoeker', 'herscan.aanmelding', null, ${ipHash})`;
 
   await sql`insert into hackwijzer.herscans (email, hostnaam, token, nieuws, laatste_cijfer) values (${email}, ${scan.hostnaam}, ${newToken()}, ${nieuws}, ${scan.cijfer})
     on conflict (lower(email), hostnaam) do update set nieuws = excluded.nieuws, laatste_cijfer = excluded.laatste_cijfer where herscans.status = 'wacht'`;
@@ -89,7 +90,7 @@ export async function bevestig(token: string): Promise<'ok' | 'vol' | 'weg'> {
     returning email, hostnaam, nieuws`;
   if (!r) return (await getHerscan(token))?.status === 'actief' ? 'ok' : 'vol';
   if (r.nieuws) {
-    await sql`insert into hackwijzer.wachtlijst (email, hostnaam, interesse) values (${r.email}, ${r.hostnaam}, 'eenmalig')
+    await sql`insert into hackwijzer.wachtlijst (email, hostnaam, interesse) values (${r.email}, ${r.hostnaam}, 'maandelijks')
       on conflict (lower(email), coalesce(hostnaam, '')) do nothing`;
     await markeerBevestigd(r.email, r.hostnaam);
   }

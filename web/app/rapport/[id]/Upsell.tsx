@@ -101,21 +101,11 @@ export function Upsell({ voorproef, verkoop, cijfer, hostnaam, scanId, aantalPro
       <p>{intro}</p>
       <p><strong>Met bewaking per jaar ({euro(AANBOD.jaar.cent)})</strong> krijg je eerst de volledige check, die verder kijkt dan deze gratis scan. Daarna controleren we je site elke twee weken opnieuw en mailen we je als er iets misgaat.</p>
 
-      {gezien.length > 0 && (
-        <div className="voorproef">
-          <h3>Dit zagen we al op {hostnaam}</h3>
-          <ul>{gezien.map(([wat, dan]) => <li key={wat}><strong>{wat}</strong><span>{dan}</span></li>)}</ul>
-        </div>
-      )}
-
-      <Vergelijking verkoop={verkoop} />
-
-      <p className="form-note">Omdat de volledige check dieper kijkt, vragen we eerst een simpel bewijs dat de website van jou is. Zo kan niemand andermans site onderzoeken.</p>
-
       <div className="upsell-actions">
-        <button type="button" className={`btn btn-green${keuze === 'maandelijks' ? ' active' : ''}`} onClick={() => knop('maandelijks')}>Laat mijn site bewaken</button>
+        <button type="button" className={`btn btn-green${keuze === 'maandelijks' ? ' active' : ''}`} onClick={() => knop('maandelijks')}>{verkoop ? 'Laat mijn site bewaken' : 'Zet me op de wachtlijst voor bewaking'}</button>
         <button type="button" className={`btn btn-light${keuze === 'eenmalig' ? ' active' : ''}`} onClick={() => knop('eenmalig')}>Alleen de volledige check</button>
       </div>
+      {!verkoop && <p className="form-note">Binnenkort te koop. Je zit nog nergens aan vast.</p>}
 
       {keuze && (
         <div className="signup">
@@ -137,6 +127,20 @@ export function Upsell({ voorproef, verkoop, cijfer, hostnaam, scanId, aantalPro
           )}
         </div>
       )}
+
+      {gezien.length > 0 && (
+        <div className="voorproef">
+          <h3>Dit zagen we al op {hostnaam}</h3>
+          <ul>{gezien.map(([wat, dan]) => <li key={wat}><strong>{wat}</strong><span>{dan}</span></li>)}</ul>
+        </div>
+      )}
+
+      <details className="upsell-meer">
+        <summary>Vergelijk de gratis scan, de volledige check en bewaking</summary>
+        <Vergelijking verkoop={verkoop} />
+      </details>
+
+      <p className="form-note">Omdat de volledige check dieper kijkt, vragen we eerst een simpel bewijs dat de website van jou is. Zo kan niemand andermans site onderzoeken.</p>
     </section>
   );
 }

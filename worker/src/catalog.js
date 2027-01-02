@@ -79,11 +79,11 @@ export const CATALOG = {
   },
   'hsts.kort': {
     groep: 'verbinding', ernst: 'laag', aftrek: 3,
-    titel: 'De HSTS-instructie geldt maar kort',
+    titel: 'De browser onthoudt maar kort dat hij https moet gebruiken (HSTS)',
     uitleg: 'De browser onthoudt de instructie minder dan een half jaar. Daarna is de bezoeker weer even onbeschermd.',
     oplossing: 'Zet max-age op minstens 15552000 (een half jaar), liefst 31536000 (een jaar).',
   },
-  'hsts.ok': { groep: 'verbinding', ok: true, titel: 'HSTS staat aan' },
+  'hsts.ok': { groep: 'verbinding', ok: true, titel: 'De browser weet dat hij altijd https moet gebruiken (HSTS)' },
   'www.cert': {
     groep: 'verbinding', ernst: 'middel', aftrek: 5,
     titel: 'Je site met of zonder www heeft geen geldig certificaat',
@@ -100,11 +100,11 @@ export const CATALOG = {
 
   'header.csp': {
     groep: 'headers', ernst: 'middel', aftrek: 8,
-    titel: 'Er is geen Content-Security-Policy',
+    titel: 'Je site vertelt de browser niet welke scripts mogen laden (CSP ontbreekt)',
     uitleg: 'Deze instelling vertelt de browser van welke plekken je site scripts mag laden. Lukt het een aanvaller toch een stukje code in je site te krijgen, dan blokkeert de browser het.',
     oplossing: 'Laat je webbouwer een Content-Security-Policy instellen. Begin eenvoudig, bijvoorbeeld met frame-ancestors \'self\'; object-src \'none\'; base-uri \'self\', en breid later uit.',
   },
-  'header.csp.ok': { groep: 'headers', ok: true, titel: 'Er is een Content-Security-Policy' },
+  'header.csp.ok': { groep: 'headers', ok: true, titel: 'Je site geeft de browser regels mee over wat er mag laden (CSP)' },
   'header.frame': {
     groep: 'headers', ernst: 'middel', aftrek: 5,
     titel: 'Je site kan onzichtbaar in een andere site worden geladen',
@@ -114,25 +114,25 @@ export const CATALOG = {
   'header.frame.ok': { groep: 'headers', ok: true, titel: 'Je site is beschermd tegen verstopt laden (clickjacking)' },
   'header.xcto': {
     groep: 'headers', ernst: 'laag', aftrek: 4,
-    titel: 'De header X-Content-Type-Options ontbreekt',
+    titel: 'De browser mag raden wat voor bestand hij krijgt (X-Content-Type-Options ontbreekt)',
     uitleg: 'Zonder deze header gaat een browser soms zelf raden wat voor bestand iets is. Daardoor kan een geüpload bestand onbedoeld als code worden uitgevoerd.',
     oplossing: 'Voeg de header X-Content-Type-Options: nosniff toe. Dat is één regel en heeft geen bijwerkingen.',
   },
-  'header.xcto.ok': { groep: 'headers', ok: true, titel: 'X-Content-Type-Options staat goed' },
+  'header.xcto.ok': { groep: 'headers', ok: true, titel: 'De browser hoeft niet te raden wat voor bestand hij krijgt (X-Content-Type-Options)' },
   'header.referrer': {
     groep: 'headers', ernst: 'laag', aftrek: 2,
-    titel: 'Er is geen Referrer-Policy',
+    titel: 'Andere sites kunnen zien van welke pagina je bezoeker komt (Referrer-Policy ontbreekt)',
     uitleg: 'Als een bezoeker op een link naar een andere site klikt, kan het volledige adres van jouw pagina meegestuurd worden, soms met persoonlijke gegevens erin.',
     oplossing: 'Voeg de header Referrer-Policy: strict-origin-when-cross-origin toe.',
   },
-  'header.referrer.ok': { groep: 'headers', ok: true, titel: 'Er is een Referrer-Policy' },
+  'header.referrer.ok': { groep: 'headers', ok: true, titel: 'Je site regelt wat andere sites over je bezoeker te zien krijgen (Referrer-Policy)' },
   'header.permissions': {
     groep: 'headers', ernst: 'info', aftrek: 1,
-    titel: 'Er is geen Permissions-Policy',
+    titel: 'Je site legt niet vast of hij camera, microfoon of locatie mag gebruiken (Permissions-Policy ontbreekt)',
     uitleg: 'Hiermee leg je vast dat je site bijvoorbeeld nooit om camera, microfoon of locatie vraagt. Een extra slot op de deur, geen groot gat.',
     oplossing: 'Voeg bijvoorbeeld Permissions-Policy: camera=(), microphone=(), geolocation=() toe.',
   },
-  'header.permissions.ok': { groep: 'headers', ok: true, titel: 'Er is een Permissions-Policy' },
+  'header.permissions.ok': { groep: 'headers', ok: true, titel: 'Je site legt vast wat hij op het apparaat van je bezoeker mag gebruiken (Permissions-Policy)' },
   'cookies.onveilig': {
     groep: 'headers', ernst: 'middel', aftrek: 5,
     titel: 'Cookies zijn niet goed afgeschermd',
@@ -165,64 +165,64 @@ export const CATALOG = {
 
   'mail.spf': {
     groep: 'mail', ernst: 'middel', aftrek: 5,
-    titel: 'Er is geen SPF-record voor je domein',
+    titel: 'Nergens staat wie er namens jou mag mailen (SPF ontbreekt)',
     uitleg: 'SPF vertelt andere mailservers welke servers namens jouw domein mogen mailen. Zonder SPF kan iedereen makkelijker mail versturen die van jou lijkt te komen.',
     oplossing: 'Vraag je mailprovider om het juiste SPF-record en zet dat in je DNS. Mail je niet vanaf dit domein? Gebruik dan v=spf1 -all.',
   },
   'mail.spf-open': {
     groep: 'mail', ernst: 'hoog', aftrek: 10,
-    titel: 'Je SPF-record laat iedereen namens jou mailen',
+    titel: 'Iedereen mag namens jou mailen (SPF staat te ruim)',
     uitleg: 'Het record eindigt op +all of ?all. Daarmee staat er in feite dat elke server ter wereld jouw mail mag versturen.',
     oplossing: 'Laat het record eindigen op ~all, en later op -all als al je mail goed aankomt.',
   },
   'mail.spf-dubbel': {
     groep: 'mail', ernst: 'middel', aftrek: 5,
-    titel: 'Er staan meer SPF-records op je domein',
+    titel: 'Je mail kan in de spam komen, want er zijn twee of meer regels voor wie mag mailen (SPF)',
     uitleg: 'Er mag er maar één zijn. Staan er twee, dan keuren ontvangers ze allebei af en komt je mail vaker in de spam.',
     oplossing: 'Voeg de records samen tot één record en verwijder de rest.',
   },
-  'mail.spf.ok': { groep: 'mail', ok: true, titel: 'Er is een SPF-record' },
+  'mail.spf.ok': { groep: 'mail', ok: true, titel: 'Er staat vast wie er namens jou mag mailen (SPF)' },
   'mail.dmarc': {
     groep: 'mail', ernst: 'middel', aftrek: 5,
-    titel: 'Er is geen DMARC-record voor je domein',
+    titel: 'Oplichters kunnen makkelijker mailen uit jouw naam (DMARC ontbreekt)',
     uitleg: 'DMARC vertelt ontvangers wat ze moeten doen met nepmail uit jouw naam. Zonder DMARC komt phishing met jouw afzender makkelijker in de inbox van je klanten.',
     oplossing: 'Zet een TXT-record op _dmarc.jouwdomein.nl, bijvoorbeeld v=DMARC1; p=none; rua=mailto:dmarc@jouwdomein.nl. Kijk een paar weken in de overzichten of al je eigen mail wordt goedgekeurd en ga dan pas naar p=quarantine.',
   },
   'mail.dmarc-zwak': {
     groep: 'mail', ernst: 'laag', aftrek: 2,
-    titel: 'DMARC staat aan, maar houdt nepmail nog niet tegen (p=none)',
+    titel: 'Nepmail uit jouw naam wordt nog niet tegengehouden (DMARC staat op p=none)',
     uitleg: 'Met p=none wordt nepmail alleen gemeld, niet tegengehouden. Prima om mee te beginnen, maar het beschermt je klanten nog niet.',
     oplossing: 'Laat eerst overzichten naar je toe sturen (rua) en kijk een paar weken of al je eigen mail wordt goedgekeurd. Zet de regel daarna op p=quarantine.',
   },
-  'mail.dmarc.ok': { groep: 'mail', ok: true, titel: 'DMARC houdt nepmail tegen' },
+  'mail.dmarc.ok': { groep: 'mail', ok: true, titel: 'Nepmail uit jouw naam wordt tegengehouden (DMARC)' },
   'dns.dnssec': {
     groep: 'mail', ernst: 'laag', aftrek: 3,
-    titel: 'DNSSEC staat niet aan',
+    titel: 'Je domeinnaam is niet beschermd tegen omleiden naar een vals adres (DNSSEC staat uit)',
     uitleg: 'DNSSEC zorgt dat bezoekers niet ongemerkt naar een vals adres kunnen worden gestuurd als ze jouw domeinnaam intypen.',
     oplossing: 'Bij de meeste Nederlandse registrars is DNSSEC één knop in het klantpaneel. Vraag het anders na bij je domeinprovider.',
   },
-  'dns.dnssec.ok': { groep: 'mail', ok: true, titel: 'DNSSEC staat aan' },
+  'dns.dnssec.ok': { groep: 'mail', ok: true, titel: 'Je domeinnaam is beschermd tegen omleiden naar een vals adres (DNSSEC)' },
   'dns.caa': {
     groep: 'mail', ernst: 'info', aftrek: 1,
-    titel: 'Er is geen CAA-record',
+    titel: 'Je hebt niet vastgelegd wie een certificaat voor je domein mag maken (CAA ontbreekt)',
     uitleg: 'Met een CAA-record leg je vast welke partijen een certificaat voor jouw domein mogen uitgeven. Zo kan een ander er niet zomaar een aanvragen.',
     // De site maakt dit advies preciezer als we het platform kennen, zie web/lib/advies.ts.
     oplossing: 'Een CAA-record is niet verplicht. Wil je het toch, vraag dan eerst je hostingpartij welke uitgevers je certificaten maken en vernieuwen, ook voor subdomeinen. Zet ze er allemaal in. Vergeet je er een, dan kan het vernieuwen van je certificaat mislukken.',
   },
   'dns.caa.mist': {
     groep: 'mail', ernst: 'middel', aftrek: 3,
-    titel: 'Je CAA-record kan het vernieuwen van je certificaat blokkeren',
+    titel: 'Het vernieuwen van je certificaat kan mislukken (CAA-record is niet compleet)',
     uitleg: 'Je CAA-record staat niet alle uitgevers toe die Shopify gebruikt. Zolang je huidige certificaat geldig is, merk je er niets van. Daarna kan het vernieuwen mislukken en krijgen bezoekers een waarschuwing.',
     oplossing: 'Voeg in je DNS voor elke ontbrekende uitgever een CAA-record toe. Voor Shopify zijn dat letsencrypt.org, pki.goog en ssl.com. Of verwijder de CAA-records helemaal, want verplicht zijn ze niet.',
   },
-  'dns.caa.ok': { groep: 'mail', ok: true, titel: 'Er is een CAA-record' },
+  'dns.caa.ok': { groep: 'mail', ok: true, titel: 'Je hebt vastgelegd wie een certificaat voor je domein mag maken (CAA)' },
   'securitytxt': {
     groep: 'mail', ernst: 'info', aftrek: 1,
-    titel: 'Er is geen security.txt',
+    titel: 'Wie een lek vindt, weet niet bij wie hij dat kan melden (security.txt ontbreekt)',
     uitleg: 'Vindt een goedwillende onderzoeker een probleem op je site, dan weet hij met een security.txt-bestand meteen bij wie hij het kan melden.',
     oplossing: 'Zet een bestand op /.well-known/security.txt met een contactadres. Op securitytxt.org kun je er gratis een maken.',
   },
-  'securitytxt.ok': { groep: 'mail', ok: true, titel: 'Er is een security.txt' },
+  'securitytxt.ok': { groep: 'mail', ok: true, titel: 'Wie een lek vindt, weet bij wie hij dat kan melden (security.txt)' },
 
   // ---------- Alleen in de volledige check (diep.js) ----------
   'plugins.lek': {
@@ -329,14 +329,14 @@ export const CATALOG = {
 
   'mail.dkim': {
     groep: 'mail', ernst: 'laag', aftrek: 3,
-    titel: 'We vonden geen DKIM-handtekening voor je mail',
+    titel: 'We vonden geen digitale handtekening onder je mail (DKIM)',
     uitleg: 'DKIM is een digitale handtekening onder je mail. We zochten op de gebruikelijke plekken; gebruikt je mailprovider een eigen naam, dan kunnen we hem gemist hebben.',
     oplossing: 'Zoek in het paneel van je mailprovider naar DKIM, zet het aan en neem het record over in je DNS.',
   },
-  'mail.dkim.ok': { groep: 'mail', ok: true, titel: 'Je mail heeft een DKIM-handtekening' },
+  'mail.dkim.ok': { groep: 'mail', ok: true, titel: 'Je mail heeft een digitale handtekening (DKIM)' },
   'mail.spf-lang': {
     groep: 'mail', ernst: 'middel', aftrek: 5,
-    titel: 'Je SPF-record is te lang en werkt daardoor niet',
+    titel: 'Je mail kan in de spam komen, want de regel voor wie mag mailen is te lang (SPF)',
     uitleg: 'Een SPF-record mag naar hooguit 10 andere adressen verwijzen. Bij meer keuren ontvangers het hele record af, en komt je mail vaker in de spam.',
     oplossing: 'Haal diensten weg die je niet meer gebruikt.',
   },

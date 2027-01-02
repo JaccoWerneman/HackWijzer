@@ -29,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="logo" aria-label="Hackwijzer, naar de startpagina"><Logo /></Link>
             <nav className={`nav${verkoopAan() ? '' : ' geen-verkoop'}`} aria-label="Hoofdmenu">
               <Link href="/">Gratis scan</Link>
+              <Link href="/bewaking" className="nav-bw">Bewaking</Link>
               <Link href="/artikelen" className="hide-xs">Artikelen</Link>
               <Link href="/over" className="hide-sm">Over</Link>
               <Link href="/contact" className="hide-sm">Contact</Link>
@@ -47,12 +48,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div>
                 <p className="foot-title">Lezen</p>
                 <ul>
-                  {ARTICLES.map((a) => <li key={a.slug}><Link href={`/artikelen/${a.slug}`}>{a.kort}</Link></li>)}
+                  {ARTICLES.slice(0, 5).map((a) => <li key={a.slug}><Link href={`/artikelen/${a.slug}`}>{a.kort}</Link></li>)}
+                  <li><Link href="/artikelen">Alle artikelen</Link></li>
                 </ul>
               </div>
               <div>
                 <p className="foot-title">Hackwijzer</p>
                 <ul>
+                  <li><Link href="/bewaking">Bewaking</Link></li>
                   <li><Link href="/over">Over Hackwijzer</Link></li>
                   <li><Link href="/scanner">Hoe we scannen</Link></li>
                   <li><Link href="/voorbeeld">Voorbeeldrapport</Link></li>

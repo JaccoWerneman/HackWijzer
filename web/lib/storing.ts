@@ -202,14 +202,18 @@ export async function controleerStoringen() {
   const beurt = await sql`update hackwijzer.hartslag set gezien_op = now() where naam = 'controle' and gezien_op < now() - interval '2 minutes' returning naam`;
   if (!beurt.length) return;
 
+  // Zolang er werk is, houden we de scanner van buitenaf wakker. De gratis dienst bij Render slaapt na 15 minuten zonder
+  // bezoek, en op 1 januari 2027 viel hij stil terwijl hij zichzelf wakker moest houden. Zo is hij terug voordat het een storing is.
+  const [{ werk }] = await sql`select exists (select 1 from hackwijzer.abonnementen where status in ('actief', 'opgezegd') and loopt_tot > now())
+    or exists (select 1 from hackwijzer.scans where status = 'wacht') as werk`;
+  if (werk) await maakWorkerWakker();
+
   const nu = await zoekStoringen();
   for (const g of nu) {
     await sql`insert into hackwijzer.storingen (sleutel, titel, uitleg) values (${g.sleutel}, ${g.titel}, ${g.uitleg})
       on conflict (sleutel) where opgelost_op is null do update set titel = excluded.titel, uitleg = excluded.uitleg`;
   }
   await sql`update hackwijzer.storingen set opgelost_op = now() where opgelost_op is null and not (sleutel = any(${nu.map((g) => g.sleutel)}))`;
-  // Slaapt de scanner terwijl er werk ligt, dan helpt een duwtje vaak al.
-  if (nu.some((g) => g.sleutel === 'scanner' || g.sleutel === 'wachtrij')) await maakWorkerWakker();
   await sql`delete from hackwijzer.mail_fouten where tijdstip < now() - interval '30 days'`;
   await sql`delete from hackwijzer.storingen where opgelost_op < now() - case when sleutel like 'bezorging:%' then interval '30 days' else interval '1 year' end`;
 

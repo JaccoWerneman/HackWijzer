@@ -37,7 +37,7 @@ export function HerscanBlok({ scanId, hostnaam }: { scanId: string; hostnaam: st
             <button className="btn btn-green" type="submit" disabled={status === 'bezig'}>{status === 'bezig' ? 'Even geduld…' : 'Scan elke maand'}</button>
           </div>
           {fout && <p className="form-error" role="alert" id="herscan-fout">{fout}</p>}
-          <label className="herscan-vink"><input type="checkbox" checked={nieuws} onChange={(e) => setNieuws(e.target.checked)} /> Mail me ook als de volledige check te koop is</label>
+          <label className="herscan-vink"><input type="checkbox" checked={nieuws} onChange={(e) => setNieuws(e.target.checked)} /> Mail me ook als bewaking te koop is</label>
           <p className="form-note">Afmelden kan met één klik in elke mail. Zie de <a href="/privacy">privacyverklaring</a>.</p>
         </form>
       )}

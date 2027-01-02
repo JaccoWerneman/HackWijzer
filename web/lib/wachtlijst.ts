@@ -38,7 +38,8 @@ export async function meldAanWachtlijst({ email, host, scanId, interesse, ipHash
     { sleutel: 'wachtlijst', max: bevestigen ? PER_DAG : PER_DAG_ZONDER_MAIL, minuten: DAG }]);
   if (vol === 'wachtlijst') return druk;
   if (vol) return { fout: 'Je hebt je al een paar keer aangemeld. Probeer het later nog eens.', status: 429 };
-  await sql`insert into hackwijzer.audit_log (actor, actie, doel, ip_hash) values ('bezoeker', 'wachtlijst', ${host}, ${ipHash})`;
+  // Zonder het adres: wie zich afmeldt, is dan ook echt gewist. Dit logboek bewaren we langer.
+  await sql`insert into hackwijzer.audit_log (actor, actie, doel, ip_hash) values ('bezoeker', 'wachtlijst', null, ${ipHash})`;
 
   if (!bevestigen) {
     await sql`insert into hackwijzer.wachtlijst (email, hostnaam, scan_id, interesse, ip_hash) values (${email}, ${host}, ${scanId}, ${interesse}, ${ipHash})

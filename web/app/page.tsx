@@ -106,6 +106,7 @@ export default function Home() {
           <div className="bw-mail">
             <h3>Tussendoor krijg je een mail bij</h3>
             <ul>{waarschuwingen.map(([t, u]) => <li key={t}><strong>{t}</strong> <span className="breed">{u}</span></li>)}</ul>
+            <p><Link href="/bewaking">Meer over bewaking, met een voorbeeldmail</Link></p>
           </div>
         </div>
       </section>
